@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.0.6](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.5...secret-vault-v0.0.6) (2026-01-14)
+
+
+### Documentation
+
+* add SUPPORTED_SECRETS.md doc and update rest documentation ([13fcb63](https://github.com/cybnexlabs/secret-vault/commit/13fcb63c283382f0139687fcdb4d49718ea12542))
+
 ## [0.0.5](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.4...secret-vault-v0.0.5) (2026-01-14)
 
 
