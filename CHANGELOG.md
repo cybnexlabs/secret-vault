@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.0.8](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.7...secret-vault-v0.0.8) (2026-01-14)
+
+
+### Features
+
+* **backend:** add FastAPI boilerplate with auth, secrets, and teams API ([e74fd0a](https://github.com/cybnexlabs/secret-vault/commit/e74fd0a494bd5f54688ffa8a52d608715e88ba18))
+* **backend:** add FastAPI boilerplate with auth, secrets, and teams API ([3a7cc14](https://github.com/cybnexlabs/secret-vault/commit/3a7cc14ae7b686fdf90b6c87fd27ca56eec69a1d))
+
 ## [0.0.7](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.6...secret-vault-v0.0.7) (2026-01-14)
 
 
