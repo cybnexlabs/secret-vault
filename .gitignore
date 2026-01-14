@@ -22,4 +22,5 @@ ignore.*
 .env.test
 *.pem
 
-###< Josee9988/project-template ###
+
+.DS_Store
