@@ -1,108 +1,137 @@
-<!-- markdownlint-disable MD032 MD033-->
-<!-- Write your README.md file. Build something amazing! This README.md template can guide you to build your project documentation, but feel free to modify it as you wish 🥰 -->
-# 🔥 **cybnexlabs/secret-vault**
+# SecretVault
+
+Developer-first secrets management for startups (0-50 engineers).
 
 <div align="center">
-  <!-- Change your logo -->
-  <a href="https://github.com/cybnexlabs/secret-vault">
-    <img width="100%" src="https://i.imgur.com/SVvgxJF.png" alt="@cybnexlabs/secret-vault's logo">
-  </a>
-  <br>
   <a href="https://github.com/cybnexlabs/secret-vault/issues">
-    <img src="https://img.shields.io/github/issues/cybnexlabs/secret-vault?color=0088ff&style=for-the-badge&logo=github" alt="cybnexlabs/secret-vault's issues"/>
+    <img src="https://img.shields.io/github/issues/cybnexlabs/secret-vault?color=0088ff&style=for-the-badge&logo=github" alt="Issues"/>
   </a>
   <a href="https://github.com/cybnexlabs/secret-vault/pulls">
-    <img src="https://img.shields.io/github/issues-pr/cybnexlabs/secret-vault?color=0088ff&style=for-the-badge&logo=github"  alt="cybnexlabs/secret-vault's pull requests"/>
+    <img src="https://img.shields.io/github/issues-pr/cybnexlabs/secret-vault?color=0088ff&style=for-the-badge&logo=github" alt="Pull requests"/>
   </a>
 </div>
 
 ---
 
-## 🤔 **About the project**
+## About
 
-* <!-- ... [WHY DID YOU CREATED THIS PROJECT?, MOTIVATION, PURPOSE, DESCRIPTION, OBJECTIVES, etc] -->
+SecretVault solves a critical problem: most startups manage API keys, database passwords, and credentials insecurely across scattered `.env` files, GitHub Actions secrets, and email.
+
+**Why SecretVault?**
+
+- Centralized secret vault with AES-256 encryption
+- Full audit trail for compliance
+- Automated secret rotation
+- GitHub Actions integration
+- Mobile emergency access
+
+## Architecture
+
+```
+┌─────────────────┐
+│   Web Frontend  │  React + TypeScript
+│  Mobile App     │  React Native
+└────────┬────────┘
+         │
+    ┌────▼─────────────────────┐
+    │   FastAPI Backend        │  Python 3.12
+    │   - Auth (OAuth2/JWT)    │  Async/await
+    │   - Vault API            │  Pydantic validation
+    │   - Rotation Engine      │
+    └────┬──────────────────────┘
+         │
+    ┌────▼──────────────────┐
+    │   PostgreSQL 15       │  Encryption (pgcrypto)
+    │   - Secrets (AES-256) │  Audit logs
+    │   - Teams & Perms     │
+    └────┬──────────────────┘
+         │
+    ┌────▼──────────────────┐
+    │   AWS Services        │
+    │   - RDS (DB)          │
+    │   - KMS (key mgmt)    │
+    │   - EC2 (compute)     │
+    │   - S3 (backups)      │
+    └───────────────────────┘
+```
+
+## Quick Start
+
+### Python SDK
+
+```python
+from secret_vault import SecretVault
+
+vault = SecretVault(token="your-api-token")
+api_key = vault.get("DATABASE_URL")
+db_password = vault.get("POSTGRES_PASSWORD")
+
+# Rotation
+vault.rotate("API_KEY", rotation_days=90)
+```
+
+### GitHub Actions
+
+```yaml
+# .github/workflows/deploy.yml
+name: Deploy with SecretVault
+
+on: [push]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: secretvault-io/github-action@v1
+        with:
+          api-token: ${{ secrets.SECRETVAULT_API_TOKEN }}
+          secrets: |
+            DATABASE_URL
+            API_KEY
+            JWT_SECRET
+
+      - name: Deploy
+        run: npm run deploy
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          API_KEY: ${{ env.API_KEY }}
+```
+
+## Documentation
+
+| Document                                       | Description                               |
+| ---------------------------------------------- | ----------------------------------------- |
+| [Executive Summary](docs/EXECUTIVE_SUMMARY.md) | Business overview and market analysis     |
+| [Tech Stack](docs/TECH_STACK.md)               | Architecture, database schema, encryption |
+| [Contributing](docs/CONTRIBUTING.md)           | Development workflow and guidelines       |
+
+## Tech Stack
+
+- **Backend**: FastAPI (Python 3.12)
+- **Database**: PostgreSQL 15 with pgcrypto
+- **Encryption**: AES-256-CTR with HMAC-SHA256
+- **Frontend**: React + TypeScript (Vite, TailwindCSS)
+- **Mobile**: React Native (Expo)
+- **Infrastructure**: AWS (RDS, KMS, EC2, S3)
+
+## Pricing
+
+| Plan       | Price   | Secrets     |
+| ---------- | ------- | ----------- |
+| Free       | $0/mo   | 10 secrets  |
+| Team       | $59/mo  | 500 secrets |
+| Enterprise | $199/mo | Unlimited   |
+
+## License
+
+See [LICENSE](LICENSE) for details.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ---
 
-## ⚡ **Installation**
-
-* <!-- ... [SHOW HOW YOUR PROJECT IS INSTALLED] -->
-
----
-
-## 🚀 **Usage**
-
-* <!-- ... [SHOW HOW YOUR PROJECT IS USED] -->
-
----
-
-## 🌲 **Project tree**
-
-<!-- ... [SHOW YOUR PROJECT TREE HERE IF USEFUL] -->
-
----
-
-## 📝 **Additional notes**
-
-* <!-- ... [ADD ADDITIONAL NOTES] -->
-
----
-
-## 📸 **Screenshots**
-
-<!-- ... [SOME DESCRIPTIVE IMAGES] -->
-
----
-
-## 🍰 **Supporters and donators**
-
-<!-- Change your small logo -->
-<a href="https://github.com/cybnexlabs/secret vault">
-  <img alt="@cybnexlabs/secret vault's brand logo without text" align="right" src="https://i.imgur.com/3qK1sie.png" width="18%" />
-</a>
-
-
-We are currently looking for new donators to help and maintain this project! ❤️
-
-By donating, you will help the development of this project, and *you will be featured in this secret-vault's README.md*, so everyone can see your kindness and visit your content ⭐.
-
-<a href="https://github.com/sponsors/cybnexlabs"> <!-- MODIFY THIS LINK TO YOUR MAIN DONATING SITE IF YOU ARE NOT IN THE GITHUB SPONSORS PROGRAM -->
-  <img src="https://img.shields.io/badge/Sponsor-cybnexlabs/secret vault-blue?logo=github-sponsors&style=for-the-badge&color=red">
-</a>
-
-<!-- LINK TO YOUR DONATING PAGES HERE -->
-
----
-
-secret-vault was generated from *[Josee9988/project-template](https://github.com/Josee9988/project-template)* 📚
-
----
-
-## 🕵️ Extra recommendations
-
-* <!-- If you recommend installing anything special, or if you recommend using X thing for the good use of your project...-->
-
----
-
-## 🎉 Was the  helpful? Help us raise these numbers up
-
-[![GitHub followers](https://img.shields.io/github/followers/cybnexlabs.svg?style=social)](https://github.com/cybnexlabs)
-[![GitHub stars](https://img.shields.io/github/stars/cybnexlabs/secret-vault.svg?style=social)](https://github.com/cybnexlabs/secret-vault/stargazers)
-[![GitHub watchers](https://img.shields.io/github/watchers/cybnexlabs/secret-vault.svg?style=social)](https://github.com/cybnexlabs/secret-vault/watchers)
-[![GitHub forks](https://img.shields.io/github/forks/cybnexlabs/secret-vault.svg?style=social)](https://github.com/cybnexlabs/secret-vault/network/members)
-<!-- MODIFY THIS LINK TO YOUR MAIN DONATING SITE IF YOU ARE NOT IN THE GITHUB SPONSORS PROGRAM -->
-[![Sponsor](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=github-sponsors&color=red&style=social)](https://github.com/sponsors/cybnexlabs)
-
-Enjoy! 😃
-
----
-
-## ⚖️📝 **License and Changelog**
-
-See the license in the '**[LICENSE](LICENSE)**' file.
-
-Watch the changes in the '**[CHANGELOG.md](CHANGELOG.md)**' file.
-
----
-
-_Made with a lot of ❤️❤️ by **[@cybnexlabs](https://github.com/cybnexlabs)**_
+Made with care by [@cybnexlabs](https://github.com/cybnexlabs)
