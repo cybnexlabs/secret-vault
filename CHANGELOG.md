@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.0.7](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.6...secret-vault-v0.0.7) (2026-01-14)
+
+
+### Documentation
+
+* update branch rules in CONTRIBUTING.md ([16c451f](https://github.com/cybnexlabs/secret-vault/commit/16c451f1c09671dfe92134469feba8ceecb3d554))
+
 ## [0.0.6](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.5...secret-vault-v0.0.6) (2026-01-14)
 
 
