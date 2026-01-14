@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.0.3](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.2...secret-vault-v0.0.3) (2026-01-14)
+
+
+### Documentation
+
+* add proprietary license and update SECURITY.md ([45f45da](https://github.com/cybnexlabs/secret-vault/commit/45f45daf01b0b0cf1e06a8fc21c654a1c022c212))
+
 ## [0.0.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.1...secret-vault-v0.0.2) (2026-01-14)
 
 
