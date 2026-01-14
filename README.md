@@ -101,11 +101,12 @@ jobs:
 
 ## Documentation
 
-| Document                                       | Description                               |
-| ---------------------------------------------- | ----------------------------------------- |
-| [Executive Summary](docs/EXECUTIVE_SUMMARY.md) | Business overview and market analysis     |
-| [Tech Stack](docs/TECH_STACK.md)               | Architecture, database schema, encryption |
-| [Contributing](docs/CONTRIBUTING.md)           | Development workflow and guidelines       |
+| Document                                       | Description                                |
+| ---------------------------------------------- | ------------------------------------------ |
+| [Executive Summary](docs/EXECUTIVE_SUMMARY.md) | Business overview and market analysis      |
+| [Tech Stack](docs/TECH_STACK.md)               | Architecture, database schema, encryption  |
+| [Supported Secrets](docs/SUPPORTED_SECRETS.md) | Secret types, categories, encryption value |
+| [Contributing](docs/CONTRIBUTING.md)           | Development workflow and guidelines        |
 
 ## Tech Stack
 

@@ -273,6 +273,10 @@ vault.rotate("API_KEY", rotation_days=90)
 
 ## Resources & References
 
+### Secret Types
+
+- [Supported Secrets](SUPPORTED_SECRETS.md) - Comprehensive guide to secret types, categories, and encryption value
+
 ### Development
 
 - [FastAPI](https://fastapi.tiangolo.com) - Backend framework
