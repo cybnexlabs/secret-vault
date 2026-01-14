@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.0.5](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.4...secret-vault-v0.0.5) (2026-01-14)
+
+
+### Documentation
+
+* update 'assignees' field in ISSUE_TEMPLATE ([0b29f35](https://github.com/cybnexlabs/secret-vault/commit/0b29f355f7499ce1eec8b1610a21ec0dd7e4ff11))
+
 ## [0.0.4](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.3...secret-vault-v0.0.4) (2026-01-14)
 
 
