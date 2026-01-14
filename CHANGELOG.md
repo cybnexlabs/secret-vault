@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.0.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.1...secret-vault-v0.0.2) (2026-01-14)
+
+
+### Documentation
+
+* add basic docs.md files to project ([be695d9](https://github.com/cybnexlabs/secret-vault/commit/be695d9eca43dfe6e14f14eeb87b47891877f1ca))
+* align documentation architecture and add release-please ([26dbe72](https://github.com/cybnexlabs/secret-vault/commit/26dbe72dbfa7e7bfb3ff8dfc074cf45517330f62))
+* update conventional commits ([901ac30](https://github.com/cybnexlabs/secret-vault/commit/901ac30462e44c277faeed4e487497bcdec38789))
+
 ## [**0.0.1**] - 2026-01-14
 
 ### Added
