@@ -9,7 +9,6 @@ var/
 .tmp/
 
 # IDE's
-.vscode/
 .idea/
 
 
@@ -20,6 +19,10 @@ ignore.*
 # Environment variables and secret keys
 .env
 .env.test
+.env.local
+backend/.env.local
+frontend/.env.local
+.keys.local
 *.pem
 
 

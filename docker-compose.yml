@@ -1,12 +1,17 @@
 services:
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: dev
     ports:
-      - "3000:80"
+      - "5173:5173"
     depends_on:
       - api
     environment:
       - VITE_API_BASE_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
 
   api:
     build: ./backend
@@ -19,6 +24,7 @@ services:
       - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-placeholder}
       - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET:-placeholder}
       - MASTER_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      - DEBUG=true
     depends_on:
       db:
         condition: service_healthy
@@ -41,6 +47,18 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@secretvault.local
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    volumes:
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json
+    depends_on:
+      - db
 
 volumes:
   postgres_data:
