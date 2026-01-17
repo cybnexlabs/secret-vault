@@ -12,15 +12,17 @@
     { "type": "build", "section": "Build", "hidden": true }
   ],
   "packages": {
+    ".": {
+      "release-type": "simple",
+      "package-name": "secret-vault"
+    },
     "backend": {
       "release-type": "python",
-      "package-name": "secretvault-backend",
-      "changelog-path": "../CHANGELOG.md"
+      "package-name": "secretvault-backend"
     },
     "frontend": {
       "release-type": "node",
-      "package-name": "secretvault-frontend",
-      "changelog-path": "../CHANGELOG.md"
+      "package-name": "secretvault-frontend"
     }
   }
 }
