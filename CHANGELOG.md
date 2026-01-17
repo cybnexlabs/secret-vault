@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.1.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.1.1...secret-vault-v0.1.2) (2026-01-17)
+
+
+### Documentation
+
+* add implementation plan for local dev setup ([b736bd7](https://github.com/cybnexlabs/secret-vault/commit/b736bd734dfa782aedef9ad0a349e7b597cf0ae2))
+
 ## [0.1.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.1.0...secret-vault-v0.1.1) (2026-01-17)
 
 
