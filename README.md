@@ -2,15 +2,6 @@
 
 Developer-first secrets management for startups (0-50 engineers).
 
-<div align="center">
-  <a href="https://github.com/cybnexlabs/secret-vault/issues">
-    <img src="https://img.shields.io/github/issues/cybnexlabs/secret-vault?color=0088ff&style=for-the-badge&logo=github" alt="Issues"/>
-  </a>
-  <a href="https://github.com/cybnexlabs/secret-vault/pulls">
-    <img src="https://img.shields.io/github/issues-pr/cybnexlabs/secret-vault?color=0088ff&style=for-the-badge&logo=github" alt="Pull requests"/>
-  </a>
-</div>
-
 ---
 
 ## About
@@ -76,6 +67,7 @@ docker-compose up
 ### Manual Setup
 
 #### Backend
+
 ```bash
 cd backend
 python -m venv venv
@@ -85,6 +77,7 @@ uvicorn app.main:app --reload
 ```
 
 #### Frontend
+
 ```bash
 cd frontend
 npm install
