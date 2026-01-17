@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.1.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.1.0...secret-vault-v0.1.1) (2026-01-17)
+
+
+### Documentation
+
+* remove issues and stars statistics from README.md ([3aecd47](https://github.com/cybnexlabs/secret-vault/commit/3aecd47b57e25d263c2c897497de68c482f3c51d))
+
 ## [0.1.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.0.8...secret-vault-v0.1.0) (2026-01-17)
 
 
