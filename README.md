@@ -57,7 +57,41 @@ SecretVault solves a critical problem: most startups manage API keys, database p
 
 ## Quick Start
 
-### Python SDK
+### Development Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/cybnexlabs/secret-vault.git
+cd secret-vault
+
+# Start all services with Docker Compose
+docker-compose up
+
+# Services will be available at:
+# - Frontend: http://localhost:3000
+# - Backend API: http://localhost:8000
+# - PostgreSQL: localhost:5432
+```
+
+### Manual Setup
+
+#### Backend
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+#### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### Python SDK (Coming Soon)
 
 ```python
 from secret_vault import SecretVault
@@ -70,7 +104,7 @@ db_password = vault.get("POSTGRES_PASSWORD")
 vault.rotate("API_KEY", rotation_days=90)
 ```
 
-### GitHub Actions
+### GitHub Actions (Coming Soon)
 
 ```yaml
 # .github/workflows/deploy.yml
@@ -110,12 +144,14 @@ jobs:
 
 ## Tech Stack
 
-- **Backend**: FastAPI (Python 3.12)
+- **Backend**: FastAPI (Python 3.12) + SQLAlchemy + Pydantic
 - **Database**: PostgreSQL 15 with pgcrypto
 - **Encryption**: AES-256-CTR with HMAC-SHA256
-- **Frontend**: React + TypeScript (Vite, TailwindCSS)
-- **Mobile**: React Native (Expo)
-- **Infrastructure**: AWS (RDS, KMS, EC2, S3)
+- **Frontend**: React 19 + TypeScript + Vite + TailwindCSS v4 + shadcn/ui
+- **State Management**: Zustand (client), React Query (server)
+- **Validation**: Zod (frontend) + Pydantic (backend)
+- **Mobile**: React Native (Expo) - Coming Soon
+- **Infrastructure**: Docker + Docker Compose (development), AWS (production)
 
 ## Pricing
 
