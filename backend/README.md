@@ -78,8 +78,10 @@ The API will be available at `http://localhost:8000`.
 
 ### Using Docker Compose
 
+From the **project root**:
+
 ```bash
-# Start all services
+# Start all services (frontend, backend, database)
 docker-compose up -d
 
 # View logs
@@ -195,6 +197,5 @@ backend/
 ├── alembic/              # Database migrations
 ├── tests/                # Test suite
 ├── Dockerfile
-├── docker-compose.yml
 └── requirements.txt
 ```
