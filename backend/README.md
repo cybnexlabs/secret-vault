@@ -46,9 +46,13 @@ Required environment variables:
 - `DATABASE_URL` - PostgreSQL connection string
 - `SECRET_KEY` - Application secret key
 - `JWT_SECRET_KEY` - JWT signing key
+- `JWT_REFRESH_TOKEN_EXPIRE_DAYS` - Refresh token expiration (default: 7)
+- `PASSWORD_RESET_TOKEN_EXPIRE_HOURS` - Reset token expiration (default: 1)
 - `GITHUB_CLIENT_ID` - GitHub OAuth app client ID
 - `GITHUB_CLIENT_SECRET` - GitHub OAuth app client secret
 - `MASTER_KEY` - 32-byte hex-encoded encryption key
+- `MAX_LOGIN_ATTEMPTS` - Rate limit for login attempts (default: 5)
+- `LOGIN_ATTEMPT_WINDOW_MINUTES` - Rate limit window (default: 15)
 
 ### 4. Setup Database
 
@@ -145,9 +149,21 @@ Once the server is running:
 ## API Endpoints
 
 ### Authentication
+
+#### Email/Password Authentication
+- `POST /api/v1/auth/register` - Register new user with email/password
+- `POST /api/v1/auth/login` - Login with email/password
+- `POST /api/v1/auth/refresh` - Refresh access token using refresh token
+- `POST /api/v1/auth/forgot-password` - Request password reset email
+- `POST /api/v1/auth/reset-password` - Reset password with token
+- `POST /api/v1/auth/revoke` - Revoke a specific refresh token
+- `POST /api/v1/auth/logout` - Logout (revoke all refresh tokens)
+
+#### OAuth Authentication
 - `POST /api/v1/auth/github` - GitHub OAuth login
-- `POST /api/v1/auth/logout` - Logout
-- `GET /api/v1/auth/me` - Current user info
+
+#### User Info
+- `GET /api/v1/auth/me` - Get current authenticated user info
 
 ### Secrets
 - `GET /api/v1/secrets` - List secrets
@@ -188,14 +204,97 @@ backend/
 ├── app/
 │   ├── api/
 │   │   └── v1/           # API routes
-│   ├── core/             # Security & encryption
+│   ├── core/             # Security, encryption, email
 │   ├── db/               # Database setup
 │   ├── models/           # SQLAlchemy models
 │   ├── schemas/          # Pydantic schemas
+│   ├── services/         # Business logic services
 │   ├── config.py         # Settings
 │   └── main.py           # FastAPI app
 ├── alembic/              # Database migrations
 ├── tests/                # Test suite
 ├── Dockerfile
 └── requirements.txt
+```
+
+## Authentication Features
+
+### Password Security
+- Bcrypt password hashing with automatic salting
+- Password strength validation (8+ characters, uppercase, lowercase, number)
+- Passwords never stored in plaintext
+
+### Token Management
+- JWT access tokens (short-lived: 30 minutes)
+- Refresh tokens (long-lived: 7 days)
+- Token rotation on refresh (old token automatically revoked)
+- Secure random token generation
+
+### Security Features
+- Rate limiting: 5 failed login attempts per 15 minutes
+- Email enumeration prevention
+- Single-use password reset tokens (1 hour expiration)
+- All sessions invalidated on password reset
+- IP-based login tracking
+
+### Email Integration
+- Mock email service for development (logs to console)
+- Ready for SMTP integration in production
+- Password reset emails with secure tokens
+- Welcome emails on registration
+
+## Testing Authentication
+
+### Register a new user
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "SecurePass123"
+  }'
+```
+
+### Login
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "SecurePass123"
+  }'
+```
+
+### Refresh token
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refresh_token": "YOUR_REFRESH_TOKEN"
+  }'
+```
+
+### Request password reset
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/forgot-password \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com"
+  }'
+```
+
+### Reset password
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/reset-password \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "RESET_TOKEN_FROM_EMAIL",
+    "new_password": "NewSecurePass123"
+  }'
+```
+
+### Access protected endpoint
+```bash
+curl http://localhost:8000/api/v1/auth/me \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```

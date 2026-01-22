@@ -1,15 +1,32 @@
 from typing import Annotated
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_db
 from app.config import Settings, get_settings
+from app.core.email import EmailService, get_email_service
 from app.core.security import create_access_token
 from app.models.user import User
-from app.schemas.auth import GitHubCallback, Token
+from app.schemas.auth import (
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
+    GitHubCallback,
+    LoginRequest,
+    LoginResponse,
+    RefreshTokenRequest,
+    RefreshTokenResponse,
+    RegisterRequest,
+    RegisterResponse,
+    ResetPasswordRequest,
+    ResetPasswordResponse,
+    RevokeTokenRequest,
+    RevokeTokenResponse,
+    Token,
+)
 from app.schemas.user import UserResponse
+from app.services.auth_service import AuthService
 
 router = APIRouter()
 
@@ -117,9 +134,157 @@ async def github_oauth(
     return Token(access_token=access_token)
 
 
+@router.post(
+    "/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED
+)
+async def register(
+    request: RegisterRequest,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    email_service: Annotated[EmailService, Depends(get_email_service)],
+) -> RegisterResponse:
+    """Register a new user with email and password."""
+    auth_service = AuthService(db, settings)
+
+    user, access_token, refresh_token = auth_service.register_user(
+        email=request.email,
+        password=request.password,
+    )
+
+    # Send welcome email (async, non-blocking)
+    await email_service.send_welcome_email(user.email)
+
+    return RegisterResponse(
+        user_id=user.id,
+        email=user.email,
+        access_token=access_token,
+        refresh_token=refresh_token,
+    )
+
+
+@router.post("/login", response_model=LoginResponse)
+async def login(
+    request_data: LoginRequest,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> LoginResponse:
+    """Login with email and password."""
+    auth_service = AuthService(db, settings)
+
+    # Get IP address from request
+    ip_address = request.client.host if request.client else None
+
+    user, access_token, refresh_token = auth_service.authenticate_user(
+        email=request_data.email,
+        password=request_data.password,
+        ip_address=ip_address,
+    )
+
+    return LoginResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        user={
+            "id": user.id,
+            "email": user.email,
+            "is_active": user.is_active,
+        },
+    )
+
+
+@router.post("/refresh", response_model=RefreshTokenResponse)
+async def refresh_token(
+    request: RefreshTokenRequest,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> RefreshTokenResponse:
+    """Refresh access token using refresh token."""
+    auth_service = AuthService(db, settings)
+
+    new_access_token, new_refresh_token = auth_service.refresh_access_token(
+        refresh_token_str=request.refresh_token
+    )
+
+    return RefreshTokenResponse(
+        access_token=new_access_token,
+        refresh_token=new_refresh_token,
+    )
+
+
+@router.post("/forgot-password", response_model=ForgotPasswordResponse)
+async def forgot_password(
+    request: ForgotPasswordRequest,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    email_service: Annotated[EmailService, Depends(get_email_service)],
+) -> ForgotPasswordResponse:
+    """Initiate password reset process."""
+    auth_service = AuthService(db, settings)
+
+    reset_token = auth_service.initiate_password_reset(email=request.email)
+
+    if reset_token:
+        # Send password reset email
+        # In production, get this from environment or request
+        reset_url = "http://localhost:3000/reset-password"
+        await email_service.send_password_reset_email(
+            email=request.email,
+            reset_token=reset_token,
+            reset_url=reset_url,
+        )
+
+    # Always return success to prevent email enumeration
+    return ForgotPasswordResponse(
+        message="If the email exists, a password reset link has been sent."
+    )
+
+
+@router.post("/reset-password", response_model=ResetPasswordResponse)
+async def reset_password(
+    request: ResetPasswordRequest,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ResetPasswordResponse:
+    """Reset password using reset token."""
+    auth_service = AuthService(db, settings)
+
+    auth_service.reset_password(
+        token=request.token,
+        new_password=request.new_password,
+    )
+
+    return ResetPasswordResponse(
+        message="Password has been reset successfully. Please login with your new password."
+    )
+
+
+@router.post("/revoke", response_model=RevokeTokenResponse)
+async def revoke_token(
+    request: RevokeTokenRequest,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> RevokeTokenResponse:
+    """Revoke a refresh token (logout)."""
+    auth_service = AuthService(db, settings)
+
+    auth_service.revoke_refresh_token(refresh_token_str=request.refresh_token)
+
+    return RevokeTokenResponse(message="Token has been revoked successfully.")
+
+
 @router.post("/logout")
-async def logout() -> dict[str, str]:
-    """Logout user (client should discard token)."""
+async def logout(
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, str]:
+    """
+    Logout user (revoke all refresh tokens).
+    Note: Client should also discard access token.
+    """
+    auth_service = AuthService(db, settings)
+    auth_service.revoke_all_user_tokens(user_id=current_user.id)
+
     return {"message": "Successfully logged out"}
 
 
