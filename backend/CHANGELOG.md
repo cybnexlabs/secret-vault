@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.1.0...secretvault-backend-v0.2.0) (2026-01-22)
+
+
+### Features
+
+* **backend:** add email/password auth ([119552b](https://github.com/cybnexlabs/secret-vault/commit/119552bc081b70ef45711945f3ede6c6360eba11))
+* **backend:** add email/password auth ([7ef52a2](https://github.com/cybnexlabs/secret-vault/commit/7ef52a2317d679c732e5d1a866824e22ed213f9c))
+
 ## [0.1.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.0.8...secretvault-backend-v0.1.0) (2026-01-17)
 
 
