@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.2.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.1.2...secret-vault-v0.2.0) (2026-01-22)
+
+
+### Features
+
+* **backend:** add email/password auth ([119552b](https://github.com/cybnexlabs/secret-vault/commit/119552bc081b70ef45711945f3ede6c6360eba11))
+* **backend:** add email/password auth ([7ef52a2](https://github.com/cybnexlabs/secret-vault/commit/7ef52a2317d679c732e5d1a866824e22ed213f9c))
+
+
+### Documentation
+
+* add email/auth plan and checklist for 1 phase ([f076405](https://github.com/cybnexlabs/secret-vault/commit/f0764050af57fba36ac51874327f84d19ef8a673))
+
 ## [0.1.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.1.1...secret-vault-v0.1.2) (2026-01-17)
 
 
