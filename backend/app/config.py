@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 30
+    jwt_refresh_token_expire_days: int = 7
+    password_reset_token_expire_hours: int = 1
 
     # GitHub OAuth
     github_client_id: str
@@ -32,6 +34,17 @@ class Settings(BaseSettings):
     # Stripe
     stripe_api_key: str = ""
     stripe_webhook_secret: str = ""
+
+    # Rate Limiting
+    max_login_attempts: int = 5
+    login_attempt_window_minutes: int = 15
+
+    # Email Configuration
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = "noreply@secretvault.example.com"
 
     # Encryption
     master_key: str  # 32-byte hex-encoded key

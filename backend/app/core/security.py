@@ -1,3 +1,4 @@
+import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -51,3 +52,25 @@ def decode_token(token: str) -> dict[str, Any] | None:
         return payload
     except jwt.JWTError:
         return None
+
+
+def create_refresh_token() -> str:
+    """Create a secure random refresh token."""
+    return secrets.token_urlsafe(64)
+
+
+def create_password_reset_token() -> str:
+    """Create a secure random password reset token."""
+    return secrets.token_urlsafe(32)
+
+
+def create_refresh_token_expiration() -> datetime:
+    """Calculate refresh token expiration (7 days from now)."""
+    return datetime.now(UTC) + timedelta(days=settings.jwt_refresh_token_expire_days)
+
+
+def create_password_reset_expiration() -> datetime:
+    """Calculate password reset token expiration (1 hour from now)."""
+    return datetime.now(UTC) + timedelta(
+        hours=settings.password_reset_token_expire_hours
+    )

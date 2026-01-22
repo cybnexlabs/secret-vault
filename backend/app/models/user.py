@@ -7,6 +7,8 @@ from app.db.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
     from app.models.audit_log import AuditLog
+    from app.models.password_reset_token import PasswordResetToken
+    from app.models.refresh_token import RefreshToken
     from app.models.secret import Secret
     from app.models.team import Team
     from app.models.team_member import TeamMember
@@ -36,4 +38,10 @@ class User(Base, TimestampMixin):
     )
     audit_logs: Mapped[list["AuditLog"]] = relationship(
         "AuditLog", back_populates="user"
+    )
+    refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
+        "RefreshToken", back_populates="user", cascade="all, delete-orphan"
+    )
+    password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
+        "PasswordResetToken", back_populates="user", cascade="all, delete-orphan"
     )
