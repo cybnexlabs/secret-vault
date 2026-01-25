@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.3.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.2.0...secret-vault-v0.3.0) (2026-01-25)
+
+
+### Features
+
+* **frontend:** add core web app ([e7658d1](https://github.com/cybnexlabs/secret-vault/commit/e7658d114ef0af7ef2e385e01e41abec6f8b637a))
+* **frontend:** implement core web dashboard pages ([d2e3e87](https://github.com/cybnexlabs/secret-vault/commit/d2e3e87fe10752991d0ed2534d2420d00306a901))
+
+
+### Bug Fixes
+
+* change application name from SecureVault to SecretVault in login page ([3e82ccf](https://github.com/cybnexlabs/secret-vault/commit/3e82ccf898cc82f301515ae900f6f55a4aeb575d))
+
 ## [0.2.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.1.2...secret-vault-v0.2.0) (2026-01-22)
 
 
