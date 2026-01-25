@@ -51,7 +51,7 @@ export function LoginPage() {
             <div className="bg-primary flex h-10 w-10 items-center justify-center rounded-lg">
               <Lock className="text-primary-foreground h-6 w-6" />
             </div>
-            <h1 className="text-foreground text-2xl font-semibold">SecureVault</h1>
+            <h1 className="text-foreground text-2xl font-semibold">SecretVault</h1>
           </div>
           <CardTitle>Sign in to your account</CardTitle>
           <CardDescription>Developer-first secrets management</CardDescription>
