@@ -30,16 +30,10 @@ export function useMe() {
   });
 }
 
-export function useGitHubLogin() {
-  return useMutation({
-    mutationFn: () => authApi.githubLogin(),
-  });
-}
-
-export function useGitHubCallback() {
+export function useGitHubOAuth() {
   return useMutation({
     mutationFn: ({ code, state }: { code: string; state?: string }) =>
-      authApi.githubCallback(code, state),
+      authApi.githubOAuth(code, state),
     onSuccess: (response) => {
       const { access_token } = response.data;
       authStore.getState().setToken(access_token);
