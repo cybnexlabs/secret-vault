@@ -91,9 +91,9 @@ describe("Team Schemas Integration Tests", () => {
         id: 1,
         name: "Engineering Team",
         description: "Main engineering team",
-        created_by: 10,
+        owner_id: 10,
+        plan: "free",
         created_at: "2024-01-15T10:30:00Z",
-        updated_at: "2024-01-20T14:45:00Z",
       };
 
       const result = TeamResponseSchema.safeParse(validData);
@@ -105,9 +105,9 @@ describe("Team Schemas Integration Tests", () => {
         id: 1,
         name: "Engineering Team",
         description: null,
-        created_by: 10,
+        owner_id: 10,
+        plan: "free",
         created_at: "2024-01-15T10:30:00Z",
-        updated_at: "2024-01-20T14:45:00Z",
       };
 
       const result = TeamResponseSchema.safeParse(validData);
@@ -227,9 +227,9 @@ describe("Team Schemas Integration Tests", () => {
         id: 1,
         name: "Engineering Team",
         description: "Main team",
-        created_by: 10,
+        owner_id: 10,
+        plan: "free",
         created_at: "2024-01-15T10:30:00Z",
-        updated_at: "2024-01-20T14:45:00Z",
         members: [
           {
             id: 1,
@@ -257,9 +257,9 @@ describe("Team Schemas Integration Tests", () => {
         id: 1,
         name: "Engineering Team",
         description: "Main team",
-        created_by: 10,
+        owner_id: 10,
+        plan: "free",
         created_at: "2024-01-15T10:30:00Z",
-        updated_at: "2024-01-20T14:45:00Z",
         members: [],
       };
 
@@ -272,9 +272,9 @@ describe("Team Schemas Integration Tests", () => {
         id: 1,
         name: "Engineering Team",
         description: "Main team",
-        created_by: 10,
+        owner_id: 10,
+        plan: "free",
         created_at: "2024-01-15T10:30:00Z",
-        updated_at: "2024-01-20T14:45:00Z",
       };
 
       const result = TeamWithMembersSchema.safeParse(invalidData);
