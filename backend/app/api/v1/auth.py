@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_db
@@ -15,7 +15,6 @@ from app.schemas.auth import (
     GitHubCallback,
     LoginRequest,
     LoginResponse,
-    RefreshTokenRequest,
     RefreshTokenResponse,
     RegisterRequest,
     RegisterResponse,
@@ -139,6 +138,7 @@ async def github_oauth(
 )
 async def register(
     request: RegisterRequest,
+    response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     email_service: Annotated[EmailService, Depends(get_email_service)],
@@ -149,6 +149,19 @@ async def register(
     user, access_token, refresh_token = auth_service.register_user(
         email=request.email,
         password=request.password,
+    )
+
+    # Set refresh token as httpOnly cookie
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=not settings.debug,  # HTTPS only in production
+        samesite="lax",
+        max_age=settings.jwt_refresh_token_expire_days
+        * 24
+        * 60
+        * 60,  # days to seconds
     )
 
     # Send welcome email (async, non-blocking)
@@ -166,6 +179,7 @@ async def register(
 async def login(
     request_data: LoginRequest,
     request: Request,
+    response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> LoginResponse:
@@ -181,6 +195,19 @@ async def login(
         ip_address=ip_address,
     )
 
+    # Set refresh token as httpOnly cookie
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=not settings.debug,  # HTTPS only in production
+        samesite="lax",
+        max_age=settings.jwt_refresh_token_expire_days
+        * 24
+        * 60
+        * 60,  # days to seconds
+    )
+
     return LoginResponse(
         access_token=access_token,
         refresh_token=refresh_token,
@@ -194,15 +221,43 @@ async def login(
 
 @router.post("/refresh", response_model=RefreshTokenResponse)
 async def refresh_token(
-    request: RefreshTokenRequest,
+    request: Request,
+    response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> RefreshTokenResponse:
-    """Refresh access token using refresh token."""
+    """Refresh access token using refresh token from cookie or body."""
     auth_service = AuthService(db, settings)
 
+    # Try to get refresh token from cookie first, then from body
+    refresh_token_str = request.cookies.get("refresh_token")
+
+    # If not in cookie, try to parse from body
+    if not refresh_token_str:
+        try:
+            body = await request.json()
+            refresh_token_str = body.get("refresh_token")
+        except Exception:
+            pass
+
+    if not refresh_token_str:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Refresh token not provided",
+        )
+
     new_access_token, new_refresh_token = auth_service.refresh_access_token(
-        refresh_token_str=request.refresh_token
+        refresh_token_str=refresh_token_str
+    )
+
+    # Set new refresh token as httpOnly cookie
+    response.set_cookie(
+        key="refresh_token",
+        value=new_refresh_token,
+        httponly=True,
+        secure=not settings.debug,
+        samesite="lax",
+        max_age=settings.jwt_refresh_token_expire_days * 24 * 60 * 60,
     )
 
     return RefreshTokenResponse(
@@ -275,6 +330,7 @@ async def revoke_token(
 @router.post("/logout")
 async def logout(
     current_user: CurrentUser,
+    response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict[str, str]:
@@ -284,6 +340,9 @@ async def logout(
     """
     auth_service = AuthService(db, settings)
     auth_service.revoke_all_user_tokens(user_id=current_user.id)
+
+    # Clear refresh token cookie
+    response.delete_cookie(key="refresh_token", samesite="lax")
 
     return {"message": "Successfully logged out"}
 
