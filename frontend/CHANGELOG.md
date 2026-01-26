@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.2.0...secretvault-frontend-v0.2.1) (2026-01-26)
+
+
+### Bug Fixes
+
+* **frontend:** change file naming to kebab-case ([3df69be](https://github.com/cybnexlabs/secret-vault/commit/3df69be319bec9977937de7bc2b23363adcb88b8))
+
 ## [0.2.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.1.0...secretvault-frontend-v0.2.0) (2026-01-25)
 
 

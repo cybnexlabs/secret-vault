@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.3.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.3.0...secret-vault-v0.3.1) (2026-01-26)
+
+
+### Bug Fixes
+
+* **frontend:** change file naming to kebab-case ([3df69be](https://github.com/cybnexlabs/secret-vault/commit/3df69be319bec9977937de7bc2b23363adcb88b8))
+
 ## [0.3.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.2.0...secret-vault-v0.3.0) (2026-01-25)
 
 
