@@ -35,7 +35,7 @@ export function getPermissions(
     if (!currentTeam || !user) return null;
 
     // Check if user is team owner (implicit admin)
-    if (currentTeam.created_by === user.id) return "admin";
+    if (currentTeam.owner_id === user.id) return "admin";
 
     // Find user's membership role
     const membership = currentTeam.members.find((m) => m.user_id === user.id);
