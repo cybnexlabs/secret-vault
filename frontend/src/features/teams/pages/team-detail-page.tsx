@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -30,80 +31,144 @@ import {
 import { UserPlus, X, CreditCard, Crown, AlertTriangle, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { ROUTES } from "@/router/routes";
-
-interface TeamMember {
-  id: string;
-  name: string;
-  email: string;
-  role: "Admin" | "Developer" | "Viewer";
-  lastActive: string;
-}
-
-const mockMembers: TeamMember[] = [
-  {
-    id: "1",
-    name: "John Doe",
-    email: "john@acme.com",
-    role: "Admin",
-    lastActive: "2 hours ago",
-  },
-  {
-    id: "2",
-    name: "Jane Smith",
-    email: "jane@acme.com",
-    role: "Developer",
-    lastActive: "1 day ago",
-  },
-  {
-    id: "3",
-    name: "Mike Johnson",
-    email: "mike@acme.com",
-    role: "Developer",
-    lastActive: "1 week ago",
-  },
-  {
-    id: "4",
-    name: "Sarah Williams",
-    email: "sarah@acme.com",
-    role: "Viewer",
-    lastActive: "3 days ago",
-  },
-];
+import {
+  useTeam,
+  useTeamMembers,
+  useUpdateTeam,
+  useAddTeamMember,
+  useRemoveTeamMember,
+} from "@/features/teams/hooks/use-teams";
+import type { TeamMemberResponse } from "@/features/teams/schemas/team";
+import { ErrorAlert } from "@/components/common/error-alert";
+import { parseApiError } from "@/lib/error-helpers";
 
 export function TeamDetailPage() {
   const navigate = useNavigate();
-  const [members, setMembers] = useState<TeamMember[]>(mockMembers);
+  const { id } = useParams<{ id: string }>();
+  const teamId = Number(id);
+
+  const { data: teamData, isLoading: teamLoading, error: teamError } = useTeam(teamId);
+  const {
+    data: membersData,
+    isLoading: membersLoading,
+    error: membersError,
+  } = useTeamMembers(teamId);
+  const updateTeamMutation = useUpdateTeam(teamId);
+  const addMemberMutation = useAddTeamMember(teamId);
+  const removeMemberMutation = useRemoveTeamMember(teamId);
+
+  const team = teamData;
+  const members = membersData?.data || [];
+
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<TeamMember["role"]>("Developer");
-  const [teamName, setTeamName] = useState("Acme Inc.");
+  const [inviteUserId, setInviteUserId] = useState("");
+  const [inviteRole, setInviteRole] = useState<"admin" | "developer" | "viewer">("developer");
+  const [teamName, setTeamName] = useState("");
   const [isEditingName, setIsEditingName] = useState(false);
 
+  // Use team name from API or local state
+  const displayTeamName = teamName || team?.name || "";
+
   const handleInviteMember = () => {
-    if (!inviteEmail.trim()) {
-      toast.error("Please enter an email address");
+    if (!inviteUserId.trim()) {
+      toast.error("Please enter a user ID");
       return;
     }
-    toast.success(`Invitation sent to ${inviteEmail}`);
-    setIsInviteModalOpen(false);
-    setInviteEmail("");
-    setInviteRole("Developer");
+
+    addMemberMutation.mutate(
+      { user_id: Number(inviteUserId), role: inviteRole },
+      {
+        onSuccess: () => {
+          toast.success("Member invited successfully");
+          setIsInviteModalOpen(false);
+          setInviteUserId("");
+          setInviteRole("developer");
+        },
+        onError: (error) => {
+          toast.error(parseApiError(error));
+        },
+      }
+    );
   };
 
-  const handleRemoveMember = (memberId: string, memberName: string) => {
-    setMembers(members.filter((m) => m.id !== memberId));
-    toast.success(`${memberName} has been removed from the team`);
+  const handleRemoveMember = (userId: number) => {
+    removeMemberMutation.mutate(userId, {
+      onSuccess: () => {
+        toast.success("Member removed from the team");
+      },
+      onError: (error) => {
+        toast.error(parseApiError(error));
+      },
+    });
   };
 
-  const handleRoleChange = (memberId: string, newRole: TeamMember["role"]) => {
-    setMembers(members.map((m) => (m.id === memberId ? { ...m, role: newRole } : m)));
-    toast.success("Role updated successfully");
+  const handleRoleChange = () => {
+    toast.info("Role update feature coming soon");
   };
 
   const handleSaveTeamName = () => {
-    setIsEditingName(false);
-    toast.success("Team name updated");
+    if (!teamName.trim()) {
+      toast.error("Team name cannot be empty");
+      return;
+    }
+
+    updateTeamMutation.mutate(
+      { name: teamName },
+      {
+        onSuccess: () => {
+          setIsEditingName(false);
+          toast.success("Team name updated");
+        },
+        onError: (error) => {
+          toast.error(parseApiError(error));
+        },
+      }
+    );
   };
+
+  // Loading state
+  if (teamLoading || membersLoading) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" size="sm" onClick={() => navigate(ROUTES.TEAMS)} className="mb-4">
+          <ChevronLeft className="mr-2 h-4 w-4" />
+          Back to Teams
+        </Button>
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (teamError || membersError) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" size="sm" onClick={() => navigate(ROUTES.TEAMS)} className="mb-4">
+          <ChevronLeft className="mr-2 h-4 w-4" />
+          Back to Teams
+        </Button>
+        <ErrorAlert error={teamError || membersError} onRetry={() => window.location.reload()} />
+      </div>
+    );
+  }
+
+  if (!team) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" size="sm" onClick={() => navigate(ROUTES.TEAMS)} className="mb-4">
+          <ChevronLeft className="mr-2 h-4 w-4" />
+          Back to Teams
+        </Button>
+        <div className="py-16 text-center">
+          <p className="text-muted-foreground">Team not found</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -116,10 +181,10 @@ export function TeamDetailPage() {
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-semibold">Team Management</h2>
+            <h2 className="text-2xl font-semibold">{team.name}</h2>
             <Badge className="bg-primary/10 text-primary border-primary/20">
               <Crown className="mr-1 h-3 w-3" />
-              Pro Plan
+              Free Plan
             </Badge>
           </div>
           <Button onClick={() => setIsInviteModalOpen(true)}>
@@ -139,12 +204,14 @@ export function TeamDetailPage() {
               <div className="flex gap-2">
                 <Input
                   id="team-name"
-                  value={teamName}
+                  value={displayTeamName}
                   onChange={(e) => setTeamName(e.target.value)}
-                  disabled={!isEditingName}
+                  disabled={!isEditingName || updateTeamMutation.isPending}
                 />
                 {isEditingName ? (
-                  <Button onClick={handleSaveTeamName}>Save</Button>
+                  <Button onClick={handleSaveTeamName} disabled={updateTeamMutation.isPending}>
+                    {updateTeamMutation.isPending ? "Saving..." : "Save"}
+                  </Button>
                 ) : (
                   <Button variant="secondary" onClick={() => setIsEditingName(true)}>
                     Edit
@@ -165,39 +232,24 @@ export function TeamDetailPage() {
               Manage your subscription and view usage statistics
             </p>
           </div>
-          <Button variant="outline">
+          <Button variant="outline" disabled>
             <CreditCard className="mr-2 h-4 w-4" />
-            Manage Billing
+            Coming Soon
           </Button>
         </div>
 
         <div className="border-border grid grid-cols-3 gap-4 border-t pt-4">
           <div>
-            <div className="text-2xl font-semibold">4</div>
+            <div className="text-2xl font-semibold">{members.length}</div>
             <div className="text-muted-foreground text-sm">Team Members</div>
-            <div className="text-muted-foreground mt-1 text-xs">of 10 included</div>
           </div>
           <div>
-            <div className="text-2xl font-semibold">127</div>
+            <div className="text-2xl font-semibold">-</div>
             <div className="text-muted-foreground text-sm">Secrets</div>
-            <div className="text-muted-foreground mt-1 text-xs">of unlimited</div>
           </div>
           <div>
-            <div className="text-2xl font-semibold">2.4k</div>
+            <div className="text-2xl font-semibold">-</div>
             <div className="text-muted-foreground text-sm">API Requests</div>
-            <div className="text-muted-foreground mt-1 text-xs">this month</div>
-          </div>
-        </div>
-
-        <div className="border-border border-t pt-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="font-medium">Pro Plan</div>
-              <div className="text-muted-foreground text-sm">
-                $49/month • Next billing: Feb 15, 2026
-              </div>
-            </div>
-            <Button variant="outline">Upgrade to Enterprise</Button>
           </div>
         </div>
       </div>
@@ -217,60 +269,75 @@ export function TeamDetailPage() {
               <TableRow>
                 <TableHead>Member</TableHead>
                 <TableHead>Role</TableHead>
-                <TableHead>Last Active</TableHead>
+                <TableHead>Joined</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {members.map((member) => (
-                <TableRow key={member.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9">
-                        <AvatarFallback className="bg-primary/10 text-primary">
-                          {member.name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">{member.name}</div>
-                        <div className="text-muted-foreground text-sm">{member.email}</div>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Select
-                      value={member.role}
-                      onValueChange={(value) =>
-                        handleRoleChange(member.id, value as TeamMember["role"])
-                      }
-                    >
-                      <SelectTrigger className="w-[140px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Admin">Admin</SelectItem>
-                        <SelectItem value="Developer">Developer</SelectItem>
-                        <SelectItem value="Viewer">Viewer</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{member.lastActive}</TableCell>
-                  <TableCell>
-                    {member.role !== "Admin" && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleRemoveMember(member.id, member.name)}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    )}
+              {members.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
+                    No members yet. Invite someone to get started.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                members.map((member: TeamMemberResponse) => {
+                  const userName = member.user?.email || `User ${member.user_id}`;
+                  const userInitials = userName
+                    .split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .toUpperCase()
+                    .slice(0, 2);
+
+                  return (
+                    <TableRow key={member.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-9 w-9">
+                            <AvatarFallback className="bg-primary/10 text-primary">
+                              {userInitials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className="font-medium">{userName}</div>
+                            <div className="text-muted-foreground text-sm">
+                              {member.user?.email || `ID: ${member.user_id}`}
+                            </div>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Select value={member.role} onValueChange={handleRoleChange}>
+                          <SelectTrigger className="w-[140px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="admin">Admin</SelectItem>
+                            <SelectItem value="developer">Developer</SelectItem>
+                            <SelectItem value="viewer">Viewer</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {new Date(member.joined_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        {member.role !== "admin" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleRemoveMember(member.user_id)}
+                            disabled={removeMemberMutation.isPending}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
             </TableBody>
           </Table>
         </div>
@@ -287,8 +354,8 @@ export function TeamDetailPage() {
             </p>
           </div>
         </div>
-        <Button variant="destructive" className="mt-4">
-          Delete Team
+        <Button variant="destructive" className="mt-4" disabled>
+          Delete Team (Coming Soon)
         </Button>
       </div>
 
@@ -297,32 +364,35 @@ export function TeamDetailPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Invite Team Member</DialogTitle>
-            <DialogDescription>Send an invitation to join your team</DialogDescription>
+            <DialogDescription>Enter the user ID to invite them to your team</DialogDescription>
           </DialogHeader>
 
           <div className="mt-4 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="invite-email">Email Address</Label>
+              <Label htmlFor="invite-userid">User ID</Label>
               <Input
-                id="invite-email"
-                type="email"
-                placeholder="colleague@company.com"
-                value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
+                id="invite-userid"
+                type="number"
+                placeholder="123"
+                value={inviteUserId}
+                onChange={(e) => setInviteUserId(e.target.value)}
               />
+              <p className="text-muted-foreground text-xs">
+                Note: Email invitations coming soon. For now, enter the user's ID.
+              </p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="invite-role">Role</Label>
               <Select
                 value={inviteRole}
-                onValueChange={(value) => setInviteRole(value as TeamMember["role"])}
+                onValueChange={(value) => setInviteRole(value as "admin" | "developer" | "viewer")}
               >
                 <SelectTrigger id="invite-role">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Admin">
+                  <SelectItem value="admin">
                     <div>
                       <div className="font-medium">Admin</div>
                       <div className="text-muted-foreground text-xs">
@@ -330,13 +400,13 @@ export function TeamDetailPage() {
                       </div>
                     </div>
                   </SelectItem>
-                  <SelectItem value="Developer">
+                  <SelectItem value="developer">
                     <div>
                       <div className="font-medium">Developer</div>
                       <div className="text-muted-foreground text-xs">Create and manage secrets</div>
                     </div>
                   </SelectItem>
-                  <SelectItem value="Viewer">
+                  <SelectItem value="viewer">
                     <div>
                       <div className="font-medium">Viewer</div>
                       <div className="text-muted-foreground text-xs">Read-only access</div>
@@ -347,10 +417,16 @@ export function TeamDetailPage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4">
-              <Button variant="ghost" onClick={() => setIsInviteModalOpen(false)}>
+              <Button
+                variant="ghost"
+                onClick={() => setIsInviteModalOpen(false)}
+                disabled={addMemberMutation.isPending}
+              >
                 Cancel
               </Button>
-              <Button onClick={handleInviteMember}>Send Invitation</Button>
+              <Button onClick={handleInviteMember} disabled={addMemberMutation.isPending}>
+                {addMemberMutation.isPending ? "Inviting..." : "Send Invitation"}
+              </Button>
             </div>
           </div>
         </DialogContent>

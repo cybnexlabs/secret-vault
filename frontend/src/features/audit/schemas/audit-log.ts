@@ -9,7 +9,7 @@ export const AuditLogResponseSchema = z.object({
   team_id: z.number().nullable(),
   ip_address: z.string().nullable(),
   user_agent: z.string().nullable(),
-  created_at: z.string().datetime(),
+  created_at: z.string(),
 });
 
 export type AuditLogResponse = z.infer<typeof AuditLogResponseSchema>;

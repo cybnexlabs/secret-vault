@@ -16,21 +16,21 @@ export const TeamResponseSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   created_by: z.number(),
-  created_at: z.string().datetime(),
-  updated_at: z.string().datetime(),
+  created_at: z.string(),
+  updated_at: z.string(),
 });
 
 export const TeamMemberCreateSchema = z.object({
   user_id: z.number(),
-  role: z.enum(["admin", "member"]).default("member"),
+  role: z.enum(["admin", "developer", "viewer"]).default("developer"),
 });
 
 export const TeamMemberResponseSchema = z.object({
   id: z.number(),
   team_id: z.number(),
   user_id: z.number(),
-  role: z.enum(["admin", "member"]),
-  joined_at: z.string().datetime(),
+  role: z.enum(["admin", "developer", "viewer"]),
+  joined_at: z.string(),
   user: UserResponseSchema.optional(),
 });
 

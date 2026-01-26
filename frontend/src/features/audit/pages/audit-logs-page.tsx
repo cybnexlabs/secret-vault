@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -29,8 +29,12 @@ import { ChevronDown, Download, CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import type { DateRange } from "react-day-picker";
+import { useAuditLogs } from "@/features/audit/hooks/use-audit-logs";
+import { TableSkeleton } from "@/components/common/table-skeleton";
+import { ErrorAlert } from "@/components/common/error-alert";
+import type { AuditLogResponse } from "@/features/audit/schemas/audit-log";
 
-interface AuditLog {
+interface DisplayAuditLog {
   id: string;
   timestamp: string;
   user: string;
@@ -40,87 +44,32 @@ interface AuditLog {
   details: Record<string, unknown>;
 }
 
-const mockLogs: AuditLog[] = [
-  {
-    id: "1",
-    timestamp: "2026-01-25 14:32:15",
-    user: "john@acme.com",
-    action: "secret.view",
-    resource: "GitHub API Key",
-    ip: "192.168.1.1",
-    details: { secretId: "sec_abc123", success: true },
-  },
-  {
-    id: "2",
-    timestamp: "2026-01-25 13:15:42",
-    user: "jane@acme.com",
-    action: "secret.rotate",
-    resource: "Stripe Secret Key",
-    ip: "192.168.1.2",
-    details: { secretId: "sec_def456", previousValue: "***", newValue: "***" },
-  },
-  {
-    id: "3",
-    timestamp: "2026-01-25 12:08:33",
-    user: "mike@acme.com",
-    action: "secret.create",
-    resource: "AWS Access Token",
-    ip: "192.168.1.3",
-    details: { secretId: "sec_ghi789", type: "Token" },
-  },
-  {
-    id: "4",
-    timestamp: "2026-01-25 11:45:21",
-    user: "john@acme.com",
-    action: "team.member_added",
-    resource: "sarah@acme.com",
-    ip: "192.168.1.1",
-    details: { role: "Viewer", invitedBy: "john@acme.com" },
-  },
-  {
-    id: "5",
-    timestamp: "2026-01-25 10:22:14",
-    user: "jane@acme.com",
-    action: "secret.update",
-    resource: "Database Password",
-    ip: "192.168.1.2",
-    details: { secretId: "sec_jkl012", fields: ["name", "rotation_period"] },
-  },
-  {
-    id: "6",
-    timestamp: "2026-01-25 09:18:05",
-    user: "mike@acme.com",
-    action: "secret.delete",
-    resource: "Old API Key",
-    ip: "192.168.1.3",
-    details: { secretId: "sec_mno345", deletedBy: "mike@acme.com" },
-  },
-  {
-    id: "7",
-    timestamp: "2026-01-24 18:42:11",
-    user: "john@acme.com",
-    action: "auth.login",
-    resource: "GitHub OAuth",
-    ip: "192.168.1.1",
-    details: { provider: "github", success: true },
-  },
-  {
-    id: "8",
-    timestamp: "2026-01-24 16:33:29",
-    user: "sarah@acme.com",
-    action: "secret.view",
-    resource: "SendGrid API Key",
-    ip: "192.168.1.4",
-    details: { secretId: "sec_pqr678", success: true },
-  },
-];
-
 export function AuditLogsPage() {
-  const [logs] = useState<AuditLog[]>(mockLogs);
-  const [userFilter, setUserFilter] = useState<string>("all");
-  const [actionFilter, setActionFilter] = useState<string>("all");
-  const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
+  const [actionFilter, setActionFilter] = useState<string | undefined>(undefined);
+  const [selectedLog, setSelectedLog] = useState<DisplayAuditLog | null>(null);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+
+  const { data, isLoading, error, refetch } = useAuditLogs({
+    action: actionFilter,
+  });
+
+  // Transform logs for display
+  const displayLogs = useMemo(() => {
+    const logs = data?.data || [];
+    return logs.map((log: AuditLogResponse) => ({
+      id: log.id.toString(),
+      timestamp: new Date(log.created_at).toLocaleString(),
+      user: log.user_id ? `User ${log.user_id}` : "System",
+      action: log.action,
+      resource: log.resource_type || "Unknown",
+      ip: log.ip_address || "N/A",
+      details: {
+        resource_id: log.resource_id,
+        team_id: log.team_id,
+        user_agent: log.user_agent,
+      },
+    }));
+  }, [data?.data]);
 
   const handleExport = () => {
     toast.success("Audit logs exported successfully!");
@@ -148,13 +97,60 @@ export function AuditLogsPage() {
     );
   };
 
-  const filteredLogs = logs.filter((log) => {
-    const matchesUser = userFilter === "all" || log.user === userFilter;
-    const matchesAction = actionFilter === "all" || log.action.startsWith(actionFilter);
-    return matchesUser && matchesAction;
-  });
+  // Filter logs (already filtered by API, but we can add client-side filtering)
+  const filteredLogs = displayLogs;
 
-  const uniqueUsers = Array.from(new Set(logs.map((log) => log.user)));
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold">Audit Logs</h1>
+            <p className="text-muted-foreground text-sm">
+              Track all activities and changes in your workspace
+            </p>
+          </div>
+          <Button disabled>
+            <Download className="mr-2 h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
+        <div className="border-border bg-card overflow-hidden rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[180px]">Timestamp</TableHead>
+                <TableHead>User</TableHead>
+                <TableHead>Action</TableHead>
+                <TableHead>Resource</TableHead>
+                <TableHead>IP Address</TableHead>
+                <TableHead className="w-[80px]"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableSkeleton rows={8} columns={6} />
+          </Table>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold">Audit Logs</h1>
+            <p className="text-muted-foreground text-sm">
+              Track all activities and changes in your workspace
+            </p>
+          </div>
+        </div>
+        <ErrorAlert error={error} onRetry={refetch} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -201,21 +197,10 @@ export function AuditLogsPage() {
           </PopoverContent>
         </Popover>
 
-        <Select value={userFilter} onValueChange={setUserFilter}>
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Filter by user" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Users</SelectItem>
-            {uniqueUsers.map((user) => (
-              <SelectItem key={user} value={user}>
-                {user}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Select value={actionFilter} onValueChange={setActionFilter}>
+        <Select
+          value={actionFilter || "all"}
+          onValueChange={(v) => setActionFilter(v === "all" ? undefined : v)}
+        >
           <SelectTrigger className="w-[200px]">
             <SelectValue placeholder="Filter by action" />
           </SelectTrigger>
@@ -243,7 +228,7 @@ export function AuditLogsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredLogs.map((log) => (
+            {filteredLogs.map((log: DisplayAuditLog) => (
               <TableRow
                 key={log.id}
                 className="hover:bg-muted/50 cursor-pointer"

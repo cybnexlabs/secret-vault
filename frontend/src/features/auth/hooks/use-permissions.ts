@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useTeamStore } from "@/features/teams/stores/team-store";
-import { authStore } from "@/features/auth/stores/auth-store";
-import type { TeamResponse } from "@/features/teams/schemas";
+import { useAuthStore } from "@/features/auth/stores/auth-store";
+import type { TeamWithMembers } from "@/features/teams/schemas";
 import type { UserResponse } from "@/features/auth/schemas";
 
 export type TeamRole = "admin" | "developer" | "viewer";
@@ -27,7 +27,7 @@ export interface Permissions {
  * @returns Permissions object with all permission flags
  */
 export function getPermissions(
-  currentTeam: TeamResponse | null,
+  currentTeam: TeamWithMembers | null,
   user: UserResponse | null
 ): Permissions {
   // Determine user's role in current team
@@ -38,7 +38,7 @@ export function getPermissions(
     if (currentTeam.created_by === user.id) return "admin";
 
     // Find user's membership role
-    const membership = currentTeam.members?.find((m) => m.user_id === user.id);
+    const membership = currentTeam.members.find((m) => m.user_id === user.id);
     return (membership?.role as TeamRole) || null;
   })();
 
@@ -71,7 +71,7 @@ export function getPermissions(
  */
 export function usePermissions(): Permissions {
   const currentTeam = useTeamStore((state) => state.currentTeam);
-  const user = authStore((state) => state.user);
+  const user = useAuthStore((state) => state.user);
 
   return useMemo(() => getPermissions(currentTeam, user), [currentTeam, user]);
 }

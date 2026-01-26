@@ -2,45 +2,49 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authStore } from "@/features/auth/stores/auth-store";
 import { ROUTES } from "@/router/routes";
-import { Github, Lock } from "lucide-react";
+import { Github, Lock, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useLogin, useMe } from "@/features/auth/hooks/use-auth";
+import { parseApiError } from "@/lib/error-helpers";
+import { toast } from "sonner";
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
-  const { setToken, setUser } = authStore();
+  const loginMutation = useLogin();
+  const { refetch: fetchUser } = useMe();
 
   const handleGithubLogin = () => {
-    // Mock GitHub login
-    setToken("mock-github-token");
-    setUser({
-      id: 1,
-      email: "john@acme.com",
-      github_username: "johndoe",
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    });
-    navigate(ROUTES.DASHBOARD);
+    // Redirect to backend GitHub OAuth URL
+    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
+    window.location.href = `${apiBaseUrl}/auth/github`;
   };
 
   const handleEmailLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock email/password login
-    setToken("mock-email-token");
-    setUser({
-      id: 1,
-      email: email || "john@acme.com",
-      github_username: null,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    });
-    navigate(ROUTES.DASHBOARD);
+
+    if (!email || !password) {
+      toast.error("Please enter email and password");
+      return;
+    }
+
+    loginMutation.mutate(
+      { email, password },
+      {
+        onSuccess: async () => {
+          // Fetch user data after successful login
+          await fetchUser();
+          toast.success("Successfully logged in!");
+          navigate(ROUTES.DASHBOARD);
+        },
+        onError: (error) => {
+          toast.error(parseApiError(error));
+        },
+      }
+    );
   };
 
   return (
@@ -92,7 +96,13 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full" variant="secondary">
+            <Button
+              type="submit"
+              className="w-full"
+              variant="secondary"
+              disabled={loginMutation.isPending}
+            >
+              {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign in
             </Button>
           </form>

@@ -1,11 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { TeamResponse } from "@/features/teams/schemas";
+import type { TeamResponse, TeamWithMembers } from "@/features/teams/schemas";
 
 interface TeamState {
-  currentTeam: TeamResponse | null;
+  currentTeam: TeamWithMembers | null;
   teams: TeamResponse[];
-  setCurrentTeam: (team: TeamResponse) => void;
+  setCurrentTeam: (team: TeamWithMembers) => void;
   setTeams: (teams: TeamResponse[]) => void;
   clearTeams: () => void;
 }

@@ -11,7 +11,7 @@ interface AuthState {
   logout: () => void;
 }
 
-export const authStore = create<AuthState>()(
+export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
@@ -28,3 +28,6 @@ export const authStore = create<AuthState>()(
     }
   )
 );
+
+// Alias for non-React usage (e.g., axios interceptors)
+export const authStore = useAuthStore;

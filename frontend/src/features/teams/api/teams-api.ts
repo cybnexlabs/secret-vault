@@ -1,11 +1,15 @@
 import apiClient from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
 import type { TeamCreate, TeamUpdate, TeamMemberCreate } from "../schemas";
+import { TeamWithMembersSchema } from "../schemas";
 
 export const teamsApi = {
   list: () => apiClient.get(API_ENDPOINTS.TEAMS),
 
-  get: (id: number) => apiClient.get(API_ENDPOINTS.TEAM_BY_ID(id)),
+  get: async (id: number) => {
+    const response = await apiClient.get(API_ENDPOINTS.TEAM_BY_ID(id));
+    return TeamWithMembersSchema.parse(response.data);
+  },
 
   create: (data: TeamCreate) => apiClient.post(API_ENDPOINTS.TEAMS, data),
 

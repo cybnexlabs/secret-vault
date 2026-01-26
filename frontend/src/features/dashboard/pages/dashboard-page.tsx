@@ -1,75 +1,25 @@
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Key, Users, Activity, TrendingUp, Plus, ArrowRight } from "lucide-react";
 import { ROUTES } from "@/router/routes";
-
-const mockStats = {
-  totalSecrets: 127,
-  activeSecrets: 122,
-  teamMembers: 4,
-  apiRequests: "2.4k",
-};
-
-const mockRecentActivity = [
-  {
-    id: "1",
-    action: "Secret rotated",
-    resource: "GitHub API Key",
-    user: "john@acme.com",
-    time: "2 minutes ago",
-    type: "secret",
-  },
-  {
-    id: "2",
-    action: "Member added",
-    resource: "Sarah Johnson",
-    user: "admin@acme.com",
-    time: "1 hour ago",
-    type: "team",
-  },
-  {
-    id: "3",
-    action: "Secret created",
-    resource: "Stripe Secret Key",
-    user: "john@acme.com",
-    time: "3 hours ago",
-    type: "secret",
-  },
-  {
-    id: "4",
-    action: "Secret accessed",
-    resource: "Database Password",
-    user: "sarah@acme.com",
-    time: "5 hours ago",
-    type: "secret",
-  },
-  {
-    id: "5",
-    action: "Role changed",
-    resource: "Mike Wilson",
-    user: "admin@acme.com",
-    time: "1 day ago",
-    type: "team",
-  },
-];
+import { useSecrets } from "@/features/secrets/hooks/use-secrets";
+import { useTeams } from "@/features/teams/hooks/use-teams";
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { data: secretsData, isLoading: secretsLoading } = useSecrets();
+  const { data: teamsData, isLoading: teamsLoading } = useTeams();
 
-  const getActivityBadge = (type: string) => {
-    switch (type) {
-      case "secret":
-        return <Badge variant="default">Secret</Badge>;
-      case "team":
-        return <Badge variant="secondary">Team</Badge>;
-      case "auth":
-        return <Badge className="bg-blue-500">Auth</Badge>;
-      default:
-        return <Badge variant="outline">{type}</Badge>;
-    }
-  };
+  const secrets = secretsData?.data || [];
+  const teams = teamsData?.data || [];
+
+  // Calculate stats from real data
+  const totalSecrets = secrets.length;
+  const activeSecrets = secrets.length; // All secrets are active by default
+
+  const isLoading = secretsLoading || teamsLoading;
 
   return (
     <div className="space-y-6">
@@ -93,8 +43,17 @@ export function DashboardPage() {
             <Key className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.totalSecrets}</div>
-            <p className="text-muted-foreground text-xs">Across all teams</p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="mt-1 h-4 w-24" />
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{totalSecrets}</div>
+                <p className="text-muted-foreground text-xs">Across all teams</p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -104,21 +63,39 @@ export function DashboardPage() {
             <TrendingUp className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.activeSecrets}</div>
-            <p className="text-muted-foreground text-xs">
-              {mockStats.totalSecrets - mockStats.activeSecrets} expiring soon
-            </p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="mt-1 h-4 w-32" />
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{activeSecrets}</div>
+                <p className="text-muted-foreground text-xs">
+                  {totalSecrets - activeSecrets} expiring soon
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Team Members</CardTitle>
+            <CardTitle className="text-sm font-medium">Teams</CardTitle>
             <Users className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.teamMembers}</div>
-            <p className="text-muted-foreground text-xs">4/10 seats used</p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="mt-1 h-4 w-24" />
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{teams.length}</div>
+                <p className="text-muted-foreground text-xs">Total teams</p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -128,8 +105,8 @@ export function DashboardPage() {
             <Activity className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.apiRequests}</div>
-            <p className="text-muted-foreground text-xs">This month</p>
+            <div className="text-2xl font-bold">-</div>
+            <p className="text-muted-foreground text-xs">Coming soon</p>
           </CardContent>
         </Card>
       </div>
@@ -147,23 +124,28 @@ export function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {mockRecentActivity.map((activity) => (
-              <div
-                key={activity.id}
-                className="border-border flex items-start justify-between border-b pb-4 last:border-0 last:pb-0"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium">{activity.action}</p>
-                    {getActivityBadge(activity.type)}
+            {isLoading ? (
+              <>
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={i}
+                    className="border-border flex items-start justify-between border-b pb-4"
+                  >
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-48" />
+                    </div>
+                    <Skeleton className="h-3 w-16" />
                   </div>
-                  <p className="text-muted-foreground text-sm">
-                    {activity.resource} • by {activity.user}
-                  </p>
-                </div>
-                <p className="text-muted-foreground text-xs whitespace-nowrap">{activity.time}</p>
+                ))}
+              </>
+            ) : (
+              <div className="py-8 text-center">
+                <p className="text-muted-foreground text-sm">
+                  No recent activity yet. Start by creating secrets and managing teams.
+                </p>
               </div>
-            ))}
+            )}
           </div>
         </CardContent>
       </Card>

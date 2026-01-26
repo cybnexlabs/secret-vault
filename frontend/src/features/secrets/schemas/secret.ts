@@ -19,9 +19,9 @@ export const SecretResponseSchema = z.object({
   team_id: z.number(),
   description: z.string().nullable(),
   created_by: z.number(),
-  created_at: z.string().datetime(),
-  updated_at: z.string().datetime(),
-  last_rotated_at: z.string().datetime().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  last_rotated_at: z.string().nullable(),
 });
 
 export const SecretDecryptedSchema = z.object({
@@ -31,9 +31,9 @@ export const SecretDecryptedSchema = z.object({
   team_id: z.number(),
   description: z.string().nullable(),
   created_by: z.number(),
-  created_at: z.string().datetime(),
-  updated_at: z.string().datetime(),
-  last_rotated_at: z.string().datetime().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  last_rotated_at: z.string().nullable(),
 });
 
 export type SecretCreate = z.infer<typeof SecretCreateSchema>;

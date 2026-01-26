@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -14,35 +15,16 @@ import {
 } from "@/components/ui/dialog";
 import { Users, Plus, Crown, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-
-interface Team {
-  id: string;
-  name: string;
-  memberCount: number;
-  secretCount: number;
-  plan: "Free" | "Pro" | "Enterprise";
-}
-
-const mockTeams: Team[] = [
-  {
-    id: "1",
-    name: "Acme Inc.",
-    memberCount: 4,
-    secretCount: 127,
-    plan: "Pro",
-  },
-  {
-    id: "2",
-    name: "Personal",
-    memberCount: 1,
-    secretCount: 12,
-    plan: "Free",
-  },
-];
+import { useTeams, useCreateTeam } from "@/features/teams/hooks/use-teams";
+import type { TeamResponse } from "@/features/teams/schemas/team";
+import { ErrorAlert } from "@/components/common/error-alert";
+import { parseApiError } from "@/lib/error-helpers";
 
 export function TeamsListPage() {
   const navigate = useNavigate();
-  const [teams] = useState<Team[]>(mockTeams);
+  const { data, isLoading, error, refetch } = useTeams();
+  const teams = data?.data || [];
+  const createTeamMutation = useCreateTeam();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newTeamName, setNewTeamName] = useState("");
 
@@ -51,12 +33,23 @@ export function TeamsListPage() {
       toast.error("Please enter a team name");
       return;
     }
-    toast.success(`Team "${newTeamName}" created successfully`);
-    setIsCreateModalOpen(false);
-    setNewTeamName("");
+
+    createTeamMutation.mutate(
+      { name: newTeamName },
+      {
+        onSuccess: () => {
+          toast.success(`Team "${newTeamName}" created successfully`);
+          setIsCreateModalOpen(false);
+          setNewTeamName("");
+        },
+        onError: (error) => {
+          toast.error(parseApiError(error));
+        },
+      }
+    );
   };
 
-  const getPlanBadge = (plan: Team["plan"]) => {
+  const getPlanBadge = (plan?: "Free" | "Pro" | "Enterprise") => {
     switch (plan) {
       case "Enterprise":
         return (
@@ -77,6 +70,63 @@ export function TeamsListPage() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold">Teams</h1>
+            <p className="text-muted-foreground text-sm">
+              Manage your teams and collaborate with others
+            </p>
+          </div>
+          <Button disabled>
+            <Plus className="mr-2 h-4 w-4" />
+            New Team
+          </Button>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-6 w-32" />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Skeleton className="h-8 w-12" />
+                    <Skeleton className="mt-1 h-4 w-16" />
+                  </div>
+                  <div>
+                    <Skeleton className="h-8 w-12" />
+                    <Skeleton className="mt-1 h-4 w-16" />
+                  </div>
+                </div>
+                <Skeleton className="h-10 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold">Teams</h1>
+            <p className="text-muted-foreground text-sm">
+              Manage your teams and collaborate with others
+            </p>
+          </div>
+        </div>
+        <ErrorAlert error={error} onRetry={refetch} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -94,48 +144,64 @@ export function TeamsListPage() {
       </div>
 
       {/* Teams Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {teams.map((team) => (
-          <Card
-            key={team.id}
-            className="hover:border-primary cursor-pointer transition-colors"
-            onClick={() => navigate(`/teams/${team.id}`)}
-          >
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5" />
-                  {team.name}
-                </CardTitle>
-                {getPlanBadge(team.plan)}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="text-2xl font-bold">{team.memberCount}</div>
-                  <div className="text-muted-foreground text-sm">Members</div>
+      {teams.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+            <Users className="text-primary h-8 w-8" />
+          </div>
+          <h3 className="mb-2 text-lg font-semibold">No teams yet</h3>
+          <p className="text-muted-foreground mb-4 max-w-md">
+            Create your first team to start collaborating and managing secrets together.
+          </p>
+          <Button onClick={() => setIsCreateModalOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            Create Team
+          </Button>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {teams.map((team: TeamResponse) => (
+            <Card
+              key={team.id}
+              className="hover:border-primary cursor-pointer transition-colors"
+              onClick={() => navigate(`/teams/${team.id}`)}
+            >
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5" />
+                    {team.name}
+                  </CardTitle>
+                  {getPlanBadge()}
                 </div>
-                <div>
-                  <div className="text-2xl font-bold">{team.secretCount}</div>
-                  <div className="text-muted-foreground text-sm">Secrets</div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <div className="text-2xl font-bold">-</div>
+                    <div className="text-muted-foreground text-sm">Members</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">-</div>
+                    <div className="text-muted-foreground text-sm">Secrets</div>
+                  </div>
                 </div>
-              </div>
-              <Button
-                variant="ghost"
-                className="w-full"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/teams/${team.id}`);
-                }}
-              >
-                Manage Team
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                <Button
+                  variant="ghost"
+                  className="w-full"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/teams/${team.id}`);
+                  }}
+                >
+                  Manage Team
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* Create Team Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
@@ -157,10 +223,16 @@ export function TeamsListPage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4">
-              <Button variant="ghost" onClick={() => setIsCreateModalOpen(false)}>
+              <Button
+                variant="ghost"
+                onClick={() => setIsCreateModalOpen(false)}
+                disabled={createTeamMutation.isPending}
+              >
                 Cancel
               </Button>
-              <Button onClick={handleCreateTeam}>Create Team</Button>
+              <Button onClick={handleCreateTeam} disabled={createTeamMutation.isPending}>
+                {createTeamMutation.isPending ? "Creating..." : "Create Team"}
+              </Button>
             </div>
           </div>
         </DialogContent>

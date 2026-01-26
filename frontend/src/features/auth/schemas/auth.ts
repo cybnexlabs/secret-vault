@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emailSchema } from "@/lib/zod-helpers";
 
 export const TokenSchema = z.object({
   access_token: z.string(),
@@ -6,17 +7,17 @@ export const TokenSchema = z.object({
 });
 
 export const RegisterRequestSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema(),
   password: z.string().min(8),
 });
 
 export const LoginRequestSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema(),
   password: z.string().min(8),
 });
 
 export const ForgotPasswordRequestSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema(),
 });
 
 export const ResetPasswordRequestSchema = z.object({
@@ -45,17 +46,11 @@ export const LoginResponseSchema = z.object({
   }),
 });
 
-export const RefreshTokenResponseSchema = z.object({
-  access_token: z.string(),
-  token_type: z.string().default("bearer"),
-});
-
 export type Token = z.infer<typeof TokenSchema>;
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 export type RegisterResponse = z.infer<typeof RegisterResponseSchema>;
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
-export type RefreshTokenResponse = z.infer<typeof RefreshTokenResponseSchema>;
 export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequestSchema>;
 export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;
 export type MessageResponse = z.infer<typeof MessageResponseSchema>;

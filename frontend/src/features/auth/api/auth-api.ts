@@ -15,8 +15,7 @@ export const authApi = {
   forgotPassword: (data: ForgotPasswordRequest) =>
     apiClient.post(API_ENDPOINTS.FORGOT_PASSWORD, data),
 
-  resetPassword: (data: ResetPasswordRequest) =>
-    apiClient.post(API_ENDPOINTS.RESET_PASSWORD, data),
+  resetPassword: (data: ResetPasswordRequest) => apiClient.post(API_ENDPOINTS.RESET_PASSWORD, data),
 
   githubOAuth: (code: string, state?: string) =>
     apiClient.post(API_ENDPOINTS.GITHUB_OAUTH, { code, state }),

@@ -1,22 +1,23 @@
 import { z } from "zod";
+import { emailSchema } from "@/lib/zod-helpers";
 
 export const UserResponseSchema = z.object({
   id: z.number(),
-  email: z.string().email(),
+  email: emailSchema(),
   github_username: z.string().nullable(),
   is_active: z.boolean(),
-  created_at: z.string().datetime(),
-  updated_at: z.string().datetime(),
+  created_at: z.string(),
+  updated_at: z.string(),
 });
 
 export const UserCreateSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema(),
   password: z.string().min(8),
   github_username: z.string().nullable().optional(),
 });
 
 export const UserUpdateSchema = z.object({
-  email: z.string().email().optional(),
+  email: emailSchema().optional(),
   password: z.string().min(8).optional(),
   github_username: z.string().nullable().optional(),
   is_active: z.boolean().optional(),

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,78 +27,60 @@ import {
 import { Plus, Search, MoreVertical, Eye, Edit, Copy, RotateCw, Trash2, Key } from "lucide-react";
 import { toast } from "sonner";
 import { CreateSecretModal } from "@/features/secrets/components/create-secret-modal";
-
-interface Secret {
-  id: string;
-  name: string;
-  type: "API Key" | "Password" | "Token";
-  lastRotated: string;
-  expiresIn: string;
-  status: "active" | "expiring-soon" | "expired";
-}
-
-const mockSecrets: Secret[] = [
-  {
-    id: "1",
-    name: "GitHub API Key",
-    type: "API Key",
-    lastRotated: "2 days ago",
-    expiresIn: "88 days",
-    status: "active",
-  },
-  {
-    id: "2",
-    name: "Stripe Secret Key",
-    type: "API Key",
-    lastRotated: "1 week ago",
-    expiresIn: "23 days",
-    status: "expiring-soon",
-  },
-  {
-    id: "3",
-    name: "Database Password",
-    type: "Password",
-    lastRotated: "3 days ago",
-    expiresIn: "87 days",
-    status: "active",
-  },
-  {
-    id: "4",
-    name: "AWS Access Token",
-    type: "Token",
-    lastRotated: "5 hours ago",
-    expiresIn: "89 days",
-    status: "active",
-  },
-  {
-    id: "5",
-    name: "SendGrid API Key",
-    type: "API Key",
-    lastRotated: "95 days ago",
-    expiresIn: "Expired",
-    status: "expired",
-  },
-];
+import { useSecrets, useDeleteSecret, useCreateSecret } from "@/features/secrets/hooks/use-secrets";
+import type { SecretResponse } from "@/features/secrets/schemas/secret";
+import { useTeamStore } from "@/features/teams/stores/team-store";
+import { TableSkeleton } from "@/components/common/table-skeleton";
+import { ErrorAlert } from "@/components/common/error-alert";
+import { parseApiError } from "@/lib/error-helpers";
+import {
+  formatRelativeTime,
+  formatExpiresIn,
+  calculateSecretStatus,
+  inferSecretType,
+} from "@/lib/format-helpers";
 
 export function SecretsListPage() {
   const navigate = useNavigate();
-  const [secrets, setSecrets] = useState<Secret[]>(mockSecrets);
+  const teamId = useTeamStore((s) => s.currentTeam?.id);
+  const { data, isLoading, error, refetch } = useSecrets();
+  const deleteSecretMutation = useDeleteSecret();
+  const createSecretMutation = useCreateSecret();
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
+  // Transform backend data to display format
+  const displaySecrets = useMemo(() => {
+    const secrets = data?.data || [];
+    return secrets.map((secret: SecretResponse) => ({
+      id: secret.id.toString(),
+      name: secret.key,
+      type: inferSecretType(secret.key),
+      lastRotated: formatRelativeTime(secret.last_rotated_at || secret.created_at),
+      expiresIn: formatExpiresIn(secret.last_rotated_at || secret.created_at),
+      status: calculateSecretStatus(secret.last_rotated_at || secret.created_at),
+    }));
+  }, [data?.data]);
+
   const handleCopy = (secretName: string) => {
-    toast.success(`${secretName} copied to clipboard!`);
+    toast.info(`${secretName} requires decryption. View the secret detail page to copy the value.`);
   };
 
   const handleDelete = (secretId: string, secretName: string) => {
-    setSecrets(secrets.filter((s) => s.id !== secretId));
-    toast.success(`${secretName} has been deleted`);
+    deleteSecretMutation.mutate(Number(secretId), {
+      onSuccess: () => {
+        toast.success(`${secretName} has been deleted`);
+      },
+      onError: (error) => {
+        toast.error(parseApiError(error));
+      },
+    });
   };
 
   const handleRotate = (secretName: string) => {
-    toast.success(`${secretName} has been rotated`);
+    toast.info(`Navigate to ${secretName} detail page to rotate the secret`);
   };
 
   const handleCreateSecret = (data: {
@@ -109,26 +91,47 @@ export function SecretsListPage() {
     autoRotate: string | null;
     permissions: { read: boolean; write: boolean; rotate: boolean };
   }) => {
-    const newSecret: Secret = {
-      id: String(secrets.length + 1),
-      name: data.name,
-      type: data.type as "API Key" | "Password" | "Token",
-      lastRotated: "Just now",
-      expiresIn: data.autoRotate ? `${data.autoRotate} days` : "Never",
-      status: "active",
-    };
-    setSecrets([newSecret, ...secrets]);
-    toast.success("Secret created successfully!");
+    if (!teamId) {
+      toast.error("Please select a team first");
+      return;
+    }
+
+    createSecretMutation.mutate(
+      {
+        key: data.name,
+        value: data.value,
+        team_id: teamId,
+        description: null,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Secret created successfully!");
+          setIsCreateModalOpen(false);
+        },
+        onError: (error) => {
+          toast.error(parseApiError(error));
+        },
+      }
+    );
   };
 
-  const filteredSecrets = secrets.filter((secret) => {
-    const matchesSearch = secret.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = typeFilter === "all" || secret.type === typeFilter;
-    const matchesStatus = statusFilter === "all" || secret.status === statusFilter;
-    return matchesSearch && matchesType && matchesStatus;
-  });
+  const filteredSecrets = displaySecrets.filter(
+    (secret: {
+      id: string;
+      name: string;
+      type: "API Key" | "Password" | "Token";
+      lastRotated: string;
+      expiresIn: string;
+      status: "active" | "expiring-soon" | "expired";
+    }) => {
+      const matchesSearch = secret.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesType = typeFilter === "all" || secret.type === typeFilter;
+      const matchesStatus = statusFilter === "all" || secret.status === statusFilter;
+      return matchesSearch && matchesType && matchesStatus;
+    }
+  );
 
-  const getStatusBadge = (status: Secret["status"]) => {
+  const getStatusBadge = (status: "active" | "expiring-soon" | "expired") => {
     switch (status) {
       case "active":
         return <Badge className="bg-accent text-accent-foreground">Active</Badge>;
@@ -139,9 +142,77 @@ export function SecretsListPage() {
     }
   };
 
-  const getTypeBadge = (type: Secret["type"]) => {
+  const getTypeBadge = (type: "API Key" | "Password" | "Token") => {
     return <Badge variant="secondary">{type}</Badge>;
   };
+
+  // Show message if no team selected
+  if (!teamId) {
+    return (
+      <div className="space-y-6">
+        <div className="border-border bg-card/50 rounded-lg border-b">
+          <div className="flex items-center justify-between px-6 py-4">
+            <h2 className="text-xl font-semibold">Secrets</h2>
+          </div>
+        </div>
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+            <Key className="text-primary h-8 w-8" />
+          </div>
+          <h3 className="mb-2 text-lg font-semibold">Select a team</h3>
+          <p className="text-muted-foreground mb-4 max-w-md">
+            Please select a team from the sidebar to view and manage secrets.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="border-border bg-card/50 rounded-lg border-b">
+          <div className="flex items-center justify-between px-6 py-4">
+            <h2 className="text-xl font-semibold">Secrets</h2>
+            <Button disabled>
+              <Plus className="mr-2 h-4 w-4" />
+              New Secret
+            </Button>
+          </div>
+        </div>
+        <div className="border-border bg-card overflow-hidden rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Last Rotated</TableHead>
+                <TableHead>Expires In</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="w-[50px]"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableSkeleton rows={5} columns={6} />
+          </Table>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="border-border bg-card/50 rounded-lg border-b">
+          <div className="flex items-center justify-between px-6 py-4">
+            <h2 className="text-xl font-semibold">Secrets</h2>
+          </div>
+        </div>
+        <ErrorAlert error={error} onRetry={refetch} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -232,79 +303,88 @@ export function SecretsListPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredSecrets.map((secret) => (
-                  <TableRow
-                    key={secret.id}
-                    className="group hover:bg-muted/50 cursor-pointer"
-                    onClick={() => navigate(`/secrets/${secret.id}`)}
-                  >
-                    <TableCell className="font-medium">{secret.name}</TableCell>
-                    <TableCell>{getTypeBadge(secret.type)}</TableCell>
-                    <TableCell className="text-muted-foreground">{secret.lastRotated}</TableCell>
-                    <TableCell className="text-muted-foreground">{secret.expiresIn}</TableCell>
-                    <TableCell>{getStatusBadge(secret.status)}</TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="opacity-0 group-hover:opacity-100"
-                          >
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate(`/secrets/${secret.id}`);
-                            }}
-                          >
-                            <Eye className="mr-2 h-4 w-4" />
-                            View
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                            }}
-                          >
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCopy(secret.name);
-                            }}
-                          >
-                            <Copy className="mr-2 h-4 w-4" />
-                            Copy
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleRotate(secret.name);
-                            }}
-                          >
-                            <RotateCw className="mr-2 h-4 w-4" />
-                            Rotate
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(secret.id, secret.name);
-                            }}
-                            className="text-destructive focus:text-destructive"
-                          >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {filteredSecrets.map(
+                  (secret: {
+                    id: string;
+                    name: string;
+                    type: "API Key" | "Password" | "Token";
+                    lastRotated: string;
+                    expiresIn: string;
+                    status: "active" | "expiring-soon" | "expired";
+                  }) => (
+                    <TableRow
+                      key={secret.id}
+                      className="group hover:bg-muted/50 cursor-pointer"
+                      onClick={() => navigate(`/secrets/${secret.id}`)}
+                    >
+                      <TableCell className="font-medium">{secret.name}</TableCell>
+                      <TableCell>{getTypeBadge(secret.type)}</TableCell>
+                      <TableCell className="text-muted-foreground">{secret.lastRotated}</TableCell>
+                      <TableCell className="text-muted-foreground">{secret.expiresIn}</TableCell>
+                      <TableCell>{getStatusBadge(secret.status)}</TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="opacity-0 group-hover:opacity-100"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/secrets/${secret.id}`);
+                              }}
+                            >
+                              <Eye className="mr-2 h-4 w-4" />
+                              View
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                              }}
+                            >
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCopy(secret.name);
+                              }}
+                            >
+                              <Copy className="mr-2 h-4 w-4" />
+                              Copy
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRotate(secret.name);
+                              }}
+                            >
+                              <RotateCw className="mr-2 h-4 w-4" />
+                              Rotate
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(secret.id, secret.name);
+                              }}
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  )
+                )}
               </TableBody>
             </Table>
           </div>

@@ -4,15 +4,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useUIStore } from "@/features/ui/stores/ui-store";
+import { useMe } from "@/features/auth/hooks/use-auth";
 import {
   AlertTriangle,
   Bell,
@@ -22,48 +15,22 @@ import {
   Moon,
   Palette,
   Plug,
-  Plus,
   Shield,
   Sun,
-  Trash2,
   User,
   XCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-interface ApiToken {
-  id: string;
-  name: string;
-  created: string;
-  lastUsed: string;
-  token: string;
-}
-
-const mockApiTokens: ApiToken[] = [
-  {
-    id: "1",
-    name: "Production API",
-    created: "Jan 15, 2026",
-    lastUsed: "2 hours ago",
-    token: "sk_live_***************",
-  },
-  {
-    id: "2",
-    name: "CI/CD Pipeline",
-    created: "Jan 10, 2026",
-    lastUsed: "1 day ago",
-    token: "sk_live_***************",
-  },
-];
-
 export function SettingsPage() {
   const [activeSection, setActiveSection] = useState<string>("profile");
-  const [apiTokens, setApiTokens] = useState<ApiToken[]>(mockApiTokens);
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [slackNotifications, setSlackNotifications] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { theme, setTheme } = useUIStore();
+  const { data: userData } = useMe();
 
   const sections = [
     { id: "profile", label: "Profile", icon: User },
@@ -75,21 +42,15 @@ export function SettingsPage() {
     { id: "danger", label: "Danger Zone", icon: AlertTriangle },
   ];
 
-  const handleCreateApiToken = () => {
-    const newToken: ApiToken = {
-      id: String(apiTokens.length + 1),
-      name: "New API Token",
-      created: "Just now",
-      lastUsed: "Never",
-      token: "sk_live_" + Math.random().toString(36).substring(2, 15),
-    };
-    setApiTokens([...apiTokens, newToken]);
-    toast.success("API token created successfully!");
-  };
+  const handleDeleteAccount = () => {
+    if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+      return;
+    }
 
-  const handleRevokeToken = (tokenId: string) => {
-    setApiTokens(apiTokens.filter((t) => t.id !== tokenId));
-    toast.success("API token revoked");
+    setIsDeleting(true);
+    // TODO: Implement account deletion API call
+    toast.info("Account deletion feature coming soon");
+    setIsDeleting(false);
   };
 
   return (
@@ -132,18 +93,19 @@ export function SettingsPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" defaultValue="John Doe" />
+                  <Input id="name" defaultValue={userData?.data?.name || ""} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" defaultValue="john@acme.com" />
+                  <Input
+                    id="email"
+                    type="email"
+                    defaultValue={userData?.data?.email || ""}
+                    disabled
+                  />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
-                <Input id="username" defaultValue="johndoe" />
-              </div>
-              <Button>Save Changes</Button>
+              <Button disabled>Save Changes (Coming Soon)</Button>
             </div>
           </div>
         )}
@@ -245,43 +207,10 @@ export function SettingsPage() {
                     <h3 className="font-semibold">API Tokens</h3>
                     <p className="text-muted-foreground text-sm">Manage your API access tokens</p>
                   </div>
-                  <Button onClick={handleCreateApiToken}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Create Token
-                  </Button>
                 </div>
 
-                <div className="border-border bg-card overflow-hidden rounded-lg border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Token</TableHead>
-                        <TableHead>Created</TableHead>
-                        <TableHead>Last Used</TableHead>
-                        <TableHead className="w-[80px]"></TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {apiTokens.map((token) => (
-                        <TableRow key={token.id}>
-                          <TableCell className="font-medium">{token.name}</TableCell>
-                          <TableCell className="font-mono text-xs">{token.token}</TableCell>
-                          <TableCell className="text-muted-foreground">{token.created}</TableCell>
-                          <TableCell className="text-muted-foreground">{token.lastUsed}</TableCell>
-                          <TableCell>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleRevokeToken(token.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                <div className="border-border bg-card rounded-lg border p-8 text-center">
+                  <p className="text-muted-foreground">API tokens management coming soon</p>
                 </div>
               </div>
             </div>
@@ -403,8 +332,13 @@ export function SettingsPage() {
                   </p>
                 </div>
               </div>
-              <Button variant="destructive" className="mt-4">
-                Delete My Account
+              <Button
+                variant="destructive"
+                className="mt-4"
+                onClick={handleDeleteAccount}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Delete My Account"}
               </Button>
             </div>
           </div>
