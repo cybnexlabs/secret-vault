@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.0...secretvault-frontend-v0.5.1) (2026-01-26)
+
+
+### Bug Fixes
+
+* **frontend:** use permission typescript type error ([d9b7d83](https://github.com/cybnexlabs/secret-vault/commit/d9b7d83d2b7b2155d2845f347913cfe5d6bdf4a3))
+
 ## [0.5.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.4.0...secretvault-frontend-v0.5.0) (2026-01-26)
 
 

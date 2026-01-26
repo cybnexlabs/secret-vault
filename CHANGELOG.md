@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.6.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.0...secret-vault-v0.6.1) (2026-01-26)
+
+
+### Bug Fixes
+
+* **frontend:** use permission typescript type error ([d9b7d83](https://github.com/cybnexlabs/secret-vault/commit/d9b7d83d2b7b2155d2845f347913cfe5d6bdf4a3))
+
 ## [0.6.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.5.0...secret-vault-v0.6.0) (2026-01-26)
 
 
