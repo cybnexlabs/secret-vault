@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.4.0...secretvault-frontend-v0.5.0) (2026-01-26)
+
+
+### Features
+
+* **frontend:** add landing page ([a945fba](https://github.com/cybnexlabs/secret-vault/commit/a945fbad5b86df7fad4467f10ce95d0592fbbd25))
+
 ## [0.4.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.3.0...secretvault-frontend-v0.4.0) (2026-01-26)
 
 
