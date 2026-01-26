@@ -2,7 +2,7 @@ import { authStore } from "@/features/auth/stores/auth-store";
 import axios, { type InternalAxiosRequestConfig } from "axios";
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1",
   headers: {
     "Content-Type": "application/json",
   },
@@ -67,7 +67,7 @@ apiClient.interceptors.response.use(
       try {
         // Attempt to refresh the token (refresh token will be sent automatically via cookie)
         const response = await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"}/auth/refresh`,
+          `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1"}/auth/refresh`,
           {},
           { withCredentials: true } // Include cookies in refresh request
         );

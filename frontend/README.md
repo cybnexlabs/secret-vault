@@ -36,7 +36,7 @@ cp .env.example .env.development
 ```
 
 Required environment variables:
-- `VITE_API_BASE_URL` - Backend API URL (default: `http://localhost:8000`)
+- `VITE_API_BASE_URL` - Backend API URL (default: `http://localhost:8000/api/v1`)
 
 ### 3. Run Development Server
 
