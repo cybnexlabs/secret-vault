@@ -113,9 +113,9 @@ These documents can be used to create actual GitHub issues:
 ---
 
 ## Related Documentation
-- [Executive Summary](/docs/EXECUTIVE_SUMMARY.md)
-- [Tech Stack](/docs/TECH_STACK.md)
-- [Contributing Guidelines](/docs/CONTRIBUTING.md)
+- [Executive Summary](../EXECUTIVE_SUMMARY.md)
+- [Tech Stack](../TECH_STACK.md)
+- [Contributing Guidelines](../CONTRIBUTING.md)
 
 ---
 

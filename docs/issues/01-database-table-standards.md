@@ -46,7 +46,7 @@ Currently, the database schema may lack consistent naming conventions and standa
 - Composite indexes for common query patterns
 
 ## Implementation Tasks
-- [ ] Document table naming conventions in `/docs/DATABASE_STANDARDS.md`
+- [ ] Document table naming conventions in `../DATABASE_STANDARDS.md`
 - [ ] Audit existing database schema for compliance
 - [ ] Create migration scripts to rename non-compliant tables/columns
 - [ ] Update SQLAlchemy models to match standards

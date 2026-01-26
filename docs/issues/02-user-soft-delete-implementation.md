@@ -25,7 +25,7 @@ When a user requests account deletion:
 1. Set `deleted_at` timestamp on user record
 2. Immediately revoke all active sessions and tokens
 3. Mark user as inactive (`is_active = false`)
-4. Anonymize/redact sensitive fields (email → `deleted_user_{id}@deleted.local`)
+4. Anonymize/redact sensitive fields (email → `deleted_user_{uuid}@deleted.local` using random UUID)
 5. Prevent login but retain all data for 30 days
 6. Send confirmation email about deletion with recovery instructions
 
