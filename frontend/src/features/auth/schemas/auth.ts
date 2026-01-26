@@ -16,6 +16,13 @@ export const LoginRequestSchema = z.object({
   password: z.string().min(8),
 });
 
+export const LoginFormSchema = z.object({
+  email: emailSchema(),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+export type LoginFormValues = z.infer<typeof LoginFormSchema>;
+
 export const ForgotPasswordRequestSchema = z.object({
   email: emailSchema(),
 });

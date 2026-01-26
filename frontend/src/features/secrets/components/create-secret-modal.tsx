@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
   DialogContent,
@@ -8,7 +9,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -19,7 +19,18 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Shuffle, Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+import { SecretFormSchema, type SecretFormValues } from "@/features/secrets/schemas/secret";
 
 interface CreateSecretData {
   name: string;
@@ -41,18 +52,27 @@ interface CreateSecretModalProps {
 }
 
 export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: CreateSecretModalProps) {
-  const [name, setName] = useState("");
-  const [value, setValue] = useState("");
-  const [type, setType] = useState("API Key");
-  const [team, setTeam] = useState("acme");
-  const [autoRotate, setAutoRotate] = useState(false);
-  const [rotationDays, setRotationDays] = useState("90");
   const [showValue, setShowValue] = useState(false);
-  const [permissions, setPermissions] = useState({
-    read: true,
-    write: false,
-    rotate: false,
+
+  const form = useForm<SecretFormValues>({
+    resolver: zodResolver(SecretFormSchema),
+    defaultValues: {
+      name: "",
+      value: "",
+      type: "API Key",
+      team: "acme",
+      autoRotate: false,
+      rotationDays: "90",
+      permissions: {
+        read: true,
+        write: false,
+        rotate: false,
+      },
+    },
+    mode: "onBlur",
   });
+
+  const autoRotate = useWatch({ control: form.control, name: "autoRotate" });
 
   const generateRandomValue = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
@@ -60,31 +80,31 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
     for (let i = 0; i < 32; i++) {
       result += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-    setValue(result);
+    form.setValue("value", result);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      form.reset();
+      setShowValue(false);
+    }
+    onOpenChange(isOpen);
+  };
+
+  const onSubmit = (data: SecretFormValues) => {
     onCreateSecret({
-      name,
-      value,
-      type,
-      team,
-      autoRotate: autoRotate ? rotationDays : null,
-      permissions,
+      name: data.name,
+      value: data.value,
+      type: data.type,
+      team: data.team,
+      autoRotate: data.autoRotate ? data.rotationDays : null,
+      permissions: data.permissions,
     });
-    // Reset form
-    setName("");
-    setValue("");
-    setType("API Key");
-    setAutoRotate(false);
-    setRotationDays("90");
-    setPermissions({ read: true, write: false, rotate: false });
-    onOpenChange(false);
+    handleOpenChange(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Create New Secret</DialogTitle>
@@ -93,160 +113,216 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-6">
-          {/* Name */}
-          <div className="space-y-2">
-            <Label htmlFor="name">Name *</Label>
-            <Input
-              id="name"
-              placeholder="e.g., GitHub API Key"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-6">
+            {/* Name */}
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., GitHub API Key" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          {/* Value */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="value">Value *</Label>
-              <Button type="button" variant="ghost" size="sm" onClick={generateRandomValue}>
-                <Shuffle className="mr-2 h-4 w-4" />
-                Generate Random
-              </Button>
-            </div>
-            <div className="relative">
-              <Textarea
-                id="value"
-                placeholder="Enter secret value..."
-                value={showValue ? value : value.replace(/./g, "•")}
-                onChange={(e) => setValue(e.target.value)}
-                required
-                className="pr-10 font-mono"
-                rows={3}
+            {/* Value */}
+            <FormField
+              control={form.control}
+              name="value"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="flex items-center justify-between">
+                    <FormLabel>Value *</FormLabel>
+                    <Button type="button" variant="ghost" size="sm" onClick={generateRandomValue}>
+                      <Shuffle className="mr-2 h-4 w-4" />
+                      Generate Random
+                    </Button>
+                  </div>
+                  <FormControl>
+                    <div className="relative">
+                      <Textarea
+                        placeholder="Enter secret value..."
+                        className="pr-10 font-mono"
+                        rows={3}
+                        {...field}
+                        value={showValue ? field.value : field.value.replace(/./g, "•")}
+                        onChange={(e) => {
+                          if (showValue) {
+                            field.onChange(e);
+                          }
+                        }}
+                        onFocus={() => setShowValue(true)}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute top-2 right-2"
+                        onClick={() => setShowValue(!showValue)}
+                      >
+                        {showValue ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Type */}
+            <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Type</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="API Key">API Key</SelectItem>
+                      <SelectItem value="Password">Password</SelectItem>
+                      <SelectItem value="Token">Token</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Team */}
+            <FormField
+              control={form.control}
+              name="team"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Team</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="acme">Acme Inc.</SelectItem>
+                      <SelectItem value="personal">Personal</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Auto-rotate */}
+            <FormField
+              control={form.control}
+              name="autoRotate"
+              render={({ field }) => (
+                <FormItem className="border-border bg-card/50 flex flex-row items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <FormLabel className="text-base">Auto-rotate</FormLabel>
+                    <FormDescription>
+                      Automatically rotate this secret on a schedule
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            {autoRotate && (
+              <FormField
+                control={form.control}
+                name="rotationDays"
+                render={({ field }) => (
+                  <FormItem className="pl-4">
+                    <FormLabel>Rotation Interval</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="30">Every 30 days</SelectItem>
+                        <SelectItem value="90">Every 90 days</SelectItem>
+                        <SelectItem value="180">Every 180 days</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="absolute top-2 right-2"
-                onClick={() => setShowValue(!showValue)}
-              >
-                {showValue ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            )}
+
+            {/* Permissions */}
+            <div className="space-y-3">
+              <FormLabel>Permissions</FormLabel>
+              <div className="space-y-2 pl-4">
+                <FormField
+                  control={form.control}
+                  name="permissions.read"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-y-0 space-x-2">
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                      <FormLabel className="cursor-pointer text-sm font-normal">
+                        Read access
+                      </FormLabel>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="permissions.write"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-y-0 space-x-2">
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                      <FormLabel className="cursor-pointer text-sm font-normal">
+                        Write access
+                      </FormLabel>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="permissions.rotate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-y-0 space-x-2">
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                      <FormLabel className="cursor-pointer text-sm font-normal">
+                        Rotate access
+                      </FormLabel>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="border-border flex justify-end gap-3 border-t pt-4">
+              <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>
+                Cancel
               </Button>
+              <Button type="submit">Create Secret</Button>
             </div>
-          </div>
-
-          {/* Type */}
-          <div className="space-y-2">
-            <Label htmlFor="type">Type</Label>
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger id="type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="API Key">API Key</SelectItem>
-                <SelectItem value="Password">Password</SelectItem>
-                <SelectItem value="Token">Token</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Team */}
-          <div className="space-y-2">
-            <Label htmlFor="team">Team</Label>
-            <Select value={team} onValueChange={setTeam}>
-              <SelectTrigger id="team">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="acme">Acme Inc.</SelectItem>
-                <SelectItem value="personal">Personal</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Auto-rotate */}
-          <div className="border-border bg-card/50 flex items-center justify-between space-x-2 rounded-lg border p-4">
-            <div className="space-y-0.5">
-              <Label htmlFor="auto-rotate">Auto-rotate</Label>
-              <p className="text-muted-foreground text-sm">
-                Automatically rotate this secret on a schedule
-              </p>
-            </div>
-            <Switch id="auto-rotate" checked={autoRotate} onCheckedChange={setAutoRotate} />
-          </div>
-
-          {autoRotate && (
-            <div className="space-y-2 pl-4">
-              <Label htmlFor="rotation-days">Rotation Interval</Label>
-              <Select value={rotationDays} onValueChange={setRotationDays}>
-                <SelectTrigger id="rotation-days">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="30">Every 30 days</SelectItem>
-                  <SelectItem value="90">Every 90 days</SelectItem>
-                  <SelectItem value="180">Every 180 days</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {/* Permissions */}
-          <div className="space-y-3">
-            <Label>Permissions</Label>
-            <div className="space-y-2 pl-4">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="perm-read"
-                  checked={permissions.read}
-                  onCheckedChange={(checked) =>
-                    setPermissions({ ...permissions, read: checked as boolean })
-                  }
-                />
-                <label htmlFor="perm-read" className="cursor-pointer text-sm">
-                  Read access
-                </label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="perm-write"
-                  checked={permissions.write}
-                  onCheckedChange={(checked) =>
-                    setPermissions({ ...permissions, write: checked as boolean })
-                  }
-                />
-                <label htmlFor="perm-write" className="cursor-pointer text-sm">
-                  Write access
-                </label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="perm-rotate"
-                  checked={permissions.rotate}
-                  onCheckedChange={(checked) =>
-                    setPermissions({
-                      ...permissions,
-                      rotate: checked as boolean,
-                    })
-                  }
-                />
-                <label htmlFor="perm-rotate" className="cursor-pointer text-sm">
-                  Rotate access
-                </label>
-              </div>
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="border-border flex justify-end gap-3 border-t pt-4">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit">Create Secret</Button>
-          </div>
-        </form>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

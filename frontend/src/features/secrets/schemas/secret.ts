@@ -36,6 +36,21 @@ export const SecretDecryptedSchema = z.object({
   last_rotated_at: z.string().nullable(),
 });
 
+export const SecretFormSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  value: z.string().min(1, "Value is required"),
+  type: z.enum(["API Key", "Password", "Token"]),
+  team: z.string().min(1, "Team is required"),
+  autoRotate: z.boolean(),
+  rotationDays: z.string(),
+  permissions: z.object({
+    read: z.boolean(),
+    write: z.boolean(),
+    rotate: z.boolean(),
+  }),
+});
+
+export type SecretFormValues = z.infer<typeof SecretFormSchema>;
 export type SecretCreate = z.infer<typeof SecretCreateSchema>;
 export type SecretUpdate = z.infer<typeof SecretUpdateSchema>;
 export type SecretResponse = z.infer<typeof SecretResponseSchema>;

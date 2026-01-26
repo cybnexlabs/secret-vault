@@ -1,50 +1,54 @@
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { ROUTES } from "@/router/routes";
 import { Github, Lock, Loader2 } from "lucide-react";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLogin, useMe } from "@/features/auth/hooks/use-auth";
 import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
+import { LoginFormSchema, type LoginFormValues } from "@/features/auth/schemas/auth";
 
 export function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const navigate = useNavigate();
   const loginMutation = useLogin();
   const { refetch: fetchUser } = useMe();
 
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(LoginFormSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+    mode: "onBlur",
+  });
+
   const handleGithubLogin = () => {
-    // Redirect to backend GitHub OAuth URL
     const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
     window.location.href = `${apiBaseUrl}/auth/github`;
   };
 
-  const handleEmailLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!email || !password) {
-      toast.error("Please enter email and password");
-      return;
-    }
-
-    loginMutation.mutate(
-      { email, password },
-      {
-        onSuccess: async () => {
-          // Fetch user data after successful login
-          await fetchUser();
-          toast.success("Successfully logged in!");
-          navigate(ROUTES.DASHBOARD);
-        },
-        onError: (error) => {
-          toast.error(parseApiError(error));
-        },
-      }
-    );
+  const onSubmit = (data: LoginFormValues) => {
+    loginMutation.mutate(data, {
+      onSuccess: async () => {
+        await fetchUser();
+        toast.success("Successfully logged in!");
+        navigate(ROUTES.DASHBOARD);
+      },
+      onError: (error) => {
+        toast.error(parseApiError(error));
+      },
+    });
   };
 
   return (
@@ -75,37 +79,45 @@ export function LoginPage() {
             </div>
           </div>
 
-          <form onSubmit={handleEmailLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="you@company.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <Button
-              type="submit"
-              className="w-full"
-              variant="secondary"
-              disabled={loginMutation.isPending}
-            >
-              {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Sign in
-            </Button>
-          </form>
+              <Button
+                type="submit"
+                className="w-full"
+                variant="secondary"
+                disabled={loginMutation.isPending}
+              >
+                {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Sign in
+              </Button>
+            </form>
+          </Form>
 
           <p className="text-muted-foreground text-center text-sm">
             Don't have an account?{" "}

@@ -1,10 +1,11 @@
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -14,10 +15,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Users, Plus, Crown, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { useTeams, useCreateTeam } from "@/features/teams/hooks/use-teams";
-import type { TeamResponse } from "@/features/teams/schemas/team";
+import {
+  TeamFormSchema,
+  type TeamFormValues,
+  type TeamResponse,
+} from "@/features/teams/schemas/team";
 import { ErrorAlert } from "@/components/common/error-alert";
 import { parseApiError } from "@/lib/error-helpers";
 
@@ -27,23 +40,30 @@ export function TeamsListPage() {
   const teams = data?.data || [];
   const createTeamMutation = useCreateTeam();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [newTeamName, setNewTeamName] = useState("");
-  const [newTeamDescription, setNewTeamDescription] = useState("");
 
-  const handleCreateTeam = () => {
-    if (!newTeamName.trim()) {
-      toast.error("Please enter a team name");
-      return;
+  const form = useForm<TeamFormValues>({
+    resolver: zodResolver(TeamFormSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+    },
+    mode: "onBlur",
+  });
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      form.reset();
     }
+    setIsCreateModalOpen(isOpen);
+  };
 
+  const onSubmit = (data: TeamFormValues) => {
     createTeamMutation.mutate(
-      { name: newTeamName, description: newTeamDescription || null },
+      { name: data.name, description: data.description || null },
       {
         onSuccess: () => {
-          toast.success(`Team "${newTeamName}" created successfully`);
-          setIsCreateModalOpen(false);
-          setNewTeamName("");
-          setNewTeamDescription("");
+          toast.success(`Team "${data.name}" created successfully`);
+          handleOpenChange(false);
         },
         onError: (error) => {
           toast.error(parseApiError(error));
@@ -213,53 +233,58 @@ export function TeamsListPage() {
       )}
 
       {/* Create Team Modal */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+      <Dialog open={isCreateModalOpen} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Create New Team</DialogTitle>
             <DialogDescription>Create a new team to collaborate with others</DialogDescription>
           </DialogHeader>
 
-          <div className="mt-4 space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="team-name">Team Name</Label>
-              <Input
-                id="team-name"
-                placeholder="e.g., My Company"
-                value={newTeamName}
-                onChange={(e) => setNewTeamName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && newTeamName.trim()) {
-                    handleCreateTeam();
-                  }
-                }}
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Team Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., My Company" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="team-description">Description (optional)</Label>
-              <Textarea
-                id="team-description"
-                placeholder="Brief description of your team"
-                value={newTeamDescription}
-                onChange={(e) => setNewTeamDescription(e.target.value)}
-                rows={3}
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description (optional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Brief description of your team" rows={3} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
 
-            <div className="flex justify-end gap-3 pt-4">
-              <Button
-                variant="ghost"
-                onClick={() => setIsCreateModalOpen(false)}
-                disabled={createTeamMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button onClick={handleCreateTeam} disabled={createTeamMutation.isPending}>
-                {createTeamMutation.isPending ? "Creating..." : "Create Team"}
-              </Button>
-            </div>
-          </div>
+              <div className="flex justify-end gap-3 pt-4">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => handleOpenChange(false)}
+                  disabled={createTeamMutation.isPending}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={createTeamMutation.isPending}>
+                  {createTeamMutation.isPending ? "Creating..." : "Create Team"}
+                </Button>
+              </div>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

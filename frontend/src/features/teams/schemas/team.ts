@@ -6,6 +6,13 @@ export const TeamCreateSchema = z.object({
   description: z.string().nullable().optional(),
 });
 
+export const TeamFormSchema = z.object({
+  name: z.string().min(1, "Team name is required"),
+  description: z.string(),
+});
+
+export type TeamFormValues = z.infer<typeof TeamFormSchema>;
+
 export const TeamUpdateSchema = z.object({
   name: z.string().min(1).optional(),
   description: z.string().nullable().optional(),
