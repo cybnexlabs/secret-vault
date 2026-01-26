@@ -23,6 +23,25 @@ export const LoginFormSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof LoginFormSchema>;
 
+export const ForgotPasswordFormSchema = z.object({
+  email: emailSchema(),
+});
+
+export type ForgotPasswordFormValues = z.infer<typeof ForgotPasswordFormSchema>;
+
+export const ChangePasswordFormSchema = z
+  .object({
+    otp: z.string().min(6, "OTP must be 6 characters").max(6, "OTP must be 6 characters"),
+    newPassword: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export type ChangePasswordFormValues = z.infer<typeof ChangePasswordFormSchema>;
+
 export const ForgotPasswordRequestSchema = z.object({
   email: emailSchema(),
 });

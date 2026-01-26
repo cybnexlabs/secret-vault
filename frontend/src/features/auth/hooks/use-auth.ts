@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { authApi } from "../api/auth-api";
-import type { LoginRequest } from "../schemas";
+import type { LoginRequest, ForgotPasswordRequest, ResetPasswordRequest } from "../schemas";
 import { authStore } from "../stores/auth-store";
 
 export function useLogin() {
@@ -25,7 +25,11 @@ export function useLogout() {
 export function useMe() {
   return useQuery({
     queryKey: ["me"],
-    queryFn: () => authApi.me(),
+    queryFn: async () => {
+      const response = await authApi.me();
+      authStore.getState().setUser(response.data);
+      return response;
+    },
     enabled: authStore.getState().isAuthenticated,
   });
 }
@@ -38,5 +42,17 @@ export function useGitHubOAuth() {
       const { access_token } = response.data;
       authStore.getState().setToken(access_token);
     },
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (data: ForgotPasswordRequest) => authApi.forgotPassword(data),
+  });
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: (data: ResetPasswordRequest) => authApi.resetPassword(data),
   });
 }

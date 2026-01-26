@@ -65,7 +65,7 @@ export function LoginPage() {
           <CardDescription>Developer-first secrets management</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button className="w-full" size="lg" onClick={handleGithubLogin}>
+          <Button className="w-full cursor-pointer" size="lg" onClick={handleGithubLogin}>
             <Github className="mr-2 h-5 w-5" />
             Sign in with GitHub
           </Button>
@@ -99,7 +99,15 @@ export function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>Password</FormLabel>
+                      <a
+                        href={ROUTES.FORGOT_PASSWORD}
+                        className="text-primary hover:underline text-sm cursor-pointer"
+                      >
+                        Forgot password?
+                      </a>
+                    </div>
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
@@ -109,7 +117,7 @@ export function LoginPage() {
               />
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full cursor-pointer"
                 variant="secondary"
                 disabled={loginMutation.isPending}
               >

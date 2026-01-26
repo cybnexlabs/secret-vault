@@ -7,6 +7,8 @@ import {
   MessageResponseSchema,
   RegisterResponseSchema,
   LoginResponseSchema,
+  ForgotPasswordFormSchema,
+  ChangePasswordFormSchema,
 } from "../auth";
 
 describe("Auth Schemas Integration Tests", () => {
@@ -485,6 +487,155 @@ describe("Auth Schemas Integration Tests", () => {
       };
 
       const result = LoginResponseSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("ForgotPasswordFormSchema", () => {
+    it("should validate a valid forgot password form", () => {
+      const validData = {
+        email: "user@example.com",
+      };
+
+      const result = ForgotPasswordFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject invalid email format", () => {
+      const invalidData = {
+        email: "invalid-email",
+      };
+
+      const result = ForgotPasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject missing email", () => {
+      const invalidData = {};
+
+      const result = ForgotPasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept complex email formats", () => {
+      const validData = {
+        email: "user+tag@subdomain.example.co.uk",
+      };
+
+      const result = ForgotPasswordFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("ChangePasswordFormSchema", () => {
+    it("should validate a valid change password form", () => {
+      const validData = {
+        otp: "123456",
+        newPassword: "newpassword123",
+        confirmPassword: "newpassword123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject when passwords do not match", () => {
+      const invalidData = {
+        otp: "123456",
+        newPassword: "password123",
+        confirmPassword: "different123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0].path).toContain("confirmPassword");
+        expect(result.error.issues[0].message).toBe("Passwords do not match");
+      }
+    });
+
+    it("should reject OTP shorter than 6 characters", () => {
+      const invalidData = {
+        otp: "12345",
+        newPassword: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject OTP longer than 6 characters", () => {
+      const invalidData = {
+        otp: "1234567",
+        newPassword: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept OTP exactly 6 characters", () => {
+      const validData = {
+        otp: "123456",
+        newPassword: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject password shorter than 8 characters", () => {
+      const invalidData = {
+        otp: "123456",
+        newPassword: "short",
+        confirmPassword: "short",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept password exactly 8 characters", () => {
+      const validData = {
+        otp: "123456",
+        newPassword: "12345678",
+        confirmPassword: "12345678",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject missing otp", () => {
+      const invalidData = {
+        newPassword: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject missing newPassword", () => {
+      const invalidData = {
+        otp: "123456",
+        confirmPassword: "password123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject missing confirmPassword", () => {
+      const invalidData = {
+        otp: "123456",
+        newPassword: "password123",
+      };
+
+      const result = ChangePasswordFormSchema.safeParse(invalidData);
       expect(result.success).toBe(false);
     });
   });

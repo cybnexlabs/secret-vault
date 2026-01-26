@@ -7,6 +7,8 @@ import { AppLayout } from "@/components/layout";
 // Placeholder pages (will be created in Step 10)
 import { LandingPage } from "@/features/landing/pages/landing-page";
 import { LoginPage } from "@/features/auth/pages/login-page";
+import { ForgotPasswordPage } from "@/features/auth/pages/forgot-password-page";
+import { ChangePasswordPage } from "@/features/auth/pages/change-password-page";
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
 import { SecretsListPage } from "@/features/secrets/pages/secrets-list-page";
 import { SecretDetailPage } from "@/features/secrets/pages/secret-detail-page";
@@ -29,6 +31,22 @@ export const router = createBrowserRouter([
     element: (
       <PublicRoute>
         <LoginPage />
+      </PublicRoute>
+    ),
+  },
+  {
+    path: ROUTES.FORGOT_PASSWORD,
+    element: (
+      <PublicRoute>
+        <ForgotPasswordPage />
+      </PublicRoute>
+    ),
+  },
+  {
+    path: ROUTES.CHANGE_PASSWORD,
+    element: (
+      <PublicRoute>
+        <ChangePasswordPage />
       </PublicRoute>
     ),
   },
