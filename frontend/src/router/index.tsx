@@ -5,6 +5,7 @@ import { ROUTES } from "./routes";
 import { AppLayout } from "@/components/layout";
 
 // Placeholder pages (will be created in Step 10)
+import { LandingPage } from "@/features/landing/pages/landing-page";
 import { LoginPage } from "@/features/auth/pages/login-page";
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
 import { SecretsListPage } from "@/features/secrets/pages/secrets-list-page";
@@ -15,6 +16,14 @@ import { AuditLogsPage } from "@/features/audit/pages/audit-logs-page";
 import { SettingsPage } from "@/features/settings/pages/settings-page";
 
 export const router = createBrowserRouter([
+  {
+    path: ROUTES.HOME,
+    element: (
+      <PublicRoute>
+        <LandingPage />
+      </PublicRoute>
+    ),
+  },
   {
     path: ROUTES.LOGIN,
     element: (
