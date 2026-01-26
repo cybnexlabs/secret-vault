@@ -18,6 +18,9 @@ const config: Config = {
     '<rootDir>/src/lib/zod-helpers.ts',
     '<rootDir>/src/features/secrets/schemas/secret.ts',
     '<rootDir>/src/features/teams/schemas/team.ts',
+    '<rootDir>/src/features/auth/schemas/auth.ts',
+    '<rootDir>/src/features/auth/schemas/user.ts',
+    '<rootDir>/src/features/audit/schemas/audit-log.ts',
   ],
   coverageThreshold: {
     global: {
