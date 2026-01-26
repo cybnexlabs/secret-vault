@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.4.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.4.0...secret-vault-v0.4.1) (2026-01-26)
+
+
+### Documentation
+
+* create security auth checklist ([95204b5](https://github.com/cybnexlabs/secret-vault/commit/95204b5504d236d841006ccf2de3501d35a5c6ce))
+
 ## [0.4.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.3.1...secret-vault-v0.4.0) (2026-01-26)
 
 
