@@ -1,0 +1,58 @@
+import type { Config } from 'jest';
+
+const config: Config = {
+  preset: 'ts-jest',
+  testEnvironment: 'jsdom',
+  roots: ['<rootDir>/src'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+  },
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/main.tsx',
+    '!src/index.css',
+    '!src/components/ui/**', // Exclude shadcn UI components
+    '!src/router/**', // Exclude routing components
+    '!src/api/client.ts', // Exclude due to import.meta env
+    '!src/api/error-handler.ts', // Exclude due to import.meta env
+    '!src/api/response-validator.ts', // Exclude due to import.meta env
+    '!src/lib/query-client.ts', // Exclude QueryClient instance
+    '!src/features/**', // Exclude feature components for now
+    '!src/components/**', // Exclude UI components
+    '!src/hooks/**', // Exclude custom hooks
+  ],
+  coverageThreshold: {
+    global: {
+      branches: 70,
+      functions: 70,
+      lines: 70,
+      statements: 70,
+    },
+  },
+  testMatch: [
+    '**/__tests__/**/*.{ts,tsx}',
+    '**/*.{test,spec}.{ts,tsx}',
+  ],
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', {
+      tsconfig: {
+        jsx: 'react-jsx',
+        module: 'esnext',
+        esModuleInterop: true,
+      },
+    }],
+  },
+  globals: {
+    'import.meta': {
+      env: {
+        DEV: false,
+        VITE_API_BASE_URL: 'http://localhost:8000/api/v1',
+      },
+    },
+  },
+};
+
+export default config;
