@@ -23,6 +23,8 @@ export const authStore = create<AuthState>()(
     }),
     {
       name: "auth-storage",
+      // Only persist user info and auth status, not the token (keep token in memory only)
+      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
     }
   )
 );
