@@ -1,3 +1,4 @@
+from app.models.api_token import ApiToken
 from app.models.audit_log import AuditLog
 from app.models.login_attempt import LoginAttempt
 from app.models.password_reset_token import PasswordResetToken
@@ -18,4 +19,5 @@ __all__ = [
     "RefreshToken",
     "PasswordResetToken",
     "LoginAttempt",
+    "ApiToken",
 ]

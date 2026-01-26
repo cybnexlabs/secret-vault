@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
+    from app.models.api_token import ApiToken
     from app.models.audit_log import AuditLog
     from app.models.password_reset_token import PasswordResetToken
     from app.models.refresh_token import RefreshToken
@@ -44,4 +45,7 @@ class User(Base, TimestampMixin):
     )
     password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
         "PasswordResetToken", back_populates="user", cascade="all, delete-orphan"
+    )
+    api_tokens: Mapped[list["ApiToken"]] = relationship(
+        "ApiToken", back_populates="user", cascade="all, delete-orphan"
     )

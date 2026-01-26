@@ -1,3 +1,4 @@
+import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -74,3 +75,30 @@ def create_password_reset_expiration() -> datetime:
     return datetime.now(UTC) + timedelta(
         hours=settings.password_reset_token_expire_hours
     )
+
+
+def create_api_token() -> str:
+    """
+    Create a secure random API token with prefix.
+    Format: sv_<random_string> (sv = SecretVault)
+    """
+    random_part = secrets.token_urlsafe(32)
+    return f"sv_{random_part}"
+
+
+def hash_api_token(token: str) -> str:
+    """
+    Hash an API token for secure storage.
+    Uses SHA-256 for hashing (not bcrypt, as API tokens are already random).
+    """
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def get_api_token_prefix(token: str) -> str:
+    """
+    Extract the prefix from an API token for display purposes.
+    Returns first 12 characters (e.g., "sv_1234...")
+    """
+    if len(token) > 12:
+        return token[:12] + "..."
+    return token

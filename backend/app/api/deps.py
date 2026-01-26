@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
@@ -21,11 +21,15 @@ __all__ = [
 
 
 def get_current_user(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
     token: Annotated[str | None, Depends(oauth2_scheme)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> User:
-    """Get the current authenticated user from JWT token."""
+    """
+    Get the current authenticated user from JWT token or API token.
+    Supports both Authorization: Bearer <jwt_token> and Authorization: Bearer <api_token>
+    """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -35,6 +39,7 @@ def get_current_user(
     if token is None:
         raise credentials_exception
 
+    # First, try to decode as JWT token
     try:
         payload = jwt.decode(
             token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
@@ -42,10 +47,27 @@ def get_current_user(
         user_id: str | None = payload.get("sub")
         if user_id is None:
             raise credentials_exception
-    except JWTError as exc:
-        raise credentials_exception from exc
 
-    user = db.query(User).filter(User.id == int(user_id)).first()
+        user = db.query(User).filter(User.id == int(user_id)).first()
+        if user is None:
+            raise credentials_exception
+
+        return user
+    except JWTError:
+        # If JWT decoding fails, try API token authentication
+        pass
+
+    # Try API token authentication
+    from app.services.api_token_service import ApiTokenService
+
+    api_token_service = ApiTokenService(db)
+    api_token = api_token_service.verify_token(token)
+
+    if api_token is None:
+        raise credentials_exception
+
+    # Get user from API token
+    user = db.query(User).filter(User.id == api_token.user_id).first()
     if user is None:
         raise credentials_exception
 
