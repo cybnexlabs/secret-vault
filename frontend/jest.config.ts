@@ -21,7 +21,7 @@ const config: Config = {
     '!src/api/error-handler.ts', // Exclude due to import.meta env
     '!src/api/response-validator.ts', // Exclude due to import.meta env
     '!src/lib/query-client.ts', // Exclude QueryClient instance
-    '!src/lib/error-helpers.ts', // Exclude due to axios dependency complexity
+    '!src/lib/error-helpers.ts', // Excluded due to axios import issues in ts-jest environment (tested via integration tests)
     '!src/features/**', // Exclude feature components for now
     '!src/components/**', // Exclude UI components
     '!src/hooks/**', // Exclude custom hooks
@@ -37,6 +37,9 @@ const config: Config = {
   testMatch: [
     '**/__tests__/**/*.{ts,tsx}',
     '**/*.{test,spec}.{ts,tsx}',
+  ],
+  transformIgnorePatterns: [
+    'node_modules/(?!(date-fns)/)',
   ],
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {

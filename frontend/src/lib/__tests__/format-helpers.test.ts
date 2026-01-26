@@ -74,7 +74,8 @@ describe('format-helpers', () => {
     });
 
     it('should return "expiring-soon" for dates within 30 days of expiration', () => {
-      const date = new Date(Date.now() - 70 * 24 * 60 * 60 * 1000).toISOString(); // 20 days until expiration
+      // 70 days ago with 90-day rotation = 20 days until expiration (within 30-day threshold)
+      const date = new Date(Date.now() - 70 * 24 * 60 * 60 * 1000).toISOString();
       expect(calculateSecretStatus(date, 90)).toBe('expiring-soon');
     });
 
