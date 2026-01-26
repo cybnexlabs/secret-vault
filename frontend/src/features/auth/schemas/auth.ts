@@ -6,11 +6,6 @@ export const TokenSchema = z.object({
   token_type: z.string().default("bearer"),
 });
 
-export const GitHubCallbackSchema = z.object({
-  code: z.string(),
-  state: z.string().optional(),
-});
-
 export const RegisterRequestSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
@@ -39,7 +34,6 @@ export const MessageResponseSchema = z.object({
 });
 
 export type Token = z.infer<typeof TokenSchema>;
-export type GitHubCallback = z.infer<typeof GitHubCallbackSchema>;
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type RefreshRequest = z.infer<typeof RefreshRequestSchema>;
