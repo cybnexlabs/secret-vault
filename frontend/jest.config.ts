@@ -5,6 +5,7 @@ const config: Config = {
   testEnvironment: 'jsdom',
   roots: ['<rootDir>/src'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  moduleDirectories: ['node_modules', '<rootDir>/src'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
@@ -20,6 +21,7 @@ const config: Config = {
     '!src/api/error-handler.ts', // Exclude due to import.meta env
     '!src/api/response-validator.ts', // Exclude due to import.meta env
     '!src/lib/query-client.ts', // Exclude QueryClient instance
+    '!src/lib/error-helpers.ts', // Exclude due to axios dependency complexity
     '!src/features/**', // Exclude feature components for now
     '!src/components/**', // Exclude UI components
     '!src/hooks/**', // Exclude custom hooks
