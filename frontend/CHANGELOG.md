@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.3.0...secretvault-frontend-v0.4.0) (2026-01-26)
+
+
+### Features
+
+* **frontend:** add integration tests for schemas (20% page coverage) ([b697619](https://github.com/cybnexlabs/secret-vault/commit/b697619a939e388331069c33891679e881e93906))
+* **frontend:** add Jest testing framework with comprehensive unit tests ([5de3c0d](https://github.com/cybnexlabs/secret-vault/commit/5de3c0d138cc17ca2b03866c2454f82d6394ee75))
+* **frontend:** add Jest unit and integration testing with 96% coverage ([8c70e8f](https://github.com/cybnexlabs/secret-vault/commit/8c70e8f6e26e3ba71017f937f30c5a2b450798b7))
+* **frontend:** address code review feedback and fix date-fns import ([5cec270](https://github.com/cybnexlabs/secret-vault/commit/5cec270a206625f923801da17d8c66ae1661dc9c))
+* **frontend:** fix linting and type-check issues for Jest tests ([edb6c07](https://github.com/cybnexlabs/secret-vault/commit/edb6c0789926e02908fb11578ccff6f048fd6f4c))
+* **frontend:** fix zod module import in Jest configuration ([a601d7b](https://github.com/cybnexlabs/secret-vault/commit/a601d7b18ae0eec6d3f996467e128a2e4c8bdf6c))
+* **frontend:** format test files with Prettier ([d5db98f](https://github.com/cybnexlabs/secret-vault/commit/d5db98fcc98eae6c97a64dd6bad31ca6a496b5c1))
+
+
+### Bug Fixes
+
+* **frontend:** fix minor issue with coverage ([3f37530](https://github.com/cybnexlabs/secret-vault/commit/3f37530bc2c5632d4c78fc7ccfef127e533ae2ec))
+
 ## [0.3.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.2.1...secretvault-frontend-v0.3.0) (2026-01-26)
 
 
