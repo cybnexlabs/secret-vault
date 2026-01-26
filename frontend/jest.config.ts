@@ -39,7 +39,7 @@ const config: Config = {
     '**/*.{test,spec}.{ts,tsx}',
   ],
   transformIgnorePatterns: [
-    'node_modules/(?!(date-fns)/)',
+    'node_modules/(?!(date-fns|zod)/)',
   ],
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
