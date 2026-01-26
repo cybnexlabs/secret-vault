@@ -15,9 +15,10 @@ export const TeamResponseSchema = z.object({
   id: z.number(),
   name: z.string(),
   description: z.string().nullable(),
-  created_by: z.number(),
+  owner_id: z.number(),
+  billing_customer_id: z.string().nullable().optional(),
+  plan: z.string(),
   created_at: z.string(),
-  updated_at: z.string(),
 });
 
 export const TeamMemberCreateSchema = z.object({

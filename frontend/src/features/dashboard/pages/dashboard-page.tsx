@@ -24,12 +24,12 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
           <p className="text-muted-foreground text-sm">Overview of your secrets and activity</p>
         </div>
-        <Button onClick={() => navigate(ROUTES.SECRETS)}>
+        <Button onClick={() => navigate(ROUTES.SECRETS)} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           New Secret
         </Button>

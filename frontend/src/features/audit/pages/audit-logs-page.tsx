@@ -135,11 +135,16 @@ export function AuditLogsPage() {
     );
   }
 
-  // Error state
-  if (error) {
+  // Treat 404 as "no logs" instead of an error
+  const is404 =
+    error &&
+    "response" in error &&
+    (error as { response?: { status?: number } }).response?.status === 404;
+
+  if (error && !is404) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-semibold">Audit Logs</h1>
             <p className="text-muted-foreground text-sm">
@@ -155,24 +160,27 @@ export function AuditLogsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold">Audit Logs</h1>
           <p className="text-muted-foreground text-sm">
             Track all activities and changes in your workspace
           </p>
         </div>
-        <Button onClick={handleExport}>
+        <Button onClick={handleExport} className="w-full sm:w-auto">
           <Download className="mr-2 h-4 w-4" />
           Export CSV
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="w-[240px] justify-start text-left font-normal">
+            <Button
+              variant="outline"
+              className="w-full justify-start text-left font-normal sm:w-[240px]"
+            >
               <CalendarIcon className="mr-2 h-4 w-4" />
               {dateRange?.from ? (
                 dateRange.to ? (
@@ -201,7 +209,7 @@ export function AuditLogsPage() {
           value={actionFilter || "all"}
           onValueChange={(v) => setActionFilter(v === "all" ? undefined : v)}
         >
-          <SelectTrigger className="w-[200px]">
+          <SelectTrigger className="w-full sm:w-[200px]">
             <SelectValue placeholder="Filter by action" />
           </SelectTrigger>
           <SelectContent>
