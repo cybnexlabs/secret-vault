@@ -146,8 +146,8 @@ const form = useForm<FormValues>({
 Use specialized hooks to prevent unnecessary re-renders:
 
 ```tsx
-// Watch specific fields without re-rendering entire form
-const autoRotate = form.watch("autoRotate");
+// Watch specific fields - use useWatch for React Compiler compatibility
+const autoRotate = useWatch({ control: form.control, name: "autoRotate" });
 
 // Subscribe to form state at hook level
 const { isDirty, isValid } = useFormState({ control: form.control });
@@ -157,6 +157,18 @@ const { field, fieldState } = useController({
   name: "complexField",
   control: form.control,
 });
+```
+
+### React Compiler Compatibility
+
+Always use `useWatch` hook instead of `form.watch()` for watching field values. The `watch()` method returns a function that cannot be safely memoized by React Compiler:
+
+```tsx
+// Bad - causes React Compiler warnings
+const value = form.watch("fieldName");
+
+// Good - React Compiler compatible
+const value = useWatch({ control: form.control, name: "fieldName" });
 ```
 
 ### Read formState Before Render
@@ -298,10 +310,10 @@ const onSubmit = (data: FormValues) => {
 
 ### Conditional Fields
 
-Use `watch` to conditionally render fields:
+Use `useWatch` to conditionally render fields:
 
 ```tsx
-const autoRotate = form.watch("autoRotate");
+const autoRotate = useWatch({ control: form.control, name: "autoRotate" });
 
 return (
   <>
