@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.6.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.1...secret-vault-v0.6.2) (2026-01-26)
+
+
+### Refactoring
+
+* **frontend:** add react-hook-form + zod validation for forms ([9545501](https://github.com/cybnexlabs/secret-vault/commit/9545501ff8061fc5638999268060a6972a237a01))
+
+
+### Documentation
+
+* add 'react-hook-form-standarts' to decisions ([1f0a560](https://github.com/cybnexlabs/secret-vault/commit/1f0a560a85ea20cc09e9d8c0deac85816eb6dbbd))
+* update best practices in react-hook-form-standarts.md ([9f321f4](https://github.com/cybnexlabs/secret-vault/commit/9f321f43ff8a2c6232fc0b3541ffd06ef3ee0e97))
+
 ## [0.6.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.0...secret-vault-v0.6.1) (2026-01-26)
 
 
