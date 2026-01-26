@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.2.1...secretvault-frontend-v0.3.0) (2026-01-26)
+
+
+### Features
+
+* **frontend:** backend integration ([c1d6958](https://github.com/cybnexlabs/secret-vault/commit/c1d6958d784bd22b709f99735ae4d7893bc3f26a))
+
+
+### Bug Fixes
+
+* **frontend:** change github auth0 api endpoint ([da4d465](https://github.com/cybnexlabs/secret-vault/commit/da4d465670ada6ab14b89e80165b2020162427dc))
+* **frontend:** change github auth0 api endpoint ([e5640d0](https://github.com/cybnexlabs/secret-vault/commit/e5640d0bd9cc1cc44f8c9b43c547f7f744b129bd))
+* **frontend:** include /api/v1 prefix in VITE_API_BASE_URL ([22a0e4f](https://github.com/cybnexlabs/secret-vault/commit/22a0e4f287369e2ed81b34a30658643c765d6bce))
+* **frontend:** remove refresh token from frontend ([4578b02](https://github.com/cybnexlabs/secret-vault/commit/4578b02a1d0949a0d34fa35a29a6a0c829d697f3))
+* update frontend/nginx.conf ([ad08636](https://github.com/cybnexlabs/secret-vault/commit/ad08636c7bdaa9e814cc2a766ec6c2671b28ebef))
+
 ## [0.2.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.2.0...secretvault-frontend-v0.2.1) (2026-01-26)
 
 

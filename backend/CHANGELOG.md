@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.2.0...secretvault-backend-v0.2.1) (2026-01-26)
+
+
+### Bug Fixes
+
+* **backend:** only set HSTS header on HTTPS requests ([6b1f5e4](https://github.com/cybnexlabs/secret-vault/commit/6b1f5e46ae3d86bd7a55033b8b2aa9ca6afd8c5c))
+* **backend:** only set HSTS header on HTTPS requests ([81ab28f](https://github.com/cybnexlabs/secret-vault/commit/81ab28fd62b0c18813c92cd50badbdbd28be4bbb))
+* **backend:** remove refresh_token from register endpoint JSON response ([3dde8f4](https://github.com/cybnexlabs/secret-vault/commit/3dde8f4e962cf48f563e23fe264f58a18afdf420))
+* **backend:** remove refresh_token from RegisterResponse JSON body ([c7b65d6](https://github.com/cybnexlabs/secret-vault/commit/c7b65d6bde467cae2186ba6c1190a0e72317a3df))
+
 ## [0.2.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.1.0...secretvault-backend-v0.2.0) (2026-01-22)
 
 

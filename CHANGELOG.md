@@ -7,6 +7,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.4.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.3.1...secret-vault-v0.4.0) (2026-01-26)
+
+
+### Features
+
+* **frontend:** backend integration ([c1d6958](https://github.com/cybnexlabs/secret-vault/commit/c1d6958d784bd22b709f99735ae4d7893bc3f26a))
+
+
+### Bug Fixes
+
+* **backend:** only set HSTS header on HTTPS requests ([6b1f5e4](https://github.com/cybnexlabs/secret-vault/commit/6b1f5e46ae3d86bd7a55033b8b2aa9ca6afd8c5c))
+* **backend:** only set HSTS header on HTTPS requests ([81ab28f](https://github.com/cybnexlabs/secret-vault/commit/81ab28fd62b0c18813c92cd50badbdbd28be4bbb))
+* **backend:** remove refresh_token from register endpoint JSON response ([3dde8f4](https://github.com/cybnexlabs/secret-vault/commit/3dde8f4e962cf48f563e23fe264f58a18afdf420))
+* **backend:** remove refresh_token from RegisterResponse JSON body ([c7b65d6](https://github.com/cybnexlabs/secret-vault/commit/c7b65d6bde467cae2186ba6c1190a0e72317a3df))
+* **frontend:** change github auth0 api endpoint ([da4d465](https://github.com/cybnexlabs/secret-vault/commit/da4d465670ada6ab14b89e80165b2020162427dc))
+* **frontend:** change github auth0 api endpoint ([e5640d0](https://github.com/cybnexlabs/secret-vault/commit/e5640d0bd9cc1cc44f8c9b43c547f7f744b129bd))
+* **frontend:** include /api/v1 prefix in VITE_API_BASE_URL ([22a0e4f](https://github.com/cybnexlabs/secret-vault/commit/22a0e4f287369e2ed81b34a30658643c765d6bce))
+* **frontend:** remove refresh token from frontend ([4578b02](https://github.com/cybnexlabs/secret-vault/commit/4578b02a1d0949a0d34fa35a29a6a0c829d697f3))
+* update frontend/nginx.conf ([ad08636](https://github.com/cybnexlabs/secret-vault/commit/ad08636c7bdaa9e814cc2a766ec6c2671b28ebef))
+
+
+### Documentation
+
+* add 'backend integration' implementation plan ([4cf4893](https://github.com/cybnexlabs/secret-vault/commit/4cf4893bb775f08b93633d9cf02ea7043eaa23fc))
+* fill content in 'backend integration' implementation plan ([145255a](https://github.com/cybnexlabs/secret-vault/commit/145255a68824251f54d7976c10e3de8d743658a3))
+* update info in 25 issue regarding refresh flow ([a99bb7d](https://github.com/cybnexlabs/secret-vault/commit/a99bb7d6a9be973f07a958d91a1a8b806d082836))
+
 ## [0.3.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.3.0...secret-vault-v0.3.1) (2026-01-26)
 
 
