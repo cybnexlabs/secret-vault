@@ -171,7 +171,6 @@ async def register(
         user_id=user.id,
         email=user.email,
         access_token=access_token,
-        refresh_token=refresh_token,
     )
 
 
