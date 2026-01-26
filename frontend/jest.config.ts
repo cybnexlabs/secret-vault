@@ -11,25 +11,13 @@ const config: Config = {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
   },
   collectCoverageFrom: [
-    'src/**/*.{ts,tsx}',
-    '!src/**/*.d.ts',
-    '!src/main.tsx',
-    '!src/index.css',
-    '!src/components/ui/**', // Exclude shadcn UI components
-    '!src/router/**', // Exclude routing components
-    '!src/api/client.ts', // Exclude due to import.meta env
-    '!src/api/error-handler.ts', // Exclude due to import.meta env
-    '!src/api/response-validator.ts', // Exclude due to import.meta env
-    '!src/lib/query-client.ts', // Exclude QueryClient instance
-    '!src/lib/error-helpers.ts', // Excluded due to axios import issues in ts-jest environment (tested via integration tests)
-    '!src/features/**/pages/**', // Exclude pages (covered by integration tests)
-    '!src/features/**/components/**', // Exclude feature components
-    '!src/features/**/schemas/**', // Exclude schemas (type definitions, covered by integration tests)
-    '!src/features/**/api/**', // Exclude API modules
-    '!src/features/**/hooks/**', // Exclude hooks
-    '!src/features/**/stores/**', // Exclude stores
-    '!src/components/**', // Exclude UI components
-    '!src/hooks/**', // Exclude custom hooks
+    '<rootDir>/src/api/endpoints.ts',
+    '<rootDir>/src/lib/error-helpers.ts',
+    '<rootDir>/src/lib/format-helpers.ts',
+    '<rootDir>/src/lib/utils.ts',
+    '<rootDir>/src/lib/zod-helpers.ts',
+    '<rootDir>/src/features/secrets/schemas/secret.ts',
+    '<rootDir>/src/features/teams/schemas/team.ts',
   ],
   coverageThreshold: {
     global: {
