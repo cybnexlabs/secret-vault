@@ -2,6 +2,7 @@ import {
   TokenSchema,
   RegisterRequestSchema,
   LoginRequestSchema,
+  SignupFormSchema,
   ForgotPasswordRequestSchema,
   ResetPasswordRequestSchema,
   MessageResponseSchema,
@@ -486,6 +487,108 @@ describe("Auth Schemas Integration Tests", () => {
 
       const result = LoginResponseSchema.safeParse(invalidData);
       expect(result.success).toBe(false);
+    });
+  });
+
+  describe("SignupFormSchema", () => {
+    it("should validate a valid signup form", () => {
+      const validData = {
+        email: "user@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = SignupFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject when passwords do not match", () => {
+      const invalidData = {
+        email: "user@example.com",
+        password: "password123",
+        confirmPassword: "different123",
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0].path).toContain("confirmPassword");
+        expect(result.error.issues[0].message).toBe("Passwords do not match");
+      }
+    });
+
+    it("should reject invalid email format", () => {
+      const invalidData = {
+        email: "invalid-email",
+        password: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject password shorter than 8 characters", () => {
+      const invalidData = {
+        email: "user@example.com",
+        password: "short",
+        confirmPassword: "short",
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept password exactly 8 characters", () => {
+      const validData = {
+        email: "user@example.com",
+        password: "12345678",
+        confirmPassword: "12345678",
+      };
+
+      const result = SignupFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject missing email", () => {
+      const invalidData = {
+        password: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject missing password", () => {
+      const invalidData = {
+        email: "user@example.com",
+        confirmPassword: "password123",
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject missing confirmPassword", () => {
+      const invalidData = {
+        email: "user@example.com",
+        password: "password123",
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept complex email formats", () => {
+      const validData = {
+        email: "user+tag@subdomain.example.co.uk",
+        password: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = SignupFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
     });
   });
 });

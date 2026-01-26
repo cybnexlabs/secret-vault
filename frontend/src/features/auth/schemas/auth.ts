@@ -23,6 +23,19 @@ export const LoginFormSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof LoginFormSchema>;
 
+export const SignupFormSchema = z
+  .object({
+    email: emailSchema(),
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export type SignupFormValues = z.infer<typeof SignupFormSchema>;
+
 export const ForgotPasswordRequestSchema = z.object({
   email: emailSchema(),
 });
