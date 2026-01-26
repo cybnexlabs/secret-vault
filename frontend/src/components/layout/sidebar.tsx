@@ -13,24 +13,23 @@ const navigation = [
   { name: "Settings", href: ROUTES.SETTINGS, icon: Settings },
 ];
 
-export function Sidebar() {
-  const sidebarCollapsed = useUIStore((state) => state.sidebarCollapsed);
+interface SidebarContentProps {
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}
 
+export function SidebarContent({ collapsed = false, onNavigate }: SidebarContentProps) {
   return (
-    <aside
-      className={cn(
-        "bg-card flex flex-col border-r transition-all duration-300",
-        sidebarCollapsed ? "w-16" : "w-64"
-      )}
-    >
+    <>
       <div className="p-4">
-        <TeamSwitcher collapsed={sidebarCollapsed} />
+        <TeamSwitcher collapsed={collapsed} />
       </div>
       <nav className="flex-1 space-y-1 p-2">
         {navigation.map((item) => (
           <NavLink
             key={item.name}
             to={item.href}
+            onClick={onNavigate}
             className={({ isActive }) =>
               cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -41,10 +40,25 @@ export function Sidebar() {
             }
           >
             <item.icon className="h-5 w-5 shrink-0" />
-            {!sidebarCollapsed && <span>{item.name}</span>}
+            {!collapsed && <span>{item.name}</span>}
           </NavLink>
         ))}
       </nav>
+    </>
+  );
+}
+
+export function Sidebar() {
+  const sidebarCollapsed = useUIStore((state) => state.sidebarCollapsed);
+
+  return (
+    <aside
+      className={cn(
+        "bg-card hidden flex-col border-r transition-all duration-300 md:flex",
+        sidebarCollapsed ? "w-16" : "w-64"
+      )}
+    >
+      <SidebarContent collapsed={sidebarCollapsed} />
     </aside>
   );
 }

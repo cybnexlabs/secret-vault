@@ -218,7 +218,7 @@ export function SecretsListPage() {
     <div className="space-y-6">
       {/* Top Bar */}
       <div className="border-border bg-card/50 rounded-lg border-b">
-        <div className="flex items-center justify-between px-6 py-4">
+        <div className="flex flex-col justify-between gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
           <div className="flex flex-1 items-center gap-4">
             <h2 className="text-xl font-semibold">Secrets</h2>
             <div className="relative max-w-md flex-1">
@@ -231,16 +231,16 @@ export function SecretsListPage() {
               />
             </div>
           </div>
-          <Button onClick={() => setIsCreateModalOpen(true)}>
+          <Button onClick={() => setIsCreateModalOpen(true)} className="w-full sm:w-auto">
             <Plus className="mr-2 h-4 w-4" />
             New Secret
           </Button>
         </div>
 
         {/* Filters */}
-        <div className="flex items-center gap-3 px-6 pb-4">
+        <div className="flex flex-col items-stretch gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:px-6">
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Filter by type" />
             </SelectTrigger>
             <SelectContent>
@@ -252,7 +252,7 @@ export function SecretsListPage() {
           </Select>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>

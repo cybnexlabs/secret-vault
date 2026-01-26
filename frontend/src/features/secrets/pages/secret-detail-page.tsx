@@ -123,7 +123,7 @@ export function SecretDetailPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="border-border bg-card/50 rounded-lg border-b pb-4">
-        <div className="px-6 py-4">
+        <div className="px-4 py-4 sm:px-6">
           <Button
             variant="ghost"
             size="sm"
@@ -134,20 +134,20 @@ export function SecretDetailPage() {
             Back to Secrets
           </Button>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-2xl font-semibold">{secretData.key}</h2>
               <Badge variant="secondary">Secret</Badge>
               <Badge className="bg-accent text-accent-foreground">Active</Badge>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="ghost" size="sm" disabled>
                 <Edit className="mr-2 h-4 w-4" />
-                Edit
+                <span className="hidden sm:inline">Edit</span>
               </Button>
               <Button variant="ghost" size="sm" onClick={handleRotate}>
                 <RotateCw className="mr-2 h-4 w-4" />
-                Rotate
+                <span className="hidden sm:inline">Rotate</span>
               </Button>
               <Button
                 variant="ghost"
@@ -157,7 +157,9 @@ export function SecretDetailPage() {
                 disabled={deleteSecretMutation.isPending}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                {deleteSecretMutation.isPending ? "Deleting..." : "Delete"}
+                <span className="hidden sm:inline">
+                  {deleteSecretMutation.isPending ? "Deleting..." : "Delete"}
+                </span>
               </Button>
             </div>
           </div>
@@ -218,7 +220,7 @@ export function SecretDetailPage() {
           </div>
 
           {/* Metadata */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="border-border bg-card rounded-lg border p-6">
               <h3 className="mb-4 font-semibold">Metadata</h3>
               <dl className="space-y-3">

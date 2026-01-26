@@ -54,27 +54,29 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col gap-6 md:flex-row">
       {/* Sidebar */}
-      <div className="w-64 space-y-1">
-        <h3 className="mb-4 px-3 font-semibold">Settings</h3>
-        {sections.map((section) => {
-          const Icon = section.icon;
-          return (
-            <button
-              key={section.id}
-              onClick={() => setActiveSection(section.id)}
-              className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
-                activeSection === section.id
-                  ? "bg-primary/10 text-primary font-medium"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {section.label}
-            </button>
-          );
-        })}
+      <div className="border-border bg-card/30 -mx-4 w-full border-b p-4 sm:-mx-6 md:mx-0 md:w-64 md:border-r md:border-b-0 md:p-0">
+        <h3 className="mb-4 hidden px-3 font-semibold md:block">Settings</h3>
+        <nav className="flex space-x-1 overflow-x-auto pb-2 md:flex-col md:space-y-1 md:space-x-0 md:overflow-x-visible md:pb-0">
+          {sections.map((section) => {
+            const Icon = section.icon;
+            return (
+              <button
+                key={section.id}
+                onClick={() => setActiveSection(section.id)}
+                className={`flex shrink-0 items-center justify-start gap-3 rounded-md px-3 py-2 text-sm whitespace-nowrap transition-colors md:w-full ${
+                  activeSection === section.id
+                    ? "bg-primary/10 text-primary font-medium"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="hidden sm:inline">{section.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       {/* Main Content */}
@@ -90,7 +92,7 @@ export function SettingsPage() {
             <Separator />
 
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="name">Full Name</Label>
                   <Input id="name" defaultValue={userData?.data?.name || ""} />

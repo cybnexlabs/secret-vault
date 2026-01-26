@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -27,6 +28,7 @@ export function TeamsListPage() {
   const createTeamMutation = useCreateTeam();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newTeamName, setNewTeamName] = useState("");
+  const [newTeamDescription, setNewTeamDescription] = useState("");
 
   const handleCreateTeam = () => {
     if (!newTeamName.trim()) {
@@ -35,12 +37,13 @@ export function TeamsListPage() {
     }
 
     createTeamMutation.mutate(
-      { name: newTeamName },
+      { name: newTeamName, description: newTeamDescription || null },
       {
         onSuccess: () => {
           toast.success(`Team "${newTeamName}" created successfully`);
           setIsCreateModalOpen(false);
           setNewTeamName("");
+          setNewTeamDescription("");
         },
         onError: (error) => {
           toast.error(parseApiError(error));
@@ -111,10 +114,16 @@ export function TeamsListPage() {
     );
   }
 
-  if (error) {
+  // Treat 404 as "no teams" instead of an error
+  const is404 =
+    error &&
+    "response" in error &&
+    (error as { response?: { status?: number } }).response?.status === 404;
+
+  if (error && !is404) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-semibold">Teams</h1>
             <p className="text-muted-foreground text-sm">
@@ -130,14 +139,14 @@ export function TeamsListPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold">Teams</h1>
           <p className="text-muted-foreground text-sm">
             Manage your teams and collaborate with others
           </p>
         </div>
-        <Button onClick={() => setIsCreateModalOpen(true)}>
+        <Button onClick={() => setIsCreateModalOpen(true)} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           New Team
         </Button>
@@ -219,6 +228,22 @@ export function TeamsListPage() {
                 placeholder="e.g., My Company"
                 value={newTeamName}
                 onChange={(e) => setNewTeamName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && newTeamName.trim()) {
+                    handleCreateTeam();
+                  }
+                }}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="team-description">Description (optional)</Label>
+              <Textarea
+                id="team-description"
+                placeholder="Brief description of your team"
+                value={newTeamDescription}
+                onChange={(e) => setNewTeamDescription(e.target.value)}
+                rows={3}
               />
             </div>
 

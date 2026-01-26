@@ -17,6 +17,7 @@ class TeamMemberResponse(BaseModel):
 
 class TeamBase(BaseModel):
     name: str
+    description: str | None = None
 
 
 class TeamCreate(TeamBase):
@@ -25,6 +26,7 @@ class TeamCreate(TeamBase):
 
 class TeamUpdate(BaseModel):
     name: str | None = None
+    description: str | None = None
     plan: str | None = None
 
 

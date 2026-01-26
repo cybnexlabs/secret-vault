@@ -47,6 +47,7 @@ async def create_team(
     """Create a new team."""
     team = Team(
         name=team_in.name,
+        description=team_in.description,
         owner_id=current_user.id,
     )
     db.add(team)
