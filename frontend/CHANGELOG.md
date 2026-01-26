@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.1...secretvault-frontend-v0.5.2) (2026-01-26)
+
+
+### Refactoring
+
+* **frontend:** add react-hook-form + zod validation for forms ([9545501](https://github.com/cybnexlabs/secret-vault/commit/9545501ff8061fc5638999268060a6972a237a01))
+
 ## [0.5.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.0...secretvault-frontend-v0.5.1) (2026-01-26)
 
 
