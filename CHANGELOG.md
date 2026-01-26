@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.6.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.5.0...secret-vault-v0.6.0) (2026-01-26)
+
+
+### Features
+
+* **frontend:** add landing page ([a945fba](https://github.com/cybnexlabs/secret-vault/commit/a945fbad5b86df7fad4467f10ce95d0592fbbd25))
+
 ## [0.5.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.4.1...secret-vault-v0.5.0) (2026-01-26)
 
 
