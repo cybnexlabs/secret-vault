@@ -26,6 +26,12 @@ export function formatExpiresIn(
 
   try {
     const lastRotatedDate = parseISO(lastRotated);
+
+    // Check if the date is valid
+    if (isNaN(lastRotatedDate.getTime())) {
+      return "Unknown";
+    }
+
     const expirationDate = new Date(lastRotatedDate);
     expirationDate.setDate(expirationDate.getDate() + rotationPeriodDays);
 
@@ -52,6 +58,12 @@ export function calculateSecretStatus(
 
   try {
     const lastRotatedDate = parseISO(lastRotated);
+
+    // Check if the date is valid
+    if (isNaN(lastRotatedDate.getTime())) {
+      return "active";
+    }
+
     const expirationDate = new Date(lastRotatedDate);
     expirationDate.setDate(expirationDate.getDate() + rotationPeriodDays);
 
