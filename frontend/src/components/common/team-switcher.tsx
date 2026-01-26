@@ -1,4 +1,3 @@
-import { ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -6,8 +5,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTeamStore } from "@/features/teams/stores/team_store";
+import { useTeamStore } from "@/features/teams/stores/team-store";
 import { cn } from "@/lib/utils";
+import { ChevronsUpDown } from "lucide-react";
 
 interface TeamSwitcherProps {
   collapsed?: boolean;

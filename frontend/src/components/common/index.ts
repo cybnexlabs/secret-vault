@@ -1,3 +1,3 @@
-export * from "./theme_toggle";
-export * from "./team_switcher";
-export * from "./user_menu";
+export * from "./team-switcher";
+export * from "./theme-toggle";
+export * from "./user-menu";

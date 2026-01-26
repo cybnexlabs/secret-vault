@@ -1,9 +1,9 @@
-import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Key, Users, ScrollText, Settings } from "lucide-react";
+import { TeamSwitcher } from "@/components/common/team-switcher";
+import { useUIStore } from "@/features/ui/stores/ui-store";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/router/routes";
-import { TeamSwitcher } from "@/components/common/team_switcher";
-import { useUIStore } from "@/features/ui/stores/ui_store";
+import { Key, LayoutDashboard, ScrollText, Settings, Users } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
 const navigation = [
   { name: "Dashboard", href: ROUTES.DASHBOARD, icon: LayoutDashboard },

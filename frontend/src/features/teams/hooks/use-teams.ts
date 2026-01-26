@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { teamsApi } from "../api/teams_api";
+import { teamsApi } from "../api/teams-api";
 import type { TeamCreate, TeamUpdate, TeamMemberCreate } from "../schemas";
 
 export function useTeams() {

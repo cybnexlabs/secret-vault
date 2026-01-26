@@ -1,6 +1,6 @@
-import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useUIStore } from "@/features/ui/stores/ui_store";
+import { useUIStore } from "@/features/ui/stores/ui-store";
+import { Moon, Sun } from "lucide-react";
 import { useEffect } from "react";
 
 export function ThemeToggle() {

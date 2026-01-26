@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -13,24 +12,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useUIStore } from "@/features/ui/stores/ui-store";
 import {
-  User,
-  Shield,
-  Bell,
-  CreditCard,
-  Plug,
   AlertTriangle,
-  Trash2,
-  Plus,
+  Bell,
   CheckCircle2,
-  XCircle,
-  Sun,
-  Moon,
+  CreditCard,
   Monitor,
+  Moon,
   Palette,
+  Plug,
+  Plus,
+  Shield,
+  Sun,
+  Trash2,
+  User,
+  XCircle,
 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { useUIStore } from "@/features/ui/stores/ui_store";
 
 interface ApiToken {
   id: string;

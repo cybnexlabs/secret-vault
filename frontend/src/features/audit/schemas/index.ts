@@ -1,1 +1,1 @@
-export * from "./audit_log";
+export * from "./audit-log";

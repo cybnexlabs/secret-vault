@@ -1,3 +1,3 @@
-export * from "./app_layout";
+export * from "./app-layout";
 export * from "./sidebar";
 export * from "./header";

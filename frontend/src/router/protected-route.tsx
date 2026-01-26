@@ -1,5 +1,5 @@
+import { authStore } from "@/features/auth/stores/auth-store";
 import { Navigate } from "react-router-dom";
-import { authStore } from "@/features/auth/stores/auth_store";
 import { ROUTES } from "./routes";
 
 interface ProtectedRouteProps {

@@ -1,6 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { secretsApi } from "../api/secrets_api";
-import { useTeamStore } from "@/features/teams/stores/team_store";
+import { useTeamStore } from "@/features/teams/stores/team-store";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { secretsApi } from "../api/secrets-api";
 import type { SecretCreate, SecretUpdate } from "../schemas";
 
 export function useSecrets() {

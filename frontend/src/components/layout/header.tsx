@@ -1,8 +1,8 @@
-import { Menu } from "lucide-react";
+import { ThemeToggle } from "@/components/common/theme-toggle";
+import { UserMenu } from "@/components/common/user-menu";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/common/theme_toggle";
-import { UserMenu } from "@/components/common/user_menu";
-import { useUIStore } from "@/features/ui/stores/ui_store";
+import { useUIStore } from "@/features/ui/stores/ui-store";
+import { Menu } from "lucide-react";
 
 export function Header() {
   const toggleSidebar = useUIStore((state) => state.toggleSidebar);

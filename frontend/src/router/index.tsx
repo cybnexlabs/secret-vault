@@ -1,18 +1,18 @@
 import { createBrowserRouter } from "react-router-dom";
-import { ProtectedRoute } from "./protected_route";
-import { PublicRoute } from "./public_route";
+import { ProtectedRoute } from "./protected-route";
+import { PublicRoute } from "./public-route";
 import { ROUTES } from "./routes";
 import { AppLayout } from "@/components/layout";
 
 // Placeholder pages (will be created in Step 10)
-import { LoginPage } from "@/features/auth/pages/login_page";
-import { DashboardPage } from "@/features/dashboard/pages/dashboard_page";
-import { SecretsListPage } from "@/features/secrets/pages/secrets_list_page";
-import { SecretDetailPage } from "@/features/secrets/pages/secret_detail_page";
-import { TeamsListPage } from "@/features/teams/pages/teams_list_page";
-import { TeamDetailPage } from "@/features/teams/pages/team_detail_page";
-import { AuditLogsPage } from "@/features/audit/pages/audit_logs_page";
-import { SettingsPage } from "@/features/settings/pages/settings_page";
+import { LoginPage } from "@/features/auth/pages/login-page";
+import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
+import { SecretsListPage } from "@/features/secrets/pages/secrets-list-page";
+import { SecretDetailPage } from "@/features/secrets/pages/secret-detail-page";
+import { TeamsListPage } from "@/features/teams/pages/teams-list-page";
+import { TeamDetailPage } from "@/features/teams/pages/team-detail-page";
+import { AuditLogsPage } from "@/features/audit/pages/audit-logs-page";
+import { SettingsPage } from "@/features/settings/pages/settings-page";
 
 export const router = createBrowserRouter([
   {

@@ -1,5 +1,3 @@
-import { LogOut, User } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -9,8 +7,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { authStore } from "@/features/auth/stores/auth_store";
+import { authStore } from "@/features/auth/stores/auth-store";
 import { ROUTES } from "@/router/routes";
+import { LogOut, User } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export function UserMenu() {
   const { user, logout } = authStore();

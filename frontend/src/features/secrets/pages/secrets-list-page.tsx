@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, Search, MoreVertical, Eye, Edit, Copy, RotateCw, Trash2, Key } from "lucide-react";
 import { toast } from "sonner";
-import { CreateSecretModal } from "@/features/secrets/components/create_secret_modal";
+import { CreateSecretModal } from "@/features/secrets/components/create-secret-modal";
 
 interface Secret {
   id: string;

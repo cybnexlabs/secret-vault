@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { authApi } from "../api/auth_api";
-import { authStore } from "../stores/auth_store";
+import { authApi } from "../api/auth-api";
 import type { LoginRequest } from "../schemas";
+import { authStore } from "../stores/auth-store";
 
 export function useLogin() {
   return useMutation({

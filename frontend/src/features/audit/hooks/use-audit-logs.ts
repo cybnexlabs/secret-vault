@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { auditApi } from "../api/audit_api";
+import { auditApi } from "../api/audit-api";
 
 interface UseAuditLogsParams {
   teamId?: number;
