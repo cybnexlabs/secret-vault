@@ -26,16 +26,19 @@ export function ChangePasswordPage() {
   const [searchParams] = useSearchParams();
   const resetPasswordMutation = useResetPassword();
 
-  // Derive OTP state from URL params
-  const otpFromUrl = useMemo(() => {
-    const otp = searchParams.get("otp") || searchParams.get("token") || "";
-    return otp.length === 6 ? otp : "";
+  // Extract OTP from URL params (supports both 'otp' and 'token' params)
+  const otpFromParams = useMemo(() => {
+    return searchParams.get("otp") || searchParams.get("token") || "";
   }, [searchParams]);
 
+  // Derive OTP state - only valid if exactly 6 characters
+  const otpFromUrl = useMemo(() => {
+    return otpFromParams.length === 6 ? otpFromParams : "";
+  }, [otpFromParams]);
+
   const isValidOtp = useMemo(() => {
-    const otp = searchParams.get("otp") || searchParams.get("token") || "";
-    return otp.length === 6;
-  }, [searchParams]);
+    return otpFromParams.length === 6;
+  }, [otpFromParams]);
 
   const form = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(ChangePasswordFormSchema),
@@ -63,7 +66,7 @@ export function ChangePasswordPage() {
   };
 
   // If OTP is present in URL but invalid, show error
-  const hasInvalidOtp = searchParams.has("otp") && !isValidOtp;
+  const hasInvalidOtp = otpFromParams.length > 0 && !isValidOtp;
 
   if (hasInvalidOtp) {
     return (
