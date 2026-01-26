@@ -1,8 +1,11 @@
 export const API_ENDPOINTS = {
   // Auth
+  REGISTER: "/auth/register",
   LOGIN: "/auth/login",
-  GITHUB_LOGIN: "/auth/github/login",
-  GITHUB_CALLBACK: "/auth/github/callback",
+  GITHUB_OAUTH: "/auth/github",
+  REFRESH: "/auth/refresh",
+  FORGOT_PASSWORD: "/auth/forgot-password",
+  RESET_PASSWORD: "/auth/reset-password",
   LOGOUT: "/auth/logout",
   ME: "/auth/me",
 

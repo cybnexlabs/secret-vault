@@ -62,7 +62,7 @@ Add schemas:
 - `RegisterResponse` (user_id, email, tokens)
 - `LoginRequest` (email, password)
 - `LoginResponse` (tokens, user info)
-- `RefreshTokenRequest` / `RefreshTokenResponse`
+- `RefreshTokenResponse` (no request schema needed - token read from cookie)
 - `ForgotPasswordRequest` / `ForgotPasswordResponse`
 - `ResetPasswordRequest` (token, new_password with validation)
 - `ResetPasswordResponse`
@@ -144,9 +144,10 @@ Add endpoints (keep existing GitHub OAuth):
    - Return tokens and user info
 
 3. **POST /api/v1/auth/refresh**
-   - Accept RefreshTokenRequest
+   - Read refresh token from httpOnly cookie (fallback to body for compatibility)
    - Call auth_service.refresh_access_token()
-   - Return new tokens
+   - Set new refresh token in httpOnly cookie
+   - Return new access token
 
 4. **POST /api/v1/auth/forgot-password**
    - Accept ForgotPasswordRequest
@@ -233,12 +234,11 @@ done
 
 ### 4. Token Refresh Flow
 ```bash
-# Refresh access token
+# Refresh access token (using cookie - browser handles this automatically)
 curl -X POST http://localhost:8000/api/v1/auth/refresh \
-  -H "Content-Type: application/json" \
-  -d '{"refresh_token": "TOKEN_FROM_LOGIN"}'
+  --cookie "refresh_token=TOKEN_FROM_LOGIN"
 
-# Expected: 200 status, new tokens returned
+# Expected: 200 status, new access token returned, new refresh token set in cookie
 # Verify: Old refresh token revoked in database (revoked=true)
 ```
 
@@ -280,8 +280,7 @@ curl -X POST http://localhost:8000/api/v1/auth/revoke \
 
 # Try to use revoked token
 curl -X POST http://localhost:8000/api/v1/auth/refresh \
-  -H "Content-Type: application/json" \
-  -d '{"refresh_token": "TOKEN"}'
+  --cookie "refresh_token=TOKEN"
 
 # Expected: 401 unauthorized
 ```
@@ -357,10 +356,11 @@ curl http://localhost:8000/api/v1/secrets \
    - Never stored in plaintext
 
 2. **Token Security**
-   - Short-lived access tokens (30 min)
-   - Long-lived refresh tokens (7 days)
+   - Short-lived access tokens (30 min) returned in response body
+   - Long-lived refresh tokens (7 days) stored in httpOnly cookies
    - Token rotation on refresh (old token invalidated)
    - Secure random generation (secrets.token_urlsafe)
+   - Cookies: httpOnly, secure (HTTPS in prod), samesite=lax
 
 3. **Rate Limiting**
    - 5 failed login attempts per 15 minutes
