@@ -31,7 +31,7 @@ export type ForgotPasswordFormValues = z.infer<typeof ForgotPasswordFormSchema>;
 
 export const ChangePasswordFormSchema = z
   .object({
-    token: z.string().min(6, "Reset token must be 6 characters").max(6, "Reset token must be 6 characters"),
+    token: z.string().length(6, "Reset token must be exactly 6 characters"),
     newPassword: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
   })
