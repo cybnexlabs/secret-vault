@@ -18,6 +18,7 @@ import { useLogin, useMe } from "@/features/auth/hooks/use-auth";
 import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
 import { LoginFormSchema, type LoginFormValues } from "@/features/auth/schemas/auth";
+import { getApiBaseUrl } from "@/api/client";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -34,8 +35,7 @@ export function LoginPage() {
   });
 
   const handleGithubLogin = () => {
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
-    window.location.href = `${apiBaseUrl}/auth/github`;
+    window.location.href = `${getApiBaseUrl()}/auth/github`;
   };
 
   const onSubmit = (data: LoginFormValues) => {

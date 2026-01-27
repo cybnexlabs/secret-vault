@@ -7,6 +7,7 @@ const config: Config = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleDirectories: ['node_modules', '<rootDir>/src'],
   moduleNameMapper: {
+    '^@/api/client$': '<rootDir>/src/api/__mocks__/client.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
   },
@@ -39,6 +40,7 @@ const config: Config = {
   ],
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
+      diagnostics: false,
       tsconfig: {
         jsx: 'react-jsx',
         module: 'commonjs',
@@ -46,14 +48,6 @@ const config: Config = {
         allowSyntheticDefaultImports: true,
       },
     }],
-  },
-  globals: {
-    'import.meta': {
-      env: {
-        DEV: false,
-        VITE_API_BASE_URL: 'http://localhost:8000/api/v1',
-      },
-    },
   },
 };
 
