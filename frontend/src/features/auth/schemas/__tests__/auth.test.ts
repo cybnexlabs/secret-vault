@@ -530,7 +530,7 @@ describe("Auth Schemas Integration Tests", () => {
   describe("ChangePasswordFormSchema", () => {
     it("should validate a valid change password form", () => {
       const validData = {
-        otp: "123456",
+        token: "123456",
         newPassword: "newpassword123",
         confirmPassword: "newpassword123",
       };
@@ -541,7 +541,7 @@ describe("Auth Schemas Integration Tests", () => {
 
     it("should reject when passwords do not match", () => {
       const invalidData = {
-        otp: "123456",
+        token: "123456",
         newPassword: "password123",
         confirmPassword: "different123",
       };
@@ -554,9 +554,9 @@ describe("Auth Schemas Integration Tests", () => {
       }
     });
 
-    it("should reject OTP shorter than 6 characters", () => {
+    it("should reject reset token shorter than 6 characters", () => {
       const invalidData = {
-        otp: "12345",
+        token: "12345",
         newPassword: "password123",
         confirmPassword: "password123",
       };
@@ -565,9 +565,9 @@ describe("Auth Schemas Integration Tests", () => {
       expect(result.success).toBe(false);
     });
 
-    it("should reject OTP longer than 6 characters", () => {
+    it("should reject reset token longer than 6 characters", () => {
       const invalidData = {
-        otp: "1234567",
+        token: "1234567",
         newPassword: "password123",
         confirmPassword: "password123",
       };
@@ -576,9 +576,9 @@ describe("Auth Schemas Integration Tests", () => {
       expect(result.success).toBe(false);
     });
 
-    it("should accept OTP exactly 6 characters", () => {
+    it("should accept reset token exactly 6 characters", () => {
       const validData = {
-        otp: "123456",
+        token: "123456",
         newPassword: "password123",
         confirmPassword: "password123",
       };
@@ -589,7 +589,7 @@ describe("Auth Schemas Integration Tests", () => {
 
     it("should reject password shorter than 8 characters", () => {
       const invalidData = {
-        otp: "123456",
+        token: "123456",
         newPassword: "short",
         confirmPassword: "short",
       };
@@ -600,7 +600,7 @@ describe("Auth Schemas Integration Tests", () => {
 
     it("should accept password exactly 8 characters", () => {
       const validData = {
-        otp: "123456",
+        token: "123456",
         newPassword: "12345678",
         confirmPassword: "12345678",
       };
@@ -609,7 +609,7 @@ describe("Auth Schemas Integration Tests", () => {
       expect(result.success).toBe(true);
     });
 
-    it("should reject missing otp", () => {
+    it("should reject missing reset token", () => {
       const invalidData = {
         newPassword: "password123",
         confirmPassword: "password123",
@@ -621,7 +621,7 @@ describe("Auth Schemas Integration Tests", () => {
 
     it("should reject missing newPassword", () => {
       const invalidData = {
-        otp: "123456",
+        token: "123456",
         confirmPassword: "password123",
       };
 
@@ -631,7 +631,7 @@ describe("Auth Schemas Integration Tests", () => {
 
     it("should reject missing confirmPassword", () => {
       const invalidData = {
-        otp: "123456",
+        token: "123456",
         newPassword: "password123",
       };
 

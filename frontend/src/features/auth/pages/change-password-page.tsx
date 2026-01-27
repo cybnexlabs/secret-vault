@@ -26,24 +26,24 @@ export function ChangePasswordPage() {
   const [searchParams] = useSearchParams();
   const resetPasswordMutation = useResetPassword();
 
-  // Extract OTP from URL params (supports both 'otp' and 'token' params)
-  const otpFromParams = useMemo(() => {
-    return searchParams.get("otp") || searchParams.get("token") || "";
+  // Extract reset token from URL params (supports both 'token' and legacy 'otp' params)
+  const tokenFromParams = useMemo(() => {
+    return searchParams.get("token") || searchParams.get("otp") || "";
   }, [searchParams]);
 
-  // Derive OTP state - only valid if exactly 6 characters
-  const otpFromUrl = useMemo(() => {
-    return otpFromParams.length === 6 ? otpFromParams : "";
-  }, [otpFromParams]);
+  // Derive token state - only valid if exactly 6 characters
+  const tokenFromUrl = useMemo(() => {
+    return tokenFromParams.length === 6 ? tokenFromParams : "";
+  }, [tokenFromParams]);
 
-  const isValidOtp = useMemo(() => {
-    return otpFromParams.length === 6;
-  }, [otpFromParams]);
+  const isValidToken = useMemo(() => {
+    return tokenFromParams.length === 6;
+  }, [tokenFromParams]);
 
   const form = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(ChangePasswordFormSchema),
     defaultValues: {
-      otp: otpFromUrl,
+      token: tokenFromUrl,
       newPassword: "",
       confirmPassword: "",
     },
@@ -52,7 +52,7 @@ export function ChangePasswordPage() {
 
   const onSubmit = (data: ChangePasswordFormValues) => {
     resetPasswordMutation.mutate(
-      { token: data.otp, new_password: data.newPassword },
+      { token: data.token, new_password: data.newPassword },
       {
         onSuccess: () => {
           toast.success("Password changed successfully! Please login with your new password.");
@@ -65,10 +65,10 @@ export function ChangePasswordPage() {
     );
   };
 
-  // If OTP is present in URL but invalid, show error
-  const hasInvalidOtp = otpFromParams.length > 0 && !isValidOtp;
+  // If token is present in URL but invalid, show error
+  const hasInvalidToken = tokenFromParams.length > 0 && !isValidToken;
 
-  if (hasInvalidOtp) {
+  if (hasInvalidToken) {
     return (
       <div className="bg-background flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md shadow-lg">
@@ -112,27 +112,27 @@ export function ChangePasswordPage() {
           <CardDescription>Enter your new password below</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {!otpFromUrl && (
+          {!tokenFromUrl && (
             <Alert className="border-blue-500/50 bg-blue-500/10">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                Please enter the 6-digit code from your email along with your new password.
+                Please enter the 6-digit reset token from your email along with your new password.
               </AlertDescription>
             </Alert>
           )}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              {!otpFromUrl && (
+              {!tokenFromUrl && (
                 <FormField
                   control={form.control}
-                  name="otp"
+                  name="token"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Reset Code (OTP)</FormLabel>
+                      <FormLabel>Reset Token</FormLabel>
                       <FormControl>
                         <Input
                           type="text"
-                          placeholder="Enter 6-digit code"
+                          placeholder="Enter 6-digit token"
                           maxLength={6}
                           {...field}
                         />

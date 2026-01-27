@@ -279,8 +279,7 @@ async def forgot_password(
 
     if reset_token:
         # Send password reset email
-        # In production, get this from environment or request
-        reset_url = "http://localhost:3000/reset-password"
+        reset_url = f"{settings.frontend_url}/change-password"
         await email_service.send_password_reset_email(
             email=request.email,
             reset_token=reset_token,
