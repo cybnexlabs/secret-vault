@@ -1,6 +1,32 @@
 import { z } from "zod";
 import { emailSchema } from "@/lib/zod-helpers";
 
+// NIST Password Requirements Constants
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 64;
+
+const passwordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+  .max(PASSWORD_MAX_LENGTH, `Password must not exceed ${PASSWORD_MAX_LENGTH} characters`)
+  .refine(
+    (password) => {
+      const hasUpperCase = /[A-Z]/.test(password);
+      const hasLowerCase = /[a-z]/.test(password);
+      const hasNumber = /\d/.test(password);
+      const hasSpecialChar = /[!@#$%^&*\-_+=]/.test(password);
+
+      const charClassCount = [hasUpperCase, hasLowerCase, hasNumber, hasSpecialChar].filter(
+        Boolean
+      ).length;
+      return charClassCount >= 3;
+    },
+    {
+      message:
+        "Password must contain characters from at least 3 of the following: uppercase letters, lowercase letters, numbers, special characters (!@#$%^&*-_+=)",
+    }
+  );
+
 export const TokenSchema = z.object({
   access_token: z.string(),
   token_type: z.string().default("bearer"),
@@ -8,17 +34,19 @@ export const TokenSchema = z.object({
 
 export const RegisterRequestSchema = z.object({
   email: emailSchema(),
-  password: z.string().min(8),
+  password: passwordSchema,
 });
 
 export const LoginRequestSchema = z.object({
   email: emailSchema(),
-  password: z.string().min(8),
+  password: z.string().min(PASSWORD_MIN_LENGTH),
 });
 
 export const LoginFormSchema = z.object({
   email: emailSchema(),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z
+    .string()
+    .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`),
 });
 
 export type LoginFormValues = z.infer<typeof LoginFormSchema>;
@@ -26,8 +54,10 @@ export type LoginFormValues = z.infer<typeof LoginFormSchema>;
 export const SignupFormSchema = z
   .object({
     email: emailSchema(),
-    password: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
+    password: passwordSchema,
+    confirmPassword: z
+      .string()
+      .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -42,7 +72,7 @@ export const ForgotPasswordRequestSchema = z.object({
 
 export const ResetPasswordRequestSchema = z.object({
   token: z.string(),
-  new_password: z.string().min(8),
+  new_password: passwordSchema,
 });
 
 export const MessageResponseSchema = z.object({

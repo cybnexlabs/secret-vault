@@ -53,7 +53,7 @@ export function SignupPage() {
         onError: (error) => {
           toast.error(parseApiError(error));
         },
-      },
+      }
     );
   };
 
@@ -107,7 +107,7 @@ export function SignupPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} />
+                      <Input type="password" placeholder="Create a strong password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -120,7 +120,7 @@ export function SignupPage() {
                   <FormItem>
                     <FormLabel>Confirm Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} />
+                      <Input type="password" placeholder="Re-enter your password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

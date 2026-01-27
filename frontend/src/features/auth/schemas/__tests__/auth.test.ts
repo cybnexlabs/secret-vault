@@ -8,6 +8,8 @@ import {
   MessageResponseSchema,
   RegisterResponseSchema,
   LoginResponseSchema,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MAX_LENGTH,
 } from "../auth";
 
 describe("Auth Schemas Integration Tests", () => {
@@ -68,7 +70,7 @@ describe("Auth Schemas Integration Tests", () => {
     it("should validate a valid registration request", () => {
       const validData = {
         email: "user@example.com",
-        password: "password123",
+        password: "Password123",
       };
 
       const result = RegisterRequestSchema.safeParse(validData);
@@ -78,7 +80,7 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject invalid email format", () => {
       const invalidData = {
         email: "invalid-email",
-        password: "password123",
+        password: "Password123",
       };
 
       const result = RegisterRequestSchema.safeParse(invalidData);
@@ -88,26 +90,46 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject password shorter than 8 characters", () => {
       const invalidData = {
         email: "user@example.com",
-        password: "short",
+        password: "Pass1",
       };
 
       const result = RegisterRequestSchema.safeParse(invalidData);
       expect(result.success).toBe(false);
     });
 
-    it("should accept password exactly 8 characters", () => {
+    it("should reject password with less than 3 character classes", () => {
+      const invalidData = {
+        email: "user@example.com",
+        password: "password123",
+      };
+
+      const result = RegisterRequestSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept password exactly 8 characters with 3+ character classes", () => {
       const validData = {
         email: "user@example.com",
-        password: "12345678",
+        password: "Pass1234",
       };
 
       const result = RegisterRequestSchema.safeParse(validData);
       expect(result.success).toBe(true);
     });
 
+    it("should reject password exceeding max length", () => {
+      const invalidData = {
+        email: "user@example.com",
+        password: "Password123".repeat(10),
+      };
+
+      const result = RegisterRequestSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
     it("should reject missing email", () => {
       const invalidData = {
-        password: "password123",
+        password: "Password123",
       };
 
       const result = RegisterRequestSchema.safeParse(invalidData);
@@ -126,11 +148,21 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject email with spaces", () => {
       const invalidData = {
         email: "user @example.com",
-        password: "password123",
+        password: "Password123",
       };
 
       const result = RegisterRequestSchema.safeParse(invalidData);
       expect(result.success).toBe(false);
+    });
+
+    it("should accept password with special characters", () => {
+      const validData = {
+        email: "user@example.com",
+        password: "Pass@123",
+      };
+
+      const result = RegisterRequestSchema.safeParse(validData);
+      expect(result.success).toBe(true);
     });
   });
 
@@ -181,6 +213,16 @@ describe("Auth Schemas Integration Tests", () => {
       const result = LoginRequestSchema.safeParse(validData);
       expect(result.success).toBe(true);
     });
+
+    it("should accept any password of sufficient length on login", () => {
+      const validData = {
+        email: "user@example.com",
+        password: "simplepassword",
+      };
+
+      const result = LoginRequestSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
   });
 
   describe("ForgotPasswordRequestSchema", () => {
@@ -223,7 +265,7 @@ describe("Auth Schemas Integration Tests", () => {
     it("should validate a valid reset password request", () => {
       const validData = {
         token: "reset-token-123456",
-        new_password: "newpassword123",
+        new_password: "NewPassword123",
       };
 
       const result = ResetPasswordRequestSchema.safeParse(validData);
@@ -233,7 +275,17 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject password shorter than 8 characters", () => {
       const invalidData = {
         token: "reset-token-123456",
-        new_password: "short",
+        new_password: "Short1",
+      };
+
+      const result = ResetPasswordRequestSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject password with less than 3 character classes", () => {
+      const invalidData = {
+        token: "reset-token-123456",
+        new_password: "newpassword123",
       };
 
       const result = ResetPasswordRequestSchema.safeParse(invalidData);
@@ -242,7 +294,7 @@ describe("Auth Schemas Integration Tests", () => {
 
     it("should reject missing token", () => {
       const invalidData = {
-        new_password: "newpassword123",
+        new_password: "NewPassword123",
       };
 
       const result = ResetPasswordRequestSchema.safeParse(invalidData);
@@ -261,17 +313,37 @@ describe("Auth Schemas Integration Tests", () => {
     it("should accept empty string token", () => {
       const validData = {
         token: "",
-        new_password: "newpassword123",
+        new_password: "NewPassword123",
       };
 
       const result = ResetPasswordRequestSchema.safeParse(validData);
       expect(result.success).toBe(true);
     });
 
-    it("should accept exactly 8 character password", () => {
+    it("should accept exactly 8 character password with 3+ classes", () => {
       const validData = {
         token: "reset-token-123456",
-        new_password: "12345678",
+        new_password: "Pass1234",
+      };
+
+      const result = ResetPasswordRequestSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject password exceeding max length", () => {
+      const invalidData = {
+        token: "reset-token-123456",
+        new_password: "NewPassword123".repeat(10),
+      };
+
+      const result = ResetPasswordRequestSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept password with special characters", () => {
+      const validData = {
+        token: "reset-token-123456",
+        new_password: "New@Pass123",
       };
 
       const result = ResetPasswordRequestSchema.safeParse(validData);
@@ -494,8 +566,8 @@ describe("Auth Schemas Integration Tests", () => {
     it("should validate a valid signup form", () => {
       const validData = {
         email: "user@example.com",
-        password: "password123",
-        confirmPassword: "password123",
+        password: "Password123",
+        confirmPassword: "Password123",
       };
 
       const result = SignupFormSchema.safeParse(validData);
@@ -505,8 +577,8 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject when passwords do not match", () => {
       const invalidData = {
         email: "user@example.com",
-        password: "password123",
-        confirmPassword: "different123",
+        password: "Password123",
+        confirmPassword: "Different123",
       };
 
       const result = SignupFormSchema.safeParse(invalidData);
@@ -520,8 +592,8 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject invalid email format", () => {
       const invalidData = {
         email: "invalid-email",
-        password: "password123",
-        confirmPassword: "password123",
+        password: "Password123",
+        confirmPassword: "Password123",
       };
 
       const result = SignupFormSchema.safeParse(invalidData);
@@ -531,29 +603,51 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject password shorter than 8 characters", () => {
       const invalidData = {
         email: "user@example.com",
-        password: "short",
-        confirmPassword: "short",
+        password: "Pass1",
+        confirmPassword: "Pass1",
       };
 
       const result = SignupFormSchema.safeParse(invalidData);
       expect(result.success).toBe(false);
     });
 
-    it("should accept password exactly 8 characters", () => {
+    it("should reject password with less than 3 character classes", () => {
+      const invalidData = {
+        email: "user@example.com",
+        password: "password123",
+        confirmPassword: "password123",
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept password exactly 8 characters with 3+ classes", () => {
       const validData = {
         email: "user@example.com",
-        password: "12345678",
-        confirmPassword: "12345678",
+        password: "Pass1234",
+        confirmPassword: "Pass1234",
       };
 
       const result = SignupFormSchema.safeParse(validData);
       expect(result.success).toBe(true);
     });
 
+    it("should reject password exceeding max length", () => {
+      const invalidData = {
+        email: "user@example.com",
+        password: "Password123".repeat(10),
+        confirmPassword: "Password123".repeat(10),
+      };
+
+      const result = SignupFormSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
     it("should reject missing email", () => {
       const invalidData = {
-        password: "password123",
-        confirmPassword: "password123",
+        password: "Password123",
+        confirmPassword: "Password123",
       };
 
       const result = SignupFormSchema.safeParse(invalidData);
@@ -563,7 +657,7 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject missing password", () => {
       const invalidData = {
         email: "user@example.com",
-        confirmPassword: "password123",
+        confirmPassword: "Password123",
       };
 
       const result = SignupFormSchema.safeParse(invalidData);
@@ -573,18 +667,29 @@ describe("Auth Schemas Integration Tests", () => {
     it("should reject missing confirmPassword", () => {
       const invalidData = {
         email: "user@example.com",
-        password: "password123",
+        password: "Password123",
       };
 
       const result = SignupFormSchema.safeParse(invalidData);
       expect(result.success).toBe(false);
     });
 
+    it("should accept password with special characters", () => {
+      const validData = {
+        email: "user@example.com",
+        password: "Pass@123",
+        confirmPassword: "Pass@123",
+      };
+
+      const result = SignupFormSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
     it("should accept complex email formats", () => {
       const validData = {
         email: "user+tag@subdomain.example.co.uk",
-        password: "password123",
-        confirmPassword: "password123",
+        password: "Password123",
+        confirmPassword: "Password123",
       };
 
       const result = SignupFormSchema.safeParse(validData);
