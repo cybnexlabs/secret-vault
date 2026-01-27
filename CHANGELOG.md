@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.6.4](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.3...secret-vault-v0.6.4) (2026-01-27)
+
+
+### Bug Fixes
+
+* **frontend:** resolve merge with signup flow ([3c7b712](https://github.com/cybnexlabs/secret-vault/commit/3c7b71224629a864d5a70d7eedd314c1da8f3a36))
+
 ## [0.6.3](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.2...secret-vault-v0.6.3) (2026-01-27)
 
 
