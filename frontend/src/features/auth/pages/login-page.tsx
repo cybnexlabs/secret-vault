@@ -121,7 +121,7 @@ export function LoginPage() {
 
           <p className="text-muted-foreground text-center text-sm">
             Don't have an account?{" "}
-            <a href="#" className="text-primary hover:underline">
+            <a href={ROUTES.SIGNUP} className="text-primary hover:underline">
               Sign up
             </a>
           </p>
