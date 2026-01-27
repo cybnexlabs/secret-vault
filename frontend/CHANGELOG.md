@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.3...secretvault-frontend-v0.5.4) (2026-01-27)
+
+
+### Bug Fixes
+
+* **frontend:** resolve merge with signup flow ([3c7b712](https://github.com/cybnexlabs/secret-vault/commit/3c7b71224629a864d5a70d7eedd314c1da8f3a36))
+
 ## [0.5.3](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.2...secretvault-frontend-v0.5.3) (2026-01-27)
 
 
