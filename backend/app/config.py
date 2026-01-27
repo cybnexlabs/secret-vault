@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from_email: str = "noreply@secretvault.example.com"
 
+    # Frontend URL
+    frontend_url: str = "http://localhost:3000"
+
     # Encryption
     master_key: str  # 32-byte hex-encoded key
 

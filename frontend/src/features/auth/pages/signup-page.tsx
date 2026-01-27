@@ -18,6 +18,7 @@ import { useRegister, useMe } from "@/features/auth/hooks/use-auth";
 import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
 import { SignupFormSchema, type SignupFormValues } from "@/features/auth/schemas/auth";
+import { getApiBaseUrl } from "@/api/client";
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -35,15 +36,14 @@ export function SignupPage() {
   });
 
   const handleGithubSignup = () => {
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
-    window.location.href = `${apiBaseUrl}/auth/github`;
+    window.location.href = `${getApiBaseUrl()}/auth/github`;
   };
 
   const onSubmit = (data: SignupFormValues) => {
     // Remove confirmPassword before sending to API
-    const { email, password } = data;
+    const { email, password, confirmPassword } = data;
     registerMutation.mutate(
-      { email, password },
+      { email, password, confirmPassword },
       {
         onSuccess: async () => {
           await fetchUser();

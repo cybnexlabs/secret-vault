@@ -560,6 +560,42 @@ describe("Auth Schemas Integration Tests", () => {
     });
   });
 
+  describe("ForgotPasswordFormSchema", () => {
+    it("should validate a valid forgot password form", () => {
+      const validData = {
+        email: "user@example.com",
+      };
+
+      const result = ForgotPasswordRequestSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+
+    it("should reject invalid email format", () => {
+      const invalidData = {
+        email: "invalid-email",
+      };
+
+      const result = ForgotPasswordRequestSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should reject missing email", () => {
+      const invalidData = {};
+
+      const result = ForgotPasswordRequestSchema.safeParse(invalidData);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept complex email formats", () => {
+      const validData = {
+        email: "user+tag@subdomain.example.co.uk",
+      };
+
+      const result = ForgotPasswordRequestSchema.safeParse(validData);
+      expect(result.success).toBe(true);
+    });
+  });
+
   describe("SignupFormSchema", () => {
     it("should validate a valid signup form", () => {
       const validData = {
@@ -569,6 +605,7 @@ describe("Auth Schemas Integration Tests", () => {
       };
 
       const result = SignupFormSchema.safeParse(validData);
+
       expect(result.success).toBe(true);
     });
 

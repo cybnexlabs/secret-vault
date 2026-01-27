@@ -70,10 +70,25 @@ export const ForgotPasswordRequestSchema = z.object({
   email: emailSchema(),
 });
 
+export const ForgotPasswordFormSchema = ForgotPasswordRequestSchema;
+
 export const ResetPasswordRequestSchema = z.object({
   token: z.string(),
   new_password: passwordSchema,
 });
+
+export const ChangePasswordFormSchema = z
+  .object({
+    token: z.string().length(6, "Reset token must be exactly 6 characters"),
+    newPassword: passwordSchema,
+    confirmPassword: z
+      .string()
+      .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 export const MessageResponseSchema = z.object({
   message: z.string(),
@@ -102,5 +117,7 @@ export type RegisterResponse = z.infer<typeof RegisterResponseSchema>;
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequestSchema>;
+export type ForgotPasswordFormValues = z.infer<typeof ForgotPasswordFormSchema>;
 export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;
+export type ChangePasswordFormValues = z.infer<typeof ChangePasswordFormSchema>;
 export type MessageResponse = z.infer<typeof MessageResponseSchema>;
