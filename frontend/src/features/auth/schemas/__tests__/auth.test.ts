@@ -8,8 +8,6 @@ import {
   MessageResponseSchema,
   RegisterResponseSchema,
   LoginResponseSchema,
-  PASSWORD_MIN_LENGTH,
-  PASSWORD_MAX_LENGTH,
 } from "../auth";
 
 describe("Auth Schemas Integration Tests", () => {
