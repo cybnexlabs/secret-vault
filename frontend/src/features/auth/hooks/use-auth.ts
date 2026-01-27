@@ -1,7 +1,22 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { authApi } from "../api/auth-api";
-import type { LoginRequest, ForgotPasswordRequest, ResetPasswordRequest } from "../schemas";
+import type {
+  LoginRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  SignupFormValues,
+} from "../schemas";
 import { authStore } from "../stores/auth-store";
+
+export function useRegister() {
+  return useMutation({
+    mutationFn: (data: SignupFormValues) => authApi.register(data),
+    onSuccess: (response) => {
+      const { access_token } = response.data;
+      authStore.getState().setToken(access_token);
+    },
+  });
+}
 
 export function useLogin() {
   return useMutation({

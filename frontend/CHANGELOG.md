@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.2...secretvault-frontend-v0.5.3) (2026-01-27)
+
+
+### Bug Fixes
+
+* **frontend:** remove unused password length constant variables ([df52fee](https://github.com/cybnexlabs/secret-vault/commit/df52feea3f5a05d0641b7b7c98a696b5f97020de))
+
 ## [0.5.2](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.1...secretvault-frontend-v0.5.2) (2026-01-26)
 
 

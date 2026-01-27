@@ -41,8 +41,9 @@ const config: Config = {
     '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: {
         jsx: 'react-jsx',
-        module: 'esnext',
+        module: 'commonjs',
         esModuleInterop: true,
+        allowSyntheticDefaultImports: true,
       },
     }],
   },

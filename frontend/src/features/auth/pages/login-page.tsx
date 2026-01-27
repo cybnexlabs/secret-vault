@@ -103,7 +103,7 @@ export function LoginPage() {
                       <FormLabel>Password</FormLabel>
                       <a
                         href={ROUTES.FORGOT_PASSWORD}
-                        className="text-primary hover:underline text-sm cursor-pointer"
+                        className="text-primary cursor-pointer text-sm hover:underline"
                       >
                         Forgot password?
                       </a>
@@ -129,7 +129,7 @@ export function LoginPage() {
 
           <p className="text-muted-foreground text-center text-sm">
             Don't have an account?{" "}
-            <a href="#" className="text-primary hover:underline">
+            <a href={ROUTES.SIGNUP} className="text-primary hover:underline">
               Sign up
             </a>
           </p>

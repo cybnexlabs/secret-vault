@@ -19,7 +19,10 @@ import { useNavigate } from "react-router-dom";
 import { useForgotPassword } from "@/features/auth/hooks/use-auth";
 import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
-import { ForgotPasswordFormSchema, type ForgotPasswordFormValues } from "@/features/auth/schemas/auth";
+import {
+  ForgotPasswordFormSchema,
+  type ForgotPasswordFormValues,
+} from "@/features/auth/schemas/auth";
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -74,9 +77,9 @@ export function ForgotPasswordPage() {
               <Alert className="border-primary/50 bg-primary/10">
                 <Mail className="h-4 w-4" />
                 <AlertDescription>
-                  We've sent a password reset link to <strong>{submittedEmail}</strong>.
-                  Please check your email and follow the instructions to reset your password.
-                  The link will expire in 1 hour.
+                  We've sent a password reset link to <strong>{submittedEmail}</strong>. Please
+                  check your email and follow the instructions to reset your password. The link will
+                  expire in 1 hour.
                 </AlertDescription>
               </Alert>
               <Button
@@ -110,7 +113,9 @@ export function ForgotPasswordPage() {
                   variant="secondary"
                   disabled={forgotPasswordMutation.isPending}
                 >
-                  {forgotPasswordMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {forgotPasswordMutation.isPending && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
                   Send reset link
                 </Button>
                 <Button

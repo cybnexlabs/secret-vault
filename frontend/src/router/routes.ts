@@ -3,6 +3,7 @@ export const ROUTES = {
   LOGIN: "/login",
   FORGOT_PASSWORD: "/forgot-password",
   CHANGE_PASSWORD: "/change-password",
+  SIGNUP: "/signup",
   DASHBOARD: "/dashboard",
   SECRETS: "/secrets",
   SECRET_DETAIL: "/secrets/:id",

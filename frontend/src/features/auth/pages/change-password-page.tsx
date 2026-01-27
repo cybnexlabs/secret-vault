@@ -19,7 +19,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useResetPassword } from "@/features/auth/hooks/use-auth";
 import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
-import { ChangePasswordFormSchema, type ChangePasswordFormValues } from "@/features/auth/schemas/auth";
+import {
+  ChangePasswordFormSchema,
+  type ChangePasswordFormValues,
+} from "@/features/auth/schemas/auth";
 
 export function ChangePasswordPage() {
   const navigate = useNavigate();
@@ -80,9 +83,7 @@ export function ChangePasswordPage() {
               <h1 className="text-foreground text-2xl font-semibold">SecretVault</h1>
             </div>
             <CardTitle>Invalid Reset Link</CardTitle>
-            <CardDescription>
-              The password reset link is invalid or has expired.
-            </CardDescription>
+            <CardDescription>The password reset link is invalid or has expired.</CardDescription>
           </CardHeader>
           <CardContent>
             <Button
@@ -174,14 +175,16 @@ export function ChangePasswordPage() {
                 variant="secondary"
                 disabled={resetPasswordMutation.isPending}
               >
-                {resetPasswordMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {resetPasswordMutation.isPending && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
                 Change password
               </Button>
             </form>
           </Form>
           <p className="text-muted-foreground text-center text-sm">
             Remember your password?{" "}
-            <a href={ROUTES.LOGIN} className="text-primary hover:underline cursor-pointer">
+            <a href={ROUTES.LOGIN} className="text-primary cursor-pointer hover:underline">
               Sign in
             </a>
           </p>
