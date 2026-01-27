@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.6.3](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.2...secret-vault-v0.6.3) (2026-01-27)
+
+
+### Bug Fixes
+
+* **frontend:** remove unused password length constant variables ([df52fee](https://github.com/cybnexlabs/secret-vault/commit/df52feea3f5a05d0641b7b7c98a696b5f97020de))
+
 ## [0.6.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.1...secret-vault-v0.6.2) (2026-01-26)
 
 
