@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import CurrentUser, get_db
 from app.models.secret_log import SecretLog
 from app.models.team_member import TeamMember
-from app.schemas.secret_log import SecretLogExportFormat, SecretLogResponse
+from app.schemas.secret_log import SecretLogResponse
 from app.services.secret_audit_service import SecretAuditService
 
 router = APIRouter()

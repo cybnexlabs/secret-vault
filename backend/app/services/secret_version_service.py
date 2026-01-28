@@ -3,7 +3,6 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.core.encryption import vault_crypto
 from app.models.secret import Secret
 from app.models.secret_version import SecretVersion
 

@@ -38,7 +38,7 @@ export function EditSecretModal({ secret, open, onOpenChange }: EditSecretModalP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const updateData: any = {};
+    const updateData: Record<string, string> = {};
     if (name !== secret.key) {
       updateData.key = name;
     }
