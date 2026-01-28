@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.6.0...secretvault-frontend-v0.6.1) (2026-01-28)
+
+
+### Bug Fixes
+
+* **frontend:** fix misconfiguration in auth config ([8a7eff5](https://github.com/cybnexlabs/secret-vault/commit/8a7eff5097d36d41def17b3a9e530c23027e5e19))
+
 ## [0.6.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.4...secretvault-frontend-v0.6.0) (2026-01-28)
 
 

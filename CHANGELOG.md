@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.7.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.7.0...secret-vault-v0.7.1) (2026-01-28)
+
+
+### Bug Fixes
+
+* **backend:** add auth rate limitting and fix another issues ([4404959](https://github.com/cybnexlabs/secret-vault/commit/44049592b6d251b9b1f9e633062b08dfc55e76f3))
+* **frontend:** fix misconfiguration in auth config ([8a7eff5](https://github.com/cybnexlabs/secret-vault/commit/8a7eff5097d36d41def17b3a9e530c23027e5e19))
+
 ## [0.7.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.4...secret-vault-v0.7.0) (2026-01-28)
 
 

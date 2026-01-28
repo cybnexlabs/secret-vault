@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.3.0...secretvault-backend-v0.3.1) (2026-01-28)
+
+
+### Bug Fixes
+
+* **backend:** add auth rate limitting and fix another issues ([4404959](https://github.com/cybnexlabs/secret-vault/commit/44049592b6d251b9b1f9e633062b08dfc55e76f3))
+
 ## [0.3.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.2.1...secretvault-backend-v0.3.0) (2026-01-28)
 
 
