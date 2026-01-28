@@ -14,7 +14,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
+    from app.models.secret_log import SecretLog
     from app.models.secret_permission import SecretPermission
+    from app.models.secret_version import SecretVersion
     from app.models.team import Team
     from app.models.user import User
 
@@ -41,6 +43,7 @@ class Secret(Base, TimestampMixin):
     created_by: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id"), nullable=True
     )
+    current_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
 
     # Relationships
     team: Mapped["Team"] = relationship("Team", back_populates="secrets")
@@ -49,4 +52,10 @@ class Secret(Base, TimestampMixin):
     )
     permissions: Mapped[list["SecretPermission"]] = relationship(
         "SecretPermission", back_populates="secret", cascade="all, delete-orphan"
+    )
+    versions: Mapped[list["SecretVersion"]] = relationship(
+        "SecretVersion", back_populates="secret", cascade="all, delete-orphan"
+    )
+    logs: Mapped[list["SecretLog"]] = relationship(
+        "SecretLog", back_populates="secret"
     )
