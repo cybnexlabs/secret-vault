@@ -1,8 +1,7 @@
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { getApiBaseUrl } from "@/api/client";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -11,15 +10,16 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ROUTES } from "@/router/routes";
-import { Github, Lock, Loader2, AlertCircle } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Input } from "@/components/ui/input";
 import { useLogin, useMe } from "@/features/auth/hooks/use-auth";
-import { parseApiError } from "@/lib/error-helpers";
-import { toast } from "sonner";
 import { LoginFormSchema, type LoginFormValues } from "@/features/auth/schemas/auth";
-import { getApiBaseUrl } from "@/api/client";
+import { parseApiError } from "@/lib/error-helpers";
+import { ROUTES } from "@/router/routes";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AlertCircle, Github, Loader2, Lock } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -93,7 +93,7 @@ export function LoginPage() {
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           )}
-          <Button className="w-full cursor-pointer" size="lg" onClick={handleGithubLogin}>
+          <Button className="w-full cursor-pointer" size="lg" variant='outline' onClick={handleGithubLogin}>
             <Github className="mr-2 h-5 w-5" />
             Sign in with GitHub
           </Button>
@@ -146,7 +146,6 @@ export function LoginPage() {
               <Button
                 type="submit"
                 className="w-full cursor-pointer"
-                variant="secondary"
                 disabled={loginMutation.isPending}
               >
                 {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
