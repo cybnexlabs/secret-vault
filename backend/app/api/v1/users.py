@@ -34,6 +34,27 @@ def get_current_user_profile(
     return user_service.get_user_detail(current_user.id)
 
 
+@router.get("/username/check")
+def check_username_availability(
+    username: str,
+    current_user: CurrentUser,
+    user_service: UserServiceDep,
+) -> dict[str, bool]:
+    """
+    Check if a username is available.
+    Returns {"available": true/false}
+    """
+    try:
+        from app.core.username import validate_username
+        validate_username(username)
+    except ValueError:
+        # Invalid username format
+        return {"available": False}
+    
+    available = user_service.check_username_available(username, current_user.id)
+    return {"available": available}
+
+
 @router.put("/me", response_model=UserDetailResponse)
 def update_current_user_profile(
     current_user: CurrentUser,

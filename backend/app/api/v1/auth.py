@@ -222,6 +222,7 @@ async def register(
     user, access_token, refresh_token = auth_service.register_user(
         email=request_data.email,
         password=request_data.password,
+        username=request_data.username,
         ip_address=ip_address,
     )
 
