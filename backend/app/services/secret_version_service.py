@@ -136,9 +136,8 @@ class SecretVersionService:
         old_version.rolled_back_by = rolled_back_by
 
         # Create a new version with the old content
-        rollback_reason = (
-            f"Rollback to version {target_version}"
-            + (f": {reason}" if reason else "")
+        rollback_reason = f"Rollback to version {target_version}" + (
+            f": {reason}" if reason else ""
         )
 
         # Increment current version and create new version

@@ -22,11 +22,16 @@ if TYPE_CHECKING:
 
 class SecretVersion(Base):
     __tablename__ = "secret_versions"
-    __table_args__ = (UniqueConstraint("secret_id", "version", name="uq_secret_version"),)
+    __table_args__ = (
+        UniqueConstraint("secret_id", "version", name="uq_secret_version"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     secret_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("secrets.id", ondelete="CASCADE"), nullable=False, index=True
+        Integer,
+        ForeignKey("secrets.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     encrypted_value: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)

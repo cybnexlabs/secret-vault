@@ -35,7 +35,9 @@ async def list_secret_logs(
     secret_id: int | None = Query(None, description="Filter by secret ID"),
     action: str | None = Query(None, description="Filter by action"),
     user_id: int | None = Query(None, description="Filter by user ID"),
-    start_date: datetime | None = Query(None, description="Filter logs after this date"),
+    start_date: datetime | None = Query(
+        None, description="Filter logs after this date"
+    ),
     end_date: datetime | None = Query(None, description="Filter logs before this date"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=500),
@@ -62,9 +64,7 @@ async def list_secret_logs(
     if end_date:
         query = query.filter(SecretLog.created_at <= end_date)
 
-    logs = (
-        query.order_by(SecretLog.created_at.desc()).offset(skip).limit(limit).all()
-    )
+    logs = query.order_by(SecretLog.created_at.desc()).offset(skip).limit(limit).all()
     return logs
 
 
@@ -76,7 +76,9 @@ async def export_secret_logs(
     format: str = Query("json", description="Export format: json, csv, or siem"),
     secret_id: int | None = Query(None, description="Filter by secret ID"),
     action: str | None = Query(None, description="Filter by action"),
-    start_date: datetime | None = Query(None, description="Filter logs after this date"),
+    start_date: datetime | None = Query(
+        None, description="Filter logs after this date"
+    ),
     end_date: datetime | None = Query(None, description="Filter logs before this date"),
     limit: int = Query(500, ge=1, le=500),
 ) -> Response:

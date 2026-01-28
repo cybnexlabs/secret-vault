@@ -19,7 +19,9 @@ class AuditRetentionPolicy(Base, TimestampMixin):
     )
     log_type: Mapped[str] = mapped_column(String(50), nullable=False)
     retention_days: Mapped[int] = mapped_column(Integer, nullable=False)
-    archive_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    archive_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default="false"
+    )
     archive_storage_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     # Relationships

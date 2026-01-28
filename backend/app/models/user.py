@@ -49,7 +49,9 @@ class User(Base, TimestampMixin):
         "PasswordResetToken", back_populates="user", cascade="all, delete-orphan"
     )
     created_secret_versions: Mapped[list["SecretVersion"]] = relationship(
-        "SecretVersion", back_populates="created_by_user", foreign_keys="SecretVersion.created_by"
+        "SecretVersion",
+        back_populates="created_by_user",
+        foreign_keys="SecretVersion.created_by",
     )
     secret_logs: Mapped[list["SecretLog"]] = relationship(
         "SecretLog", back_populates="user"

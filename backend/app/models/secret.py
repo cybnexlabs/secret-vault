@@ -56,6 +56,4 @@ class Secret(Base, TimestampMixin):
     versions: Mapped[list["SecretVersion"]] = relationship(
         "SecretVersion", back_populates="secret", cascade="all, delete-orphan"
     )
-    logs: Mapped[list["SecretLog"]] = relationship(
-        "SecretLog", back_populates="secret"
-    )
+    logs: Mapped[list["SecretLog"]] = relationship("SecretLog", back_populates="secret")

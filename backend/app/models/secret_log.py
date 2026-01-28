@@ -15,13 +15,14 @@ if TYPE_CHECKING:
 
 class SecretLog(Base):
     __tablename__ = "secret_logs"
-    __table_args__ = (
-        Index("ix_secret_logs_team_created", "team_id", "created_at"),
-    )
+    __table_args__ = (Index("ix_secret_logs_team_created", "team_id", "created_at"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     secret_id: Mapped[int | None] = mapped_column(
-        Integer, ForeignKey("secrets.id", ondelete="SET NULL"), nullable=True, index=True
+        Integer,
+        ForeignKey("secrets.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     secret_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     team_id: Mapped[int] = mapped_column(
@@ -35,7 +36,9 @@ class SecretLog(Base):
     user_agent: Mapped[str | None] = mapped_column(Text, nullable=True)
     geo_country: Mapped[str | None] = mapped_column(String(100), nullable=True)
     geo_city: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    compliance_tags: Mapped[dict[str, Any] | None] = mapped_column(JSONBCompat, nullable=True)
+    compliance_tags: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONBCompat, nullable=True
+    )
     retention_until: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -43,8 +46,12 @@ class SecretLog(Base):
     log_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     version_before: Mapped[int | None] = mapped_column(Integer, nullable=True)
     version_after: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    change_summary: Mapped[dict[str, Any] | None] = mapped_column(JSONBCompat, nullable=True)
-    status: Mapped[str] = mapped_column(String(50), nullable=False, server_default="success")
+    change_summary: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONBCompat, nullable=True
+    )
+    status: Mapped[str] = mapped_column(
+        String(50), nullable=False, server_default="success"
+    )
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

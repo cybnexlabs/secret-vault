@@ -9,6 +9,7 @@ from app.config import Settings, get_settings
 from app.core.encryption import vault_crypto
 from app.models.audit_log import AuditLog
 from app.models.secret import Secret
+from app.models.secret_version import SecretVersion
 from app.models.team_member import TeamMember
 from app.schemas.secret import (
     SecretCreate,
@@ -257,7 +258,7 @@ async def update_secret(
 
     update_data = secret_in.model_dump(exclude_unset=True)
     version_before = secret.current_version
-    change_summary = {}
+    change_summary: dict[str, str | bool] = {}
 
     # Handle value encryption separately
     if "value" in update_data:
@@ -409,6 +410,8 @@ async def rotate_secret(
     )
 
     # Log with SecretAuditService
+    last_rotated = secret.last_rotated_at
+    rotated_at_str = last_rotated.isoformat() if last_rotated is not None else ""
     SecretAuditService.log_action(
         db=db,
         team_id=secret.team_id,
@@ -419,7 +422,7 @@ async def rotate_secret(
         request=request,
         version_before=version_before,
         version_after=secret.current_version,
-        change_summary={"rotated_at": secret.last_rotated_at.isoformat()},
+        change_summary={"rotated_at": rotated_at_str},
     )
 
     # Keep old audit_logs for backward compatibility
@@ -443,7 +446,7 @@ async def get_secret_versions(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
     limit: int = Query(50, ge=1, le=100),
-) -> list:
+) -> list[SecretVersion]:
     """Get version history for a secret."""
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
     if not secret:
