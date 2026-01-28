@@ -82,6 +82,8 @@ export function PasswordRequirements({ password }: PasswordRequirementsProps) {
                   "text-sm transition-colors",
                   isMet || showAsOptional ? "text-primary" : "text-destructive"
                 )}
+                role="status"
+                aria-label={`${result.label}: ${isMet || showAsOptional ? "met" : "not met"}`}
               >
                 {result.label}
                 {!isRequired && !result.met && characterClassesMet < 3 && (
