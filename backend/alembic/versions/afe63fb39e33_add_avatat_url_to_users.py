@@ -1,7 +1,7 @@
 """add_avatat_url_to_users
 
 Revision ID: afe63fb39e33
-Revises: add_avatar_url
+Revises: 7732c362ea9b
 Create Date: 2026-01-28 18:31:45.455033
 
 """
@@ -14,7 +14,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "afe63fb39e33"
-down_revision: Union[str, None] = "add_avatar_url"
+down_revision: Union[str, None] = "7732c362ea9b"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

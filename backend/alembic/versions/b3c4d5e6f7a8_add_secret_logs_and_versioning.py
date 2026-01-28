@@ -1,6 +1,6 @@
 """Add secret_logs and versioning tables.
 
-Revision ID: 002_add_secret_logs_and_versioning
+Revision ID: b3c4d5e6f7a8
 Revises: afe63fb39e33
 Create Date: 2026-01-28
 
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = "002_add_secret_logs_and_versioning"
+revision: str = "b3c4d5e6f7a8"
 down_revision: str | None = "afe63fb39e33"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
