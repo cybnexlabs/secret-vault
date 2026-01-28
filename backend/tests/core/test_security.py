@@ -2,9 +2,6 @@
 
 from datetime import UTC, datetime, timedelta
 
-import pytest
-from jose import jwt
-
 from app.config import get_settings
 from app.core.security import (
     create_access_token,

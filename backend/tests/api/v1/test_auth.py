@@ -1,6 +1,5 @@
 """Tests for authentication endpoints."""
 
-import pytest
 from fastapi import status
 
 from app.core.security import get_password_hash

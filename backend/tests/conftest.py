@@ -1,8 +1,21 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+# Set test environment variables before any app imports
+os.environ.setdefault("SECRET_KEY", "test-secret-key-for-ci")
+os.environ.setdefault("DATABASE_URL", "postgresql://test:test@localhost/test")
+os.environ.setdefault("JWT_SECRET_KEY", "test-jwt-secret-key")
+os.environ.setdefault("GITHUB_CLIENT_ID", "test-client-id")
+os.environ.setdefault("GITHUB_CLIENT_SECRET", "test-client-secret")
+os.environ.setdefault("GITHUB_REDIRECT_URI", "http://localhost/callback")
+os.environ.setdefault(
+    "MASTER_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+)
 
 from app.db.base import Base
 from app.db.session import get_db

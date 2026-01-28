@@ -1,7 +1,6 @@
 """Tests for authentication service."""
 
 from datetime import UTC, datetime, timedelta
-from unittest.mock import Mock
 
 import pytest
 from fastapi import HTTPException
