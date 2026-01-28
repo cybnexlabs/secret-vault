@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 from urllib.parse import urlencode
 import secrets
@@ -50,7 +50,7 @@ async def github_authorize(
     state = secrets.token_urlsafe(32)
 
     # Store state with expiration (5 minutes)
-    oauth_states[state] = datetime.utcnow() + timedelta(minutes=5)
+    oauth_states[state] = datetime.now(timezone.utc) + timedelta(minutes=5)
 
     # Build GitHub authorization URL
     params = {
@@ -80,7 +80,7 @@ async def github_oauth(
         )
 
     # Check if state token has expired
-    if oauth_states[callback.state] < datetime.utcnow():
+    if oauth_states[callback.state] < datetime.now(timezone.utc):
         del oauth_states[callback.state]
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
