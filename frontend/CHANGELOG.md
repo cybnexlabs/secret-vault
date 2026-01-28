@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.6.1...secretvault-frontend-v0.7.0) (2026-01-28)
+
+
+### Features
+
+* **frontend:** add secret versioning, logs, edit and rotate components ([7e8d53c](https://github.com/cybnexlabs/secret-vault/commit/7e8d53c091f687c12bd5555cb30dccfc1f4dcb82))
+
+
+### Bug Fixes
+
+* resolve linting and type errors ([34a5ffe](https://github.com/cybnexlabs/secret-vault/commit/34a5ffe04f7a805289ea0c2ef053215b599ff85e))
+* resolve merge conflict - include both secret_logs and users routers ([20456f8](https://github.com/cybnexlabs/secret-vault/commit/20456f89d760617e9804ebf1f2035f7bb755688a))
+
 ## [0.6.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.6.0...secretvault-frontend-v0.6.1) (2026-01-28)
 
 
