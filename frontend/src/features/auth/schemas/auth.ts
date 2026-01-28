@@ -5,6 +5,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,
 } from "@/features/shared/schemas/password";
+import { optionalUsernameSchema } from "@/features/shared/schemas/username";
 
 // Re-export for backwards compatibility
 export { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH };
@@ -17,6 +18,7 @@ export const TokenSchema = z.object({
 export const RegisterRequestSchema = z.object({
   email: emailSchema(),
   password: passwordSchema,
+  username: z.string().optional(),
 });
 
 export const LoginRequestSchema = z.object({
@@ -35,6 +37,7 @@ export type LoginFormValues = z.infer<typeof LoginFormSchema>;
 
 export const SignupFormSchema = z
   .object({
+    username: optionalUsernameSchema,
     email: emailSchema(),
     password: passwordSchema,
     confirmPassword: z

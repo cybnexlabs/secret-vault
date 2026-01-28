@@ -17,4 +17,9 @@ export const usersApi = {
     apiClient.put(API_ENDPOINTS.USERS_ME_PASSWORD, data),
 
   deleteAccount: (data: AccountDeleteRequest) => apiClient.delete(API_ENDPOINTS.USERS_ME, { data }),
+
+  checkUsernameAvailability: (username: string) =>
+    apiClient.get<{ available: boolean }>(`${API_ENDPOINTS.USERS_ME}/username/check`, {
+      params: { username },
+    }),
 };

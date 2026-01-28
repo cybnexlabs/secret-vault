@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { passwordSchema, PASSWORD_MIN_LENGTH } from "@/features/shared/schemas/password";
+import { usernameSchema, optionalUsernameSchema } from "@/features/shared/schemas/username";
 
 // User detail response from backend
 export const UserDetailResponseSchema = z.object({
   id: z.number(),
   email: z.string().email(),
+  username: z.string().nullable(),
   github_username: z.string().nullable(),
   github_id: z.number().nullable(),
   avatar_url: z.string().url().nullable(),
@@ -18,6 +20,7 @@ export type UserDetailResponse = z.infer<typeof UserDetailResponseSchema>;
 
 // Profile update schema
 export const UserProfileUpdateSchema = z.object({
+  username: z.string().nullable().optional(),
   github_username: z.string().nullable().optional(),
   avatar_url: z.string().url().nullable().optional(),
 });
@@ -26,6 +29,7 @@ export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 
 // Profile form schema (for form validation)
 export const ProfileFormSchema = z.object({
+  username: optionalUsernameSchema,
   github_username: z.string().optional(),
   avatar_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
 });
