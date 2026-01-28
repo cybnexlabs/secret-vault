@@ -163,10 +163,11 @@ class TestRefreshTokenEndpoint:
         )
         refresh_token = response.cookies.get("refresh_token")
 
-        # Refresh the token
+        # Refresh the token using cookie
         response = client.post(
             "/api/v1/auth/refresh",
-            json={"refresh_token": refresh_token},
+            json={},
+            cookies={"refresh_token": refresh_token},
         )
 
         assert response.status_code == status.HTTP_200_OK
@@ -180,7 +181,8 @@ class TestRefreshTokenEndpoint:
         """Test refresh with invalid token."""
         response = client.post(
             "/api/v1/auth/refresh",
-            json={"refresh_token": "invalid_token"},
+            json={},
+            cookies={"refresh_token": "invalid_token"},
         )
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -197,13 +199,15 @@ class TestRefreshTokenEndpoint:
         # Refresh once (this revokes the old token)
         client.post(
             "/api/v1/auth/refresh",
-            json={"refresh_token": refresh_token},
+            json={},
+            cookies={"refresh_token": refresh_token},
         )
 
         # Try to use the old token again
         response = client.post(
             "/api/v1/auth/refresh",
-            json={"refresh_token": refresh_token},
+            json={},
+            cookies={"refresh_token": refresh_token},
         )
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -233,7 +237,8 @@ class TestLogoutEndpoint:
         # Try to use the refresh token after logout
         response = client.post(
             "/api/v1/auth/refresh",
-            json={"refresh_token": refresh_token},
+            json={},
+            cookies={"refresh_token": refresh_token},
         )
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED

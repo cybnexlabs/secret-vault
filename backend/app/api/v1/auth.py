@@ -19,7 +19,6 @@ from app.schemas.auth import (
     GitHubCallback,
     LoginRequest,
     LoginResponse,
-    RefreshTokenRequest,
     RefreshTokenResponse,
     RegisterRequest,
     RegisterResponse,
@@ -295,22 +294,20 @@ async def login(
 
 @router.post("/refresh", response_model=RefreshTokenResponse)
 async def refresh_token(
-    refresh_token_data: RefreshTokenRequest,
     request: Request,
     response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> RefreshTokenResponse:
-    """Refresh access token using refresh token from cookie or body."""
+    """Refresh access token using refresh token from httpOnly cookie."""
     auth_service = AuthService(db, settings)
 
-    # Get refresh token from body (required)
-    # Cookie-based approach can be added later if needed
-    refresh_token_str = refresh_token_data.refresh_token
+    # Get refresh token from cookie only
+    refresh_token_str = request.cookies.get("refresh_token")
 
     if not refresh_token_str:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token not provided",
         )
 
