@@ -33,7 +33,7 @@ export function Header({ onMenuClick, isMobile = false }: HeaderProps) {
           <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
             <Lock className="text-primary-foreground h-5 w-5" />
           </div>
-          <h1 className="text-foreground hidden text-lg font-semibold sm:block">SecureVault</h1>
+          <h1 className="text-foreground hidden text-lg font-semibold sm:block">SecretVault</h1>
         </div>
       </div>
       <div className="flex items-center gap-4">

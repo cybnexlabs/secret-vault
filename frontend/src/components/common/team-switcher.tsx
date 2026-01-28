@@ -6,7 +6,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTeamStore } from "@/features/teams/stores/team-store";
+import { useTeams } from "@/features/teams/hooks/use-teams";
 import { teamsApi } from "@/features/teams/api/teams-api";
+import type { TeamResponse } from "@/features/teams/schemas";
 import { cn } from "@/lib/utils";
 import { ChevronsUpDown } from "lucide-react";
 
@@ -15,7 +17,9 @@ interface TeamSwitcherProps {
 }
 
 export function TeamSwitcher({ collapsed = false }: TeamSwitcherProps) {
-  const { currentTeam, teams, setCurrentTeam } = useTeamStore();
+  const { currentTeam, setCurrentTeam } = useTeamStore();
+  const { data: teamsData } = useTeams();
+  const teams = teamsData?.data || [];
 
   const handleTeamChange = async (teamId: number) => {
     const fullTeam = await teamsApi.get(teamId);
@@ -37,7 +41,7 @@ export function TeamSwitcher({ collapsed = false }: TeamSwitcherProps) {
         {teams.length === 0 ? (
           <DropdownMenuItem disabled>No teams available</DropdownMenuItem>
         ) : (
-          teams.map((team) => (
+          teams.map((team: TeamResponse) => (
             <DropdownMenuItem key={team.id} onClick={() => handleTeamChange(team.id)}>
               {team.name}
             </DropdownMenuItem>

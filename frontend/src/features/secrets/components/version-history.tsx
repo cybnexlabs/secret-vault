@@ -136,13 +136,16 @@ export function VersionHistory({ secretId }: VersionHistoryProps) {
         </Table>
       </div>
 
-      <AlertDialog open={rollbackDialog.open} onOpenChange={(open) => setRollbackDialog({ open, version: null })}>
+      <AlertDialog
+        open={rollbackDialog.open}
+        onOpenChange={(open) => setRollbackDialog({ open, version: null })}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Rollback</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to rollback to version {rollbackDialog.version}? This will create a new version
-              with the content from version {rollbackDialog.version}.
+              Are you sure you want to rollback to version {rollbackDialog.version}? This will
+              create a new version with the content from version {rollbackDialog.version}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -67,7 +67,12 @@ export function SignupPage() {
           <CardDescription>Developer-first secrets management</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button className="w-full cursor-pointer" variant='outline' size="lg" onClick={handleGithubSignup}>
+          <Button
+            className="w-full cursor-pointer"
+            variant="outline"
+            size="lg"
+            onClick={handleGithubSignup}
+          >
             <Github className="mr-2 h-5 w-5" />
             Sign up with GitHub
           </Button>

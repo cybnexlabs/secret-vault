@@ -29,8 +29,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Shuffle, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SecretFormSchema, type SecretFormValues } from "@/features/secrets/schemas/secret";
+import { useTeams } from "@/features/teams/hooks/use-teams";
+import { useTeamStore } from "@/features/teams/stores/team-store";
+import type { TeamResponse } from "@/features/teams/schemas";
 
 interface CreateSecretData {
   name: string;
@@ -53,6 +56,9 @@ interface CreateSecretModalProps {
 
 export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: CreateSecretModalProps) {
   const [showValue, setShowValue] = useState(false);
+  const { data: teamsData } = useTeams();
+  const teams = teamsData?.data || [];
+  const currentTeam = useTeamStore((s) => s.currentTeam);
 
   const form = useForm<SecretFormValues>({
     resolver: zodResolver(SecretFormSchema),
@@ -60,7 +66,7 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
       name: "",
       value: "",
       type: "API Key",
-      team: "acme",
+      team: currentTeam?.id.toString() || "",
       autoRotate: false,
       rotationDays: "90",
       permissions: {
@@ -73,6 +79,13 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
   });
 
   const autoRotate = useWatch({ control: form.control, name: "autoRotate" });
+
+  // Update team field when currentTeam changes or modal opens
+  useEffect(() => {
+    if (open && currentTeam) {
+      form.setValue("team", currentTeam.id.toString());
+    }
+  }, [open, currentTeam, form]);
 
   const generateRandomValue = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
@@ -208,12 +221,21 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue />
+                        <SelectValue placeholder="Select a team" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="acme">Acme Inc.</SelectItem>
-                      <SelectItem value="personal">Personal</SelectItem>
+                      {teams.length === 0 ? (
+                        <SelectItem value="" disabled>
+                          No teams available
+                        </SelectItem>
+                      ) : (
+                        teams.map((team: TeamResponse) => (
+                          <SelectItem key={team.id} value={team.id.toString()}>
+                            {team.name}
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                   <FormMessage />

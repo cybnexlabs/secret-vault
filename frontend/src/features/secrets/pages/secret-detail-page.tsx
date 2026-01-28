@@ -1,26 +1,28 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { ErrorAlert } from "@/components/common/error-alert";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Edit, Copy, RotateCw, Trash2, Eye, EyeOff, ChevronLeft } from "lucide-react";
-import { toast } from "sonner";
-import { ROUTES } from "@/router/routes";
-import { useSecret, useDecryptSecret, useDeleteSecret } from "@/features/secrets/hooks/use-secrets";
-import { ErrorAlert } from "@/components/common/error-alert";
-import { parseApiError } from "@/lib/error-helpers";
-import { formatRelativeTime } from "@/lib/format-helpers";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EditSecretModal } from "@/features/secrets/components/edit-secret-modal";
 import { RotateSecretModal } from "@/features/secrets/components/rotate-secret-modal";
-import { VersionHistory } from "@/features/secrets/components/version-history";
 import { SecretAccessLog } from "@/features/secrets/components/secret-access-log";
+import { VersionHistory } from "@/features/secrets/components/version-history";
+import { useDecryptSecret, useDeleteSecret, useSecret } from "@/features/secrets/hooks/use-secrets";
+import { parseApiError } from "@/lib/error-helpers";
+import { formatRelativeTime } from "@/lib/format-helpers";
+import { ROUTES } from "@/router/routes";
+import { ChevronLeft, Copy, Edit, Eye, EyeOff, RotateCw, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function SecretDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const secretId = Number(id);
+  const queryClient = useQueryClient();
 
   const { data: secret, isLoading, error, refetch } = useSecret(secretId);
   const { data: decryptedSecret, refetch: refetchDecrypted } = useDecryptSecret(secretId);
@@ -34,12 +36,14 @@ export function SecretDetailPage() {
     if (isRevealed) {
       const timer = setTimeout(() => {
         setIsRevealed(false);
+        // Clear decrypted secret from cache
+        queryClient.removeQueries({ queryKey: ["secret", secretId, "decrypted"] });
         toast.info("Secret value hidden automatically");
       }, 10000);
 
       return () => clearTimeout(timer);
     }
-  }, [isRevealed]);
+  }, [isRevealed, queryClient, secretId]);
 
   const handleReveal = async () => {
     if (!isRevealed) {
@@ -48,15 +52,22 @@ export function SecretDetailPage() {
       toast.success("Secret revealed - will auto-hide in 10 seconds");
     } else {
       setIsRevealed(false);
+      // Clear decrypted secret from cache immediately
+      queryClient.removeQueries({ queryKey: ["secret", secretId, "decrypted"] });
     }
   };
 
   const handleCopy = async () => {
-    if (!decryptedSecret?.data) {
-      await refetchDecrypted();
-    }
-    const value = decryptedSecret?.data?.value || "***";
+    // Fetch decrypted value if not already in cache
+    const result = await refetchDecrypted();
+    const value = result.data?.data?.value || "***";
+
+    // Copy to clipboard
     navigator.clipboard.writeText(value);
+
+    // Immediately clear decrypted secret from cache
+    queryClient.removeQueries({ queryKey: ["secret", secretId, "decrypted"] });
+
     toast.success("Secret copied to clipboard!", {
       duration: 2000,
     });
@@ -73,7 +84,7 @@ export function SecretDetailPage() {
   const handleDelete = () => {
     if (!secret?.data) return;
 
-    if (confirm(`Are you sure you want to delete "${secret.data.key}"?`)) {
+    if (confirm(`Are you sure you want to delete "${secret.data.name}"?`)) {
       deleteSecretMutation.mutate(secretId, {
         onSuccess: () => {
           toast.success("Secret deleted successfully");
@@ -146,8 +157,8 @@ export function SecretDetailPage() {
 
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-2xl font-semibold">{secretData.key}</h2>
-              <Badge variant="secondary">Secret</Badge>
+              <h2 className="text-2xl font-semibold">{secretData.name}</h2>
+              <Badge variant="secondary">{secretData.key_type || "Secret"}</Badge>
               <Badge className="bg-accent text-accent-foreground">Active</Badge>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -254,33 +265,92 @@ export function SecretDetailPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground text-sm">Description</dt>
-                  <dd className="text-sm font-medium">
-                    {secretData.description || "No description"}
-                  </dd>
+                  <dt className="text-muted-foreground text-sm">Type</dt>
+                  <dd className="text-sm font-medium">{secretData.key_type || "Not specified"}</dd>
                 </div>
               </dl>
             </div>
 
             <div className="border-border bg-card rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold">Rotation Status</h3>
-              <div className="space-y-3">
+              <h3 className="mb-4 font-semibold">Additional Info</h3>
+              <dl className="space-y-3">
+                {secretData.expires_at &&
+                  (() => {
+                    const now = new Date();
+                    const expiresAt = new Date(secretData.expires_at);
+                    const totalDays = Math.ceil(
+                      (expiresAt.getTime() - new Date(secretData.created_at).getTime()) /
+                        (1000 * 60 * 60 * 24)
+                    );
+                    const daysRemaining = Math.ceil(
+                      (expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+                    );
+                    const progressValue = Math.max(
+                      0,
+                      Math.min(100, ((totalDays - daysRemaining) / totalDays) * 100)
+                    );
+
+                    return (
+                      <div>
+                        <div className="mb-2 flex justify-between text-sm">
+                          <span className="text-muted-foreground">Expires in</span>
+                          <span className="font-medium">
+                            {daysRemaining > 0 ? `${daysRemaining} days` : "Expired"}
+                          </span>
+                        </div>
+                        <Progress value={progressValue} className="h-2" />
+                      </div>
+                    );
+                  })()}
+                {secretData.rotation_schedule &&
+                  (() => {
+                    const now = new Date();
+                    const lastRotated = secretData.last_rotated_at
+                      ? new Date(secretData.last_rotated_at)
+                      : new Date(secretData.created_at);
+                    const rotationPeriod = parseInt(secretData.rotation_schedule);
+                    const daysSinceRotation = Math.floor(
+                      (now.getTime() - lastRotated.getTime()) / (1000 * 60 * 60 * 24)
+                    );
+                    const daysUntilRotation = Math.max(0, rotationPeriod - daysSinceRotation);
+                    const rotationProgress = Math.min(
+                      100,
+                      (daysSinceRotation / rotationPeriod) * 100
+                    );
+
+                    return (
+                      <div>
+                        <div className="mb-2 flex justify-between text-sm">
+                          <span className="text-muted-foreground">Rotation due in</span>
+                          <span className="font-medium">
+                            {daysUntilRotation > 0
+                              ? `${daysUntilRotation} days`
+                              : "Rotation recommended"}
+                          </span>
+                        </div>
+                        <Progress value={rotationProgress} className="h-2" />
+                      </div>
+                    );
+                  })()}
                 <div>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="text-muted-foreground">Rotation recommended</span>
-                    <span className="font-medium">Every 90 days</span>
-                  </div>
-                  <Progress value={30} className="h-2" />
-                </div>
-                <div className="border-border border-t pt-3">
                   <dt className="text-muted-foreground text-sm">Auto-rotate</dt>
-                  <dd className="text-sm font-medium">Not configured</dd>
+                  <dd className="text-sm font-medium">
+                    {secretData.rotation_schedule
+                      ? `Every ${secretData.rotation_schedule} days`
+                      : "Not configured"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground text-sm">Encryption Version</dt>
+                  <dd className="text-sm font-medium">v{secretData.encryption_version}</dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground text-sm">Created by</dt>
-                  <dd className="text-sm font-medium">User {secretData.created_by}</dd>
+                  <dd className="text-sm font-medium">
+                    {secretData.created_by ? `User #${secretData.created_by}` : "System"}
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
           </div>
         </TabsContent>
@@ -300,13 +370,18 @@ export function SecretDetailPage() {
       {secret?.data && (
         <>
           <EditSecretModal
-            secret={secret.data}
+            secret={{
+              id: secret.data.id,
+              name: secret.data.name,
+              key_type: secret.data.key_type,
+              rotation_schedule: secret.data.rotation_schedule,
+            }}
             open={editModalOpen}
             onOpenChange={setEditModalOpen}
           />
           <RotateSecretModal
             secretId={secretId}
-            secretName={secret.data.key}
+            secretName={secret.data.name}
             open={rotateModalOpen}
             onOpenChange={setRotateModalOpen}
           />

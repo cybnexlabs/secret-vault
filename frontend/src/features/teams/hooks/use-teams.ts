@@ -25,6 +25,14 @@ export function useTeamMembers(teamId: number) {
   });
 }
 
+export function useTeamStats(teamId: number) {
+  return useQuery({
+    queryKey: ["team", teamId, "stats"],
+    queryFn: () => teamsApi.getStats(teamId),
+    enabled: !!teamId,
+  });
+}
+
 export function useCreateTeam() {
   const queryClient = useQueryClient();
 

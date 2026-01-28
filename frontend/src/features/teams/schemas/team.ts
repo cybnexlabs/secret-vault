@@ -46,9 +46,16 @@ export const TeamWithMembersSchema = TeamResponseSchema.extend({
   members: z.array(TeamMemberResponseSchema),
 });
 
+export const TeamStatsSchema = z.object({
+  members_count: z.number(),
+  secrets_count: z.number(),
+  api_requests_count: z.number(),
+});
+
 export type TeamCreate = z.infer<typeof TeamCreateSchema>;
 export type TeamUpdate = z.infer<typeof TeamUpdateSchema>;
 export type TeamResponse = z.infer<typeof TeamResponseSchema>;
 export type TeamMemberCreate = z.infer<typeof TeamMemberCreateSchema>;
 export type TeamMemberResponse = z.infer<typeof TeamMemberResponseSchema>;
 export type TeamWithMembers = z.infer<typeof TeamWithMembersSchema>;
+export type TeamStats = z.infer<typeof TeamStatsSchema>;

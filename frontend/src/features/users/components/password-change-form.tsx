@@ -56,8 +56,7 @@ export function PasswordChangeForm() {
       // Redirect to login page after logout
       navigate(ROUTES.LOGIN);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to change password";
+      const errorMessage = error instanceof Error ? error.message : "Failed to change password";
       toast.error(errorMessage);
     }
   };

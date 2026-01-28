@@ -63,8 +63,7 @@ export function DeleteAccountDialog() {
       // Redirect to landing page after logout
       navigate(ROUTES.HOME);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to delete account";
+      const errorMessage = error instanceof Error ? error.message : "Failed to delete account";
       toast.error(errorMessage);
 
       // If error is about owning teams, show it in the form

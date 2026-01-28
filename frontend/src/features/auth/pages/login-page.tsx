@@ -93,7 +93,12 @@ export function LoginPage() {
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           )}
-          <Button className="w-full cursor-pointer" size="lg" variant='outline' onClick={handleGithubLogin}>
+          <Button
+            className="w-full cursor-pointer"
+            size="lg"
+            variant="outline"
+            onClick={handleGithubLogin}
+          >
             <Github className="mr-2 h-5 w-5" />
             Sign in with GitHub
           </Button>

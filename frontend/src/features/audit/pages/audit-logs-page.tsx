@@ -33,6 +33,7 @@ import { useAuditLogs } from "@/features/audit/hooks/use-audit-logs";
 import { TableSkeleton } from "@/components/common/table-skeleton";
 import { ErrorAlert } from "@/components/common/error-alert";
 import type { AuditLogResponse } from "@/features/audit/schemas/audit-log";
+import { useTeamStore } from "@/features/teams/stores/team-store";
 
 interface DisplayAuditLog {
   id: string;
@@ -48,8 +49,10 @@ export function AuditLogsPage() {
   const [actionFilter, setActionFilter] = useState<string | undefined>(undefined);
   const [selectedLog, setSelectedLog] = useState<DisplayAuditLog | null>(null);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const currentTeam = useTeamStore((state) => state.currentTeam);
 
   const { data, isLoading, error, refetch } = useAuditLogs({
+    teamId: currentTeam?.id,
     action: actionFilter,
   });
 

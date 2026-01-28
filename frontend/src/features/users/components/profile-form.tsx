@@ -42,8 +42,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
       });
       toast.success("Profile updated successfully");
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to update profile";
+      const errorMessage = error instanceof Error ? error.message : "Failed to update profile";
       toast.error(errorMessage);
     }
   };

@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/form";
 import { Users, Plus, Crown, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-import { useTeams, useCreateTeam } from "@/features/teams/hooks/use-teams";
+import { useTeams, useCreateTeam, useTeamStats } from "@/features/teams/hooks/use-teams";
 import {
   TeamFormSchema,
   type TeamFormValues,
@@ -33,6 +33,60 @@ import {
 } from "@/features/teams/schemas/team";
 import { ErrorAlert } from "@/components/common/error-alert";
 import { parseApiError } from "@/lib/error-helpers";
+
+interface TeamCardProps {
+  team: TeamResponse;
+  onNavigate: (path: string) => void;
+  getPlanBadge: (plan?: "Free" | "Pro" | "Enterprise") => React.ReactElement;
+}
+
+function TeamCard({ team, onNavigate, getPlanBadge }: TeamCardProps) {
+  const { data: statsData, isLoading: statsLoading } = useTeamStats(team.id);
+
+  return (
+    <Card
+      className="hover:border-primary cursor-pointer transition-colors"
+      onClick={() => onNavigate(`/teams/${team.id}`)}
+    >
+      <CardHeader>
+        <div className="flex items-start justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" />
+            {team.name}
+          </CardTitle>
+          {getPlanBadge()}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <div className="text-2xl font-bold">
+              {statsLoading ? "..." : (statsData?.members_count ?? "-")}
+            </div>
+            <div className="text-muted-foreground text-sm">Members</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold">
+              {statsLoading ? "..." : (statsData?.secrets_count ?? "-")}
+            </div>
+            <div className="text-muted-foreground text-sm">Secrets</div>
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          className="w-full"
+          onClick={(e) => {
+            e.stopPropagation();
+            onNavigate(`/teams/${team.id}`);
+          }}
+        >
+          Manage Team
+          <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 export function TeamsListPage() {
   const navigate = useNavigate();
@@ -190,44 +244,7 @@ export function TeamsListPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {teams.map((team: TeamResponse) => (
-            <Card
-              key={team.id}
-              className="hover:border-primary cursor-pointer transition-colors"
-              onClick={() => navigate(`/teams/${team.id}`)}
-            >
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5" />
-                    {team.name}
-                  </CardTitle>
-                  {getPlanBadge()}
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-2xl font-bold">-</div>
-                    <div className="text-muted-foreground text-sm">Members</div>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">-</div>
-                    <div className="text-muted-foreground text-sm">Secrets</div>
-                  </div>
-                </div>
-                <Button
-                  variant="ghost"
-                  className="w-full"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/teams/${team.id}`);
-                  }}
-                >
-                  Manage Team
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </CardContent>
-            </Card>
+            <TeamCard key={team.id} team={team} onNavigate={navigate} getPlanBadge={getPlanBadge} />
           ))}
         </div>
       )}

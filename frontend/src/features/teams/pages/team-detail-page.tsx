@@ -34,6 +34,7 @@ import { ROUTES } from "@/router/routes";
 import {
   useTeam,
   useTeamMembers,
+  useTeamStats,
   useUpdateTeam,
   useDeleteTeam,
   useAddTeamMember,
@@ -55,6 +56,7 @@ export function TeamDetailPage() {
     isLoading: membersLoading,
     error: membersError,
   } = useTeamMembers(teamId);
+  const { data: statsData, isLoading: statsLoading } = useTeamStats(teamId);
   const updateTeamMutation = useUpdateTeam(teamId);
   const deleteTeamMutation = useDeleteTeam();
   const addMemberMutation = useAddTeamMember(teamId);
@@ -268,15 +270,21 @@ export function TeamDetailPage() {
 
         <div className="border-border grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-3">
           <div>
-            <div className="text-2xl font-semibold">{members.length}</div>
+            <div className="text-2xl font-semibold">
+              {statsLoading ? "..." : (statsData?.members_count ?? members.length)}
+            </div>
             <div className="text-muted-foreground text-sm">Team Members</div>
           </div>
           <div>
-            <div className="text-2xl font-semibold">-</div>
+            <div className="text-2xl font-semibold">
+              {statsLoading ? "..." : (statsData?.secrets_count ?? "-")}
+            </div>
             <div className="text-muted-foreground text-sm">Secrets</div>
           </div>
           <div>
-            <div className="text-2xl font-semibold">-</div>
+            <div className="text-2xl font-semibold">
+              {statsLoading ? "..." : (statsData?.api_requests_count ?? "-")}
+            </div>
             <div className="text-muted-foreground text-sm">API Requests</div>
           </div>
         </div>
@@ -386,11 +394,7 @@ export function TeamDetailPage() {
             </p>
           </div>
         </div>
-        <Button
-          variant="destructive"
-          className="mt-4"
-          onClick={() => setIsDeleteModalOpen(true)}
-        >
+        <Button variant="destructive" className="mt-4" onClick={() => setIsDeleteModalOpen(true)}>
           Delete Team
         </Button>
       </div>

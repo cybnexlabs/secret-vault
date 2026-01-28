@@ -18,7 +18,6 @@ export const API_ENDPOINTS = {
   // Secrets
   SECRETS: "/secrets",
   SECRET_BY_ID: (id: number) => `/secrets/${id}`,
-  SECRET_DECRYPT: (id: number) => `/secrets/${id}/decrypt`,
   SECRET_ROTATE: (id: number) => `/secrets/${id}/rotate`,
   SECRET_VERSIONS: (id: number) => `/secrets/${id}/versions`,
   SECRET_ROLLBACK: (id: number) => `/secrets/${id}/rollback`,
@@ -26,11 +25,12 @@ export const API_ENDPOINTS = {
   // Teams
   TEAMS: "/teams",
   TEAM_BY_ID: (id: number) => `/teams/${id}`,
+  TEAM_STATS: (teamId: number) => `/teams/${teamId}/stats`,
   TEAM_MEMBERS: (teamId: number) => `/teams/${teamId}/members`,
   TEAM_MEMBER: (teamId: number, userId: number) => `/teams/${teamId}/members/${userId}`,
 
   // Audit Logs
-  AUDIT_LOGS: "/audit_logs",
+  AUDIT_LOGS: "/audit-logs",
 
   // Secret Logs
   SECRET_LOGS: "/secret-logs",

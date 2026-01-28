@@ -23,7 +23,12 @@ interface RotateSecretModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function RotateSecretModal({ secretId, secretName, open, onOpenChange }: RotateSecretModalProps) {
+export function RotateSecretModal({
+  secretId,
+  secretName,
+  open,
+  onOpenChange,
+}: RotateSecretModalProps) {
   const [newValue, setNewValue] = useState("");
   const [confirmed, setConfirmed] = useState(false);
 
@@ -75,8 +80,8 @@ export function RotateSecretModal({ secretId, secretName, open, onOpenChange }: 
         <DialogHeader>
           <DialogTitle>Rotate Secret</DialogTitle>
           <DialogDescription>
-            Replace the current value of "{secretName}" with a new value. The old value will be preserved in version
-            history.
+            Replace the current value of "{secretName}" with a new value. The old value will be
+            preserved in version history.
           </DialogDescription>
         </DialogHeader>
 
@@ -85,8 +90,8 @@ export function RotateSecretModal({ secretId, secretName, open, onOpenChange }: 
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription>
-                Rotating a secret will immediately update its value. Make sure to update all systems using this
-                secret to avoid service disruptions.
+                Rotating a secret will immediately update its value. Make sure to update all systems
+                using this secret to avoid service disruptions.
               </AlertDescription>
             </Alert>
 
@@ -101,7 +106,13 @@ export function RotateSecretModal({ secretId, secretName, open, onOpenChange }: 
                   placeholder="Enter new secret value"
                   className="flex-1"
                 />
-                <Button type="button" variant="outline" size="icon" onClick={handleGenerateRandom} title="Generate random value">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={handleGenerateRandom}
+                  title="Generate random value"
+                >
                   <RefreshCw className="h-4 w-4" />
                 </Button>
               </div>

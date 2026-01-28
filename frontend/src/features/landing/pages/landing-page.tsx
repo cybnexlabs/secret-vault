@@ -177,7 +177,7 @@ export function LandingPage() {
               <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
                 <Lock className="text-primary-foreground h-5 w-5" />
               </div>
-              <span className="hidden text-xl font-semibold sm:inline">SecureVault</span>
+              <span className="hidden text-xl font-semibold sm:inline">SecretVault</span>
             </div>
             <div className="hidden items-center gap-8 md:flex">
               <a
@@ -274,7 +274,7 @@ export function LandingPage() {
                       <div className="bg-accent/50 h-3 w-3 rounded-full" />
                     </div>
                     <span className="text-muted-foreground ml-2 text-xs">
-                      SecureVault Dashboard
+                      SecretVault Dashboard
                     </span>
                   </div>
                   <div className="from-background to-muted/20 bg-gradient-to-br p-6">
@@ -671,7 +671,7 @@ export function LandingPage() {
               <div className="bg-primary flex h-6 w-6 items-center justify-center rounded">
                 <Lock className="text-primary-foreground h-4 w-4" />
               </div>
-              <span className="font-semibold">SecureVault</span>
+              <span className="font-semibold">SecretVault</span>
             </div>
             <div className="flex items-center gap-6">
               <a href="#" className="text-muted-foreground hover:text-foreground">

@@ -30,7 +30,7 @@ export function SecretAccessLog({ secretId }: SecretAccessLogProps) {
     setIsExporting(true);
     try {
       const response = await exportLogs({ format, secretId });
-      
+
       // Create download link
       const blob = new Blob([JSON.stringify(response.data)], {
         type: format === "csv" ? "text/csv" : "application/json",
@@ -43,7 +43,7 @@ export function SecretAccessLog({ secretId }: SecretAccessLogProps) {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-      
+
       toast.success(`Logs exported as ${format.toUpperCase()}`);
     } catch (error) {
       toast.error(parseApiError(error));
@@ -91,7 +91,12 @@ export function SecretAccessLog({ secretId }: SecretAccessLogProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button variant="outline" size="sm" onClick={() => handleExport("csv")} disabled={isExporting}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleExport("csv")}
+          disabled={isExporting}
+        >
           <Download className="mr-2 h-4 w-4" />
           {isExporting ? "Exporting..." : "Export CSV"}
         </Button>

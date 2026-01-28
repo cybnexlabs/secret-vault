@@ -7,7 +7,7 @@ export const secretsApi = {
 
   get: (id: number) => apiClient.get(API_ENDPOINTS.SECRET_BY_ID(id)),
 
-  decrypt: (id: number) => apiClient.get(API_ENDPOINTS.SECRET_DECRYPT(id)),
+  decrypt: (id: number) => apiClient.get(API_ENDPOINTS.SECRET_BY_ID(id)),
 
   create: (data: SecretCreate) => apiClient.post(API_ENDPOINTS.SECRETS, data),
 

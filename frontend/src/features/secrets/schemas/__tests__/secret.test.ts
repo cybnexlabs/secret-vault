@@ -9,19 +9,19 @@ describe("Secret Schemas Integration Tests", () => {
   describe("SecretCreateSchema", () => {
     it("should validate a valid secret creation payload", () => {
       const validData = {
-        key: "API_KEY",
+        name: "API_KEY",
         value: "secret-value-123",
         team_id: 1,
-        description: "Production API key",
+        key_type: "API Key",
       };
 
       const result = SecretCreateSchema.safeParse(validData);
       expect(result.success).toBe(true);
     });
 
-    it("should validate without optional description", () => {
+    it("should validate without optional fields", () => {
       const validData = {
-        key: "API_KEY",
+        name: "API_KEY",
         value: "secret-value-123",
         team_id: 1,
       };
@@ -30,9 +30,9 @@ describe("Secret Schemas Integration Tests", () => {
       expect(result.success).toBe(true);
     });
 
-    it("should reject empty key", () => {
+    it("should reject empty name", () => {
       const invalidData = {
-        key: "",
+        name: "",
         value: "secret-value-123",
         team_id: 1,
       };
@@ -43,7 +43,7 @@ describe("Secret Schemas Integration Tests", () => {
 
     it("should reject empty value", () => {
       const invalidData = {
-        key: "API_KEY",
+        name: "API_KEY",
         value: "",
         team_id: 1,
       };
@@ -54,19 +54,19 @@ describe("Secret Schemas Integration Tests", () => {
 
     it("should reject missing required fields", () => {
       const invalidData = {
-        key: "API_KEY",
+        name: "API_KEY",
       };
 
       const result = SecretCreateSchema.safeParse(invalidData);
       expect(result.success).toBe(false);
     });
 
-    it("should accept null description", () => {
+    it("should accept null key_type", () => {
       const validData = {
-        key: "API_KEY",
+        name: "API_KEY",
         value: "secret-value-123",
         team_id: 1,
-        description: null,
+        key_type: null,
       };
 
       const result = SecretCreateSchema.safeParse(validData);
@@ -77,7 +77,7 @@ describe("Secret Schemas Integration Tests", () => {
   describe("SecretUpdateSchema", () => {
     it("should validate partial updates", () => {
       const validData = {
-        key: "NEW_API_KEY",
+        name: "NEW_API_KEY",
       };
 
       const result = SecretUpdateSchema.safeParse(validData);
@@ -93,9 +93,9 @@ describe("Secret Schemas Integration Tests", () => {
       expect(result.success).toBe(true);
     });
 
-    it("should validate description update", () => {
+    it("should validate key_type update", () => {
       const validData = {
-        description: "Updated description",
+        key_type: "Password",
       };
 
       const result = SecretUpdateSchema.safeParse(validData);
@@ -109,9 +109,9 @@ describe("Secret Schemas Integration Tests", () => {
       expect(result.success).toBe(true);
     });
 
-    it("should reject empty string for key if provided", () => {
+    it("should reject empty string for name if provided", () => {
       const invalidData = {
-        key: "",
+        name: "",
       };
 
       const result = SecretUpdateSchema.safeParse(invalidData);
@@ -123,29 +123,35 @@ describe("Secret Schemas Integration Tests", () => {
     it("should validate a complete secret response", () => {
       const validData = {
         id: 1,
-        key: "API_KEY",
+        name: "API_KEY",
         team_id: 5,
-        description: "Production API key",
+        key_type: "API Key",
+        expires_at: "2024-12-31T23:59:59Z",
+        rotation_schedule: "90",
+        encryption_version: 1,
+        last_rotated_at: "2024-01-18T12:00:00Z",
         created_by: 10,
         created_at: "2024-01-15T10:30:00Z",
         updated_at: "2024-01-20T14:45:00Z",
-        last_rotated_at: "2024-01-18T12:00:00Z",
       };
 
       const result = SecretResponseSchema.safeParse(validData);
       expect(result.success).toBe(true);
     });
 
-    it("should validate with null last_rotated_at", () => {
+    it("should validate with null optional fields", () => {
       const validData = {
         id: 1,
-        key: "API_KEY",
+        name: "API_KEY",
         team_id: 5,
-        description: null,
-        created_by: 10,
+        key_type: null,
+        expires_at: null,
+        rotation_schedule: null,
+        encryption_version: 1,
+        last_rotated_at: null,
+        created_by: null,
         created_at: "2024-01-15T10:30:00Z",
         updated_at: "2024-01-20T14:45:00Z",
-        last_rotated_at: null,
       };
 
       const result = SecretResponseSchema.safeParse(validData);
@@ -155,7 +161,7 @@ describe("Secret Schemas Integration Tests", () => {
     it("should reject missing required fields", () => {
       const invalidData = {
         id: 1,
-        key: "API_KEY",
+        name: "API_KEY",
       };
 
       const result = SecretResponseSchema.safeParse(invalidData);
@@ -167,14 +173,17 @@ describe("Secret Schemas Integration Tests", () => {
     it("should validate a decrypted secret response", () => {
       const validData = {
         id: 1,
-        key: "API_KEY",
+        name: "API_KEY",
         value: "decrypted-secret-value-123",
         team_id: 5,
-        description: "Production API key",
+        key_type: "API Key",
+        expires_at: null,
+        rotation_schedule: null,
+        encryption_version: 1,
+        last_rotated_at: "2024-01-18T12:00:00Z",
         created_by: 10,
         created_at: "2024-01-15T10:30:00Z",
         updated_at: "2024-01-20T14:45:00Z",
-        last_rotated_at: "2024-01-18T12:00:00Z",
       };
 
       const result = SecretDecryptedSchema.safeParse(validData);
@@ -184,13 +193,16 @@ describe("Secret Schemas Integration Tests", () => {
     it("should require value field unlike SecretResponse", () => {
       const invalidData = {
         id: 1,
-        key: "API_KEY",
+        name: "API_KEY",
         team_id: 5,
-        description: null,
-        created_by: 10,
+        key_type: null,
+        expires_at: null,
+        rotation_schedule: null,
+        encryption_version: 1,
+        last_rotated_at: null,
+        created_by: null,
         created_at: "2024-01-15T10:30:00Z",
         updated_at: "2024-01-20T14:45:00Z",
-        last_rotated_at: null,
       };
 
       const result = SecretDecryptedSchema.safeParse(invalidData);

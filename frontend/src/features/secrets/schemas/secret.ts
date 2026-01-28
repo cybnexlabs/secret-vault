@@ -1,39 +1,49 @@
 import { z } from "zod";
 
 export const SecretCreateSchema = z.object({
-  key: z.string().min(1),
+  name: z.string().min(1),
   value: z.string().min(1),
   team_id: z.number(),
-  description: z.string().nullable().optional(),
+  key_type: z.string().nullable().optional(),
+  expires_at: z.string().nullable().optional(),
+  rotation_schedule: z.string().nullable().optional(),
 });
 
 export const SecretUpdateSchema = z.object({
-  key: z.string().min(1).optional(),
+  name: z.string().min(1).optional(),
   value: z.string().min(1).optional(),
-  description: z.string().nullable().optional(),
+  key_type: z.string().nullable().optional(),
+  expires_at: z.string().nullable().optional(),
+  rotation_schedule: z.string().nullable().optional(),
 });
 
 export const SecretResponseSchema = z.object({
   id: z.number(),
-  key: z.string(),
+  name: z.string(),
   team_id: z.number(),
-  description: z.string().nullable(),
-  created_by: z.number(),
+  key_type: z.string().nullable(),
+  expires_at: z.string().nullable(),
+  rotation_schedule: z.string().nullable(),
+  encryption_version: z.number(),
+  last_rotated_at: z.string().nullable(),
+  created_by: z.number().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
-  last_rotated_at: z.string().nullable(),
 });
 
 export const SecretDecryptedSchema = z.object({
   id: z.number(),
-  key: z.string(),
+  name: z.string(),
   value: z.string(),
   team_id: z.number(),
-  description: z.string().nullable(),
-  created_by: z.number(),
+  key_type: z.string().nullable(),
+  expires_at: z.string().nullable(),
+  rotation_schedule: z.string().nullable(),
+  encryption_version: z.number(),
+  last_rotated_at: z.string().nullable(),
+  created_by: z.number().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
-  last_rotated_at: z.string().nullable(),
 });
 
 export const SecretFormSchema = z.object({

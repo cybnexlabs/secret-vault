@@ -56,8 +56,8 @@ export function SecretsListPage() {
     const secrets = data?.data || [];
     return secrets.map((secret: SecretResponse) => ({
       id: secret.id.toString(),
-      name: secret.key,
-      type: inferSecretType(secret.key),
+      name: secret.name,
+      type: secret.key_type || inferSecretType(secret.name),
       lastRotated: formatRelativeTime(secret.last_rotated_at || secret.created_at),
       expiresIn: formatExpiresIn(secret.last_rotated_at || secret.created_at),
       status: calculateSecretStatus(secret.last_rotated_at || secret.created_at),
@@ -91,17 +91,21 @@ export function SecretsListPage() {
     autoRotate: string | null;
     permissions: { read: boolean; write: boolean; rotate: boolean };
   }) => {
-    if (!teamId) {
+    // Use team from modal data, fallback to current team from store
+    const selectedTeamId = data.team ? Number(data.team) : teamId;
+
+    if (!selectedTeamId) {
       toast.error("Please select a team first");
       return;
     }
 
     createSecretMutation.mutate(
       {
-        key: data.name,
+        name: data.name,
         value: data.value,
-        team_id: teamId,
-        description: null,
+        team_id: selectedTeamId,
+        key_type: data.type,
+        rotation_schedule: data.autoRotate || null,
       },
       {
         onSuccess: () => {
@@ -216,6 +220,16 @@ export function SecretsListPage() {
 
   return (
     <div className="space-y-6">
+      {/* No Team Selected Warning */}
+      {!teamId && (
+        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900 dark:bg-yellow-900/20">
+          <p className="text-sm text-yellow-800 dark:text-yellow-200">
+            <strong>No team selected.</strong> Please select a team from the dropdown in the top bar
+            to view and manage secrets.
+          </p>
+        </div>
+      )}
+
       {/* Top Bar */}
       <div className="border-border bg-card/50 rounded-lg border-b">
         <div className="flex flex-col justify-between gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
@@ -231,7 +245,12 @@ export function SecretsListPage() {
               />
             </div>
           </div>
-          <Button onClick={() => setIsCreateModalOpen(true)} className="w-full sm:w-auto">
+          <Button
+            onClick={() => setIsCreateModalOpen(true)}
+            className="w-full sm:w-auto"
+            disabled={!teamId}
+            title={!teamId ? "Please select a team first" : "Create a new secret"}
+          >
             <Plus className="mr-2 h-4 w-4" />
             New Secret
           </Button>
@@ -262,6 +281,45 @@ export function SecretsListPage() {
               <SelectItem value="expired">Expired</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+      </div>
+
+      {/* Statistics Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="border-border bg-card rounded-lg border p-4">
+          <div className="text-muted-foreground mb-1 text-sm">Total Secrets</div>
+          <div className="text-2xl font-semibold">{displaySecrets.length}</div>
+        </div>
+        <div className="border-border bg-card rounded-lg border p-4">
+          <div className="text-muted-foreground mb-1 text-sm">Active</div>
+          <div className="text-2xl font-semibold text-green-600">
+            {
+              displaySecrets.filter(
+                (s: { status: "active" | "expiring-soon" | "expired" }) => s.status === "active"
+              ).length
+            }
+          </div>
+        </div>
+        <div className="border-border bg-card rounded-lg border p-4">
+          <div className="text-muted-foreground mb-1 text-sm">Expiring Soon</div>
+          <div className="text-2xl font-semibold text-yellow-600">
+            {
+              displaySecrets.filter(
+                (s: { status: "active" | "expiring-soon" | "expired" }) =>
+                  s.status === "expiring-soon"
+              ).length
+            }
+          </div>
+        </div>
+        <div className="border-border bg-card rounded-lg border p-4">
+          <div className="text-muted-foreground mb-1 text-sm">Expired</div>
+          <div className="text-2xl font-semibold text-red-600">
+            {
+              displaySecrets.filter(
+                (s: { status: "active" | "expiring-soon" | "expired" }) => s.status === "expired"
+              ).length
+            }
+          </div>
         </div>
       </div>
 

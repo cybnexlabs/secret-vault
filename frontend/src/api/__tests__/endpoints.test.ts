@@ -31,11 +31,6 @@ describe("endpoints", () => {
       expect(API_ENDPOINTS.SECRET_BY_ID(456)).toBe("/secrets/456");
     });
 
-    it("should generate correct secret decrypt endpoint", () => {
-      expect(API_ENDPOINTS.SECRET_DECRYPT(1)).toBe("/secrets/1/decrypt");
-      expect(API_ENDPOINTS.SECRET_DECRYPT(789)).toBe("/secrets/789/decrypt");
-    });
-
     it("should generate correct secret rotate endpoint", () => {
       expect(API_ENDPOINTS.SECRET_ROTATE(1)).toBe("/secrets/1/rotate");
       expect(API_ENDPOINTS.SECRET_ROTATE(999)).toBe("/secrets/999/rotate");
@@ -61,7 +56,7 @@ describe("endpoints", () => {
     });
 
     it("should have correct audit log endpoint", () => {
-      expect(API_ENDPOINTS.AUDIT_LOGS).toBe("/audit_logs");
+      expect(API_ENDPOINTS.AUDIT_LOGS).toBe("/audit-logs");
     });
   });
 });
