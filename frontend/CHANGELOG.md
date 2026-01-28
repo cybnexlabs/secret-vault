@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.4...secretvault-frontend-v0.6.0) (2026-01-28)
+
+
+### Features
+
+* **frontend:** Add GitHub OAuth callback page and error handling ([2d3e684](https://github.com/cybnexlabs/secret-vault/commit/2d3e684cf305cbca7f6fa1b7935ace455b457bae))
+
+
+### Bug Fixes
+
+* Address code review feedback - prevent infinite loop and add cleanup ([7077021](https://github.com/cybnexlabs/secret-vault/commit/7077021d01166ef356100724a6f07520f9b11fe4))
+
 ## [0.5.4](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.5.3...secretvault-frontend-v0.5.4) (2026-01-27)
 
 

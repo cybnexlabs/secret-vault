@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.7.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.4...secret-vault-v0.7.0) (2026-01-28)
+
+
+### Features
+
+* **backend:** Add OAuth authorize endpoint and CSRF state validation ([f6e53a0](https://github.com/cybnexlabs/secret-vault/commit/f6e53a073c7ffa40e35b144d4e20b091488d35df))
+* **frontend:** Add GitHub OAuth callback page and error handling ([2d3e684](https://github.com/cybnexlabs/secret-vault/commit/2d3e684cf305cbca7f6fa1b7935ace455b457bae))
+
+
+### Bug Fixes
+
+* Address code review feedback - prevent infinite loop and add cleanup ([7077021](https://github.com/cybnexlabs/secret-vault/commit/7077021d01166ef356100724a6f07520f9b11fe4))
+* **backend:** Use timezone-aware datetime to avoid deprecation warning ([59697b6](https://github.com/cybnexlabs/secret-vault/commit/59697b6cdca88673a7f6eb5b2f7975807ab76c9b))
+
 ## [0.6.4](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.6.3...secret-vault-v0.6.4) (2026-01-27)
 
 
