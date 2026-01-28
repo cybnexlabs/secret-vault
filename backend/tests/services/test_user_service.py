@@ -112,9 +112,7 @@ class TestChangePassword:
         db_session.add(refresh_token)
         db_session.commit()
 
-        user_service.change_password(
-            test_user, "TestPassword123!", "NewPassword456!"
-        )
+        user_service.change_password(test_user, "TestPassword123!", "NewPassword456!")
 
         # Verify password was changed
         db_session.refresh(test_user)
@@ -169,9 +167,7 @@ class TestDeleteAccount:
         db_session.add(refresh_token)
         db_session.commit()
 
-        user_service.delete_account(
-            test_user, "TestPassword123!", "DELETE MY ACCOUNT"
-        )
+        user_service.delete_account(test_user, "TestPassword123!", "DELETE MY ACCOUNT")
 
         # Verify user is deactivated
         db_session.refresh(test_user)
