@@ -348,7 +348,7 @@ async def update_team_member(
             detail="Member not found",
         )
 
-    member.role = member_in.role.value
+    member.role = member_in.role
     db.commit()
     db.refresh(member)
     return member
