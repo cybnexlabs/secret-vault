@@ -396,7 +396,8 @@ class TestAuthServiceRefreshToken:
         refresh_token = RefreshToken(
             user_id=user.id,
             token=token_str,
-            expires_at=datetime.now(UTC).replace(tzinfo=None) - timedelta(days=1),  # Expired
+            expires_at=datetime.now(UTC).replace(tzinfo=None)
+            - timedelta(days=1),  # Expired
         )
         db_session.add(refresh_token)
         db_session.commit()
