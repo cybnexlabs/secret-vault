@@ -7,18 +7,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLogout } from "@/features/auth/hooks/use-auth";
 import { authStore } from "@/features/auth/stores/auth-store";
 import { ROUTES } from "@/router/routes";
 import { LogOut, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export function UserMenu() {
-  const { user, logout } = authStore();
+  const { user } = authStore();
   const navigate = useNavigate();
+  const logoutMutation = useLogout();
 
   const handleLogout = () => {
-    logout();
-    navigate(ROUTES.LOGIN);
+    logoutMutation.mutate(undefined, {
+      onSettled: () => {
+        navigate(ROUTES.LOGIN);
+      },
+    });
   };
 
   const getInitials = (email: string) => {

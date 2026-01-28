@@ -10,7 +10,10 @@ import { authStore } from "../stores/auth-store";
 
 export function useRegister() {
   return useMutation({
-    mutationFn: (data: SignupFormValues) => authApi.register(data),
+    mutationFn: (data: SignupFormValues) => {
+      const { email, password } = data;
+      return authApi.register({ email, password });
+    },
     onSuccess: (response) => {
       const { access_token } = response.data;
       authStore.getState().setToken(access_token);

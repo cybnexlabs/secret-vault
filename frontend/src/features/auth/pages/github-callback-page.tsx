@@ -79,13 +79,11 @@ export function GitHubCallbackPage() {
         <CardContent className="space-y-4">
           {githubOAuthMutation.isError ? (
             <Alert variant="destructive">
-              <AlertDescription>
-                {parseApiError(githubOAuthMutation.error)}
-              </AlertDescription>
+              <AlertDescription>{parseApiError(githubOAuthMutation.error)}</AlertDescription>
             </Alert>
           ) : (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Loader2 className="text-primary h-8 w-8 animate-spin" />
             </div>
           )}
         </CardContent>

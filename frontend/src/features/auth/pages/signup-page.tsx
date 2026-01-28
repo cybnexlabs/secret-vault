@@ -41,21 +41,16 @@ export function SignupPage() {
   };
 
   const onSubmit = (data: SignupFormValues) => {
-    // Remove confirmPassword before sending to API
-    const { email, password, confirmPassword } = data;
-    registerMutation.mutate(
-      { email, password, confirmPassword },
-      {
-        onSuccess: async () => {
-          await fetchUser();
-          toast.success("Account created successfully!");
-          navigate(ROUTES.DASHBOARD);
-        },
-        onError: (error) => {
-          toast.error(parseApiError(error));
-        },
-      }
-    );
+    registerMutation.mutate(data, {
+      onSuccess: async () => {
+        await fetchUser();
+        toast.success("Account created successfully!");
+        navigate(ROUTES.DASHBOARD);
+      },
+      onError: (error) => {
+        toast.error(parseApiError(error));
+      },
+    });
   };
 
   return (

@@ -29,7 +29,7 @@ export function LoginPage() {
 
   // Get error from URL query params
   const errorParam = searchParams.get("error");
-  
+
   // Map error codes to user-friendly messages
   const getErrorMessage = (errorCode: string | null) => {
     switch (errorCode) {
