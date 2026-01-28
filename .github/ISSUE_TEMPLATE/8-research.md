@@ -1,7 +1,7 @@
 ---
 name: "🔬📚 Research"
 about: "Document research findings and investigations for the project."
-title: "[Research] "
+title: ""
 labels: "Type: Research"
 assignees: vladyslav-panchenko280
 ---
@@ -58,7 +58,7 @@ assignees: vladyslav-panchenko280
 - Priority: <!-- High/Medium/Low -->
 - Deadline: <!-- Optional: specific date -->
 
-## **Additional Context**
+## **Additional context**
 
 <!-- Add any other context, constraints, or requirements for the research. -->
 
