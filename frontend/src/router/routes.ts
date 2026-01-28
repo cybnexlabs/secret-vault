@@ -4,6 +4,7 @@ export const ROUTES = {
   FORGOT_PASSWORD: "/forgot-password",
   CHANGE_PASSWORD: "/change-password",
   SIGNUP: "/signup",
+  GITHUB_CALLBACK: "/auth/github/callback",
   DASHBOARD: "/dashboard",
   SECRETS: "/secrets",
   SECRET_DETAIL: "/secrets/:id",

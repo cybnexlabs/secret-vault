@@ -36,7 +36,8 @@ export function SignupPage() {
   });
 
   const handleGithubSignup = () => {
-    window.location.href = `${getApiBaseUrl()}/auth/github`;
+    // Redirect to backend authorize endpoint, which will redirect to GitHub
+    window.location.href = `${getApiBaseUrl()}/auth/github/authorize`;
   };
 
   const onSubmit = (data: SignupFormValues) => {

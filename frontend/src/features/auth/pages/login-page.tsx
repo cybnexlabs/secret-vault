@@ -11,9 +11,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ROUTES } from "@/router/routes";
-import { Github, Lock, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Github, Lock, Loader2, AlertCircle } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLogin, useMe } from "@/features/auth/hooks/use-auth";
 import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
@@ -22,8 +23,28 @@ import { getApiBaseUrl } from "@/api/client";
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const loginMutation = useLogin();
   const { refetch: fetchUser } = useMe();
+
+  // Get error from URL query params
+  const errorParam = searchParams.get("error");
+  
+  // Map error codes to user-friendly messages
+  const getErrorMessage = (errorCode: string | null) => {
+    switch (errorCode) {
+      case "github_auth_denied":
+        return "GitHub authentication was cancelled";
+      case "github_auth_failed":
+        return "GitHub authentication failed. Please try again.";
+      case "missing_code":
+        return "Invalid callback from GitHub";
+      default:
+        return null;
+    }
+  };
+
+  const errorMessage = getErrorMessage(errorParam);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(LoginFormSchema),
@@ -35,7 +56,8 @@ export function LoginPage() {
   });
 
   const handleGithubLogin = () => {
-    window.location.href = `${getApiBaseUrl()}/auth/github`;
+    // Redirect to backend authorize endpoint, which will redirect to GitHub
+    window.location.href = `${getApiBaseUrl()}/auth/github/authorize`;
   };
 
   const onSubmit = (data: LoginFormValues) => {
@@ -65,6 +87,12 @@ export function LoginPage() {
           <CardDescription>Developer-first secrets management</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {errorMessage && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
+          )}
           <Button className="w-full cursor-pointer" size="lg" onClick={handleGithubLogin}>
             <Github className="mr-2 h-5 w-5" />
             Sign in with GitHub
