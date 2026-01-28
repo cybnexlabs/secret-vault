@@ -7,6 +7,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.8.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.7.2...secret-vault-v0.8.0) (2026-01-28)
+
+
+### Features
+
+* **backend:** add API endpoints for secret logs, versions, and rollback ([11d14c5](https://github.com/cybnexlabs/secret-vault/commit/11d14c5ac3be96128a4a1db7dd66e4c1a36de635))
+* **backend:** add database schema, models, and services for secret logs and versioning ([d2f954f](https://github.com/cybnexlabs/secret-vault/commit/d2f954f5824f0c33a43303cb484c531fade58fdd))
+* **frontend:** add secret versioning, logs, edit and rotate components ([7e8d53c](https://github.com/cybnexlabs/secret-vault/commit/7e8d53c091f687c12bd5555cb30dccfc1f4dcb82))
+
+
+### Bug Fixes
+
+* **backend:** ruff formatting issue ([c1dda7a](https://github.com/cybnexlabs/secret-vault/commit/c1dda7ac36d4cd77e9657c49ee24cace6d820c5e))
+* **backend:** tests issues ([e95496b](https://github.com/cybnexlabs/secret-vault/commit/e95496bb109f88cf02ad9b6431c7082c8dab221e))
+* merge router.py - add both secret_logs and users routers ([4d6f8ab](https://github.com/cybnexlabs/secret-vault/commit/4d6f8abb45427d53430ba5f5bf19e9b871bc9481))
+* resolve linting and type errors ([34a5ffe](https://github.com/cybnexlabs/secret-vault/commit/34a5ffe04f7a805289ea0c2ef053215b599ff85e))
+* resolve merge conflict - include both secret_logs and users routers ([20456f8](https://github.com/cybnexlabs/secret-vault/commit/20456f89d760617e9804ebf1f2035f7bb755688a))
+
+
+### Documentation
+
+* add comprehensive implementation summary and security scan results ([aa54250](https://github.com/cybnexlabs/secret-vault/commit/aa542506d05025dcd45469f5959da6c6710cfeb7))
+* add enhancement team crud plan ([caeba76](https://github.com/cybnexlabs/secret-vault/commit/caeba7686769da29b433e3341b839b87eba17f47))
+* add enhancement user crud plan ([5bbd76b](https://github.com/cybnexlabs/secret-vault/commit/5bbd76b09b849ef627b08c0b6e5df5a2742243b7))
+
 ## [0.7.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.7.1...secret-vault-v0.7.2) (2026-01-28)
 
 

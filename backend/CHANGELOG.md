@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.3.2...secretvault-backend-v0.4.0) (2026-01-28)
+
+
+### Features
+
+* **backend:** add API endpoints for secret logs, versions, and rollback ([11d14c5](https://github.com/cybnexlabs/secret-vault/commit/11d14c5ac3be96128a4a1db7dd66e4c1a36de635))
+* **backend:** add database schema, models, and services for secret logs and versioning ([d2f954f](https://github.com/cybnexlabs/secret-vault/commit/d2f954f5824f0c33a43303cb484c531fade58fdd))
+
+
+### Bug Fixes
+
+* **backend:** ruff formatting issue ([c1dda7a](https://github.com/cybnexlabs/secret-vault/commit/c1dda7ac36d4cd77e9657c49ee24cace6d820c5e))
+* **backend:** tests issues ([e95496b](https://github.com/cybnexlabs/secret-vault/commit/e95496bb109f88cf02ad9b6431c7082c8dab221e))
+* merge router.py - add both secret_logs and users routers ([4d6f8ab](https://github.com/cybnexlabs/secret-vault/commit/4d6f8abb45427d53430ba5f5bf19e9b871bc9481))
+* resolve linting and type errors ([34a5ffe](https://github.com/cybnexlabs/secret-vault/commit/34a5ffe04f7a805289ea0c2ef053215b599ff85e))
+* resolve merge conflict - include both secret_logs and users routers ([20456f8](https://github.com/cybnexlabs/secret-vault/commit/20456f89d760617e9804ebf1f2035f7bb755688a))
+
 ## [0.3.2](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.3.1...secretvault-backend-v0.3.2) (2026-01-28)
 
 
