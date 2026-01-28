@@ -6,6 +6,10 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { useUIStore } from "@/features/ui/stores/ui-store";
 import { useMe } from "@/features/auth/hooks/use-auth";
+import { useCurrentUser } from "@/features/users/hooks/use-users";
+import { ProfileForm } from "@/features/users/components/profile-form";
+import { PasswordChangeForm } from "@/features/users/components/password-change-form";
+import { DeleteAccountDialog } from "@/features/users/components/delete-account-dialog";
 import {
   AlertTriangle,
   Bell,
@@ -21,16 +25,15 @@ import {
   XCircle,
 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 export function SettingsPage() {
   const [activeSection, setActiveSection] = useState<string>("profile");
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [slackNotifications, setSlackNotifications] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const { theme, setTheme } = useUIStore();
   const { data: userData } = useMe();
+  const { data: currentUser } = useCurrentUser();
 
   const sections = [
     { id: "profile", label: "Profile", icon: User },
@@ -41,17 +44,6 @@ export function SettingsPage() {
     { id: "integrations", label: "Integrations", icon: Plug },
     { id: "danger", label: "Danger Zone", icon: AlertTriangle },
   ];
-
-  const handleDeleteAccount = () => {
-    if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
-      return;
-    }
-
-    setIsDeleting(true);
-    // TODO: Implement account deletion API call
-    toast.info("Account deletion feature coming soon");
-    setIsDeleting(false);
-  };
 
   return (
     <div className="flex flex-col gap-6 md:flex-row">
@@ -91,23 +83,29 @@ export function SettingsPage() {
 
             <Separator />
 
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" defaultValue={userData?.data?.name || ""} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    defaultValue={userData?.data?.email || ""}
-                    disabled
-                  />
-                </div>
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <Label>Email</Label>
+                <Input
+                  type="email"
+                  value={userData?.data?.email || ""}
+                  disabled
+                  className="bg-muted"
+                />
+                <p className="text-muted-foreground text-sm">
+                  Your email address cannot be changed
+                </p>
               </div>
-              <Button disabled>Save Changes (Coming Soon)</Button>
+
+              <div>
+                <h3 className="mb-4 font-semibold">Profile Information</h3>
+                <ProfileForm
+                  initialData={{
+                    github_username: currentUser?.github_username,
+                    avatar_url: currentUser?.avatar_url,
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -191,6 +189,15 @@ export function SettingsPage() {
             <Separator />
 
             <div className="space-y-6">
+              {/* Password Change */}
+              <div className="border-border bg-card flex items-center justify-between rounded-lg border p-4">
+                <div>
+                  <div className="font-medium">Password</div>
+                  <div className="text-muted-foreground text-sm">Change your account password</div>
+                </div>
+                <PasswordChangeForm />
+              </div>
+
               {/* 2FA Toggle */}
               <div className="border-border bg-card flex items-center justify-between rounded-lg border p-4">
                 <div>
@@ -334,14 +341,7 @@ export function SettingsPage() {
                   </p>
                 </div>
               </div>
-              <Button
-                variant="destructive"
-                className="mt-4"
-                onClick={handleDeleteAccount}
-                disabled={isDeleting}
-              >
-                {isDeleting ? "Deleting..." : "Delete My Account"}
-              </Button>
+              <DeleteAccountDialog />
             </div>
           </div>
         )}
