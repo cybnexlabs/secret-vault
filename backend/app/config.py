@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     # GitHub OAuth
     github_client_id: str
     github_client_secret: str
+    github_redirect_uri: str  # e.g., http://localhost:5173/auth/github/callback
+    github_oauth_scope: str = "user:email"  # Default scope
 
     # Stripe
     stripe_api_key: str = ""

@@ -1,7 +1,11 @@
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
+from urllib.parse import urlencode
+import secrets
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_db
@@ -29,6 +33,50 @@ from app.services.auth_service import AuthService
 
 router = APIRouter()
 
+# OAuth state token storage (in-memory dict with expiration)
+# Structure: {state_token: expiration_datetime}
+oauth_states: dict[str, datetime] = {}
+
+
+def _cleanup_expired_states() -> None:
+    """Remove expired state tokens from memory to prevent memory growth."""
+    current_time = datetime.now(timezone.utc)
+    expired_states = [
+        state for state, expiration in oauth_states.items() if expiration < current_time
+    ]
+    for state in expired_states:
+        del oauth_states[state]
+
+
+@router.get("/github/authorize")
+async def github_authorize(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> RedirectResponse:
+    """
+    Initiate GitHub OAuth flow by redirecting to GitHub authorization page.
+    Generates a CSRF state token for security.
+    """
+    # Clean up expired state tokens
+    _cleanup_expired_states()
+
+    # Generate cryptographically secure state token
+    state = secrets.token_urlsafe(32)
+
+    # Store state with expiration (5 minutes)
+    oauth_states[state] = datetime.now(timezone.utc) + timedelta(minutes=5)
+
+    # Build GitHub authorization URL
+    params = {
+        "client_id": settings.github_client_id,
+        "redirect_uri": settings.github_redirect_uri,
+        "scope": settings.github_oauth_scope,
+        "state": state,
+    }
+    auth_url = f"https://github.com/login/oauth/authorize?{urlencode(params)}"
+
+    # Redirect to GitHub
+    return RedirectResponse(url=auth_url, status_code=302)
+
 
 @router.post("/github", response_model=Token)
 async def github_oauth(
@@ -37,6 +85,27 @@ async def github_oauth(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> Token:
     """Exchange GitHub OAuth code for access token."""
+    # Clean up expired state tokens before validation
+    _cleanup_expired_states()
+
+    # Validate state token (CSRF protection)
+    if callback.state not in oauth_states:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or missing state parameter",
+        )
+
+    # Check if state token has expired
+    if oauth_states[callback.state] < datetime.now(timezone.utc):
+        del oauth_states[callback.state]
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="State token expired",
+        )
+
+    # Delete state (single-use token)
+    del oauth_states[callback.state]
+
     # Exchange code for GitHub access token
     async with httpx.AsyncClient() as client:
         token_response = await client.post(

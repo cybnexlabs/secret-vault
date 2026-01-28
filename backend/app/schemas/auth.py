@@ -15,6 +15,7 @@ class TokenPayload(BaseModel):
 
 class GitHubCallback(BaseModel):
     code: str
+    state: str
 
 
 # Registration
