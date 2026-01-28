@@ -19,11 +19,14 @@ import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
 import { SignupFormSchema, type SignupFormValues } from "@/features/auth/schemas/auth";
 import { getApiBaseUrl } from "@/api/client";
+import { PasswordRequirements } from "@/features/auth/components/password-requirements";
+import { useState } from "react";
 
 export function SignupPage() {
   const navigate = useNavigate();
   const registerMutation = useRegister();
   const { refetch: fetchUser } = useMe();
+  const [passwordValue, setPasswordValue] = useState("");
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(SignupFormSchema),
@@ -108,12 +111,21 @@ export function SignupPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="Create a strong password" {...field} />
+                      <Input
+                        type="password"
+                        placeholder="Create a strong password"
+                        {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          setPasswordValue(e.target.value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              {passwordValue && <PasswordRequirements password={passwordValue} />}
               <FormField
                 control={form.control}
                 name="confirmPassword"

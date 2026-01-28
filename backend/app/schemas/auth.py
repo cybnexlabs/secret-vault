@@ -26,24 +26,39 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        """Validate password strength using NIST-compliant 3-of-4 rule."""
+        """Validate password strength using NIST-compliant requirements.
+        
+        Requires all four character classes as per PASSWORD_POLICY.md:
+        - Uppercase letters (A-Z)
+        - Lowercase letters (a-z)
+        - Numbers (0-9)
+        - Special characters (!@#$%^&*-_+=)
+        """
         if len(v) < 8:
             raise ValueError("Password must be at least 8 characters long")
         if len(v) > 64:
             raise ValueError("Password must not exceed 64 characters")
 
-        # Count character classes present
+        # Check all required character classes
         has_uppercase = bool(re.search(r"[A-Z]", v))
         has_lowercase = bool(re.search(r"[a-z]", v))
         has_number = bool(re.search(r"\d", v))
         has_special = bool(re.search(r"[!@#$%^&*\-_+=]", v))
 
-        char_class_count = sum([has_uppercase, has_lowercase, has_number, has_special])
+        # Build specific error message for missing requirements
+        missing_requirements = []
+        if not has_uppercase:
+            missing_requirements.append("uppercase letter")
+        if not has_lowercase:
+            missing_requirements.append("lowercase letter")
+        if not has_number:
+            missing_requirements.append("number")
+        if not has_special:
+            missing_requirements.append("special character (!@#$%^&*-_+=)")
 
-        if char_class_count < 3:
+        if missing_requirements:
             raise ValueError(
-                "Password must contain characters from at least 3 of the following: "
-                "uppercase letters, lowercase letters, numbers, special characters (!@#$%^&*-_+=)"
+                f"Password must contain: {', '.join(missing_requirements)}"
             )
         return v
 
@@ -95,24 +110,39 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        """Validate password strength using NIST-compliant 3-of-4 rule."""
+        """Validate password strength using NIST-compliant requirements.
+        
+        Requires all four character classes as per PASSWORD_POLICY.md:
+        - Uppercase letters (A-Z)
+        - Lowercase letters (a-z)
+        - Numbers (0-9)
+        - Special characters (!@#$%^&*-_+=)
+        """
         if len(v) < 8:
             raise ValueError("Password must be at least 8 characters long")
         if len(v) > 64:
             raise ValueError("Password must not exceed 64 characters")
 
-        # Count character classes present
+        # Check all required character classes
         has_uppercase = bool(re.search(r"[A-Z]", v))
         has_lowercase = bool(re.search(r"[a-z]", v))
         has_number = bool(re.search(r"\d", v))
         has_special = bool(re.search(r"[!@#$%^&*\-_+=]", v))
 
-        char_class_count = sum([has_uppercase, has_lowercase, has_number, has_special])
+        # Build specific error message for missing requirements
+        missing_requirements = []
+        if not has_uppercase:
+            missing_requirements.append("uppercase letter")
+        if not has_lowercase:
+            missing_requirements.append("lowercase letter")
+        if not has_number:
+            missing_requirements.append("number")
+        if not has_special:
+            missing_requirements.append("special character (!@#$%^&*-_+=)")
 
-        if char_class_count < 3:
+        if missing_requirements:
             raise ValueError(
-                "Password must contain characters from at least 3 of the following: "
-                "uppercase letters, lowercase letters, numbers, special characters (!@#$%^&*-_+=)"
+                f"Password must contain: {', '.join(missing_requirements)}"
             )
         return v
 
