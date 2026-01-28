@@ -10,6 +10,8 @@ if TYPE_CHECKING:
     from app.models.password_reset_token import PasswordResetToken
     from app.models.refresh_token import RefreshToken
     from app.models.secret import Secret
+    from app.models.secret_log import SecretLog
+    from app.models.secret_version import SecretVersion
     from app.models.team import Team
     from app.models.team_member import TeamMember
 
@@ -45,4 +47,12 @@ class User(Base, TimestampMixin):
     )
     password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
         "PasswordResetToken", back_populates="user", cascade="all, delete-orphan"
+    )
+    created_secret_versions: Mapped[list["SecretVersion"]] = relationship(
+        "SecretVersion",
+        back_populates="created_by_user",
+        foreign_keys="SecretVersion.created_by",
+    )
+    secret_logs: Mapped[list["SecretLog"]] = relationship(
+        "SecretLog", back_populates="user"
     )

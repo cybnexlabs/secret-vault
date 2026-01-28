@@ -8,7 +8,9 @@ from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.models.audit_log import AuditLog
+    from app.models.audit_retention_policy import AuditRetentionPolicy
     from app.models.secret import Secret
+    from app.models.secret_log import SecretLog
     from app.models.team_member import TeamMember
     from app.models.user import User
 
@@ -40,4 +42,10 @@ class Team(Base):
     )
     audit_logs: Mapped[list["AuditLog"]] = relationship(
         "AuditLog", back_populates="team", cascade="all, delete-orphan"
+    )
+    secret_logs: Mapped[list["SecretLog"]] = relationship(
+        "SecretLog", back_populates="team", cascade="all, delete-orphan"
+    )
+    retention_policies: Mapped[list["AuditRetentionPolicy"]] = relationship(
+        "AuditRetentionPolicy", back_populates="team", cascade="all, delete-orphan"
     )

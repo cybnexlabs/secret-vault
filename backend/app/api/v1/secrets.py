@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_db
@@ -9,6 +9,7 @@ from app.config import Settings, get_settings
 from app.core.encryption import vault_crypto
 from app.models.audit_log import AuditLog
 from app.models.secret import Secret
+from app.models.secret_version import SecretVersion
 from app.models.team_member import TeamMember
 from app.schemas.secret import (
     SecretCreate,
@@ -17,6 +18,9 @@ from app.schemas.secret import (
     SecretRotate,
     SecretUpdate,
 )
+from app.schemas.secret_log import SecretRollback, SecretVersionResponse
+from app.services.secret_audit_service import SecretAuditService
+from app.services.secret_version_service import SecretVersionService
 
 router = APIRouter()
 
@@ -92,6 +96,7 @@ async def create_secret(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
+    request: Request,
 ) -> Secret:
     """Create a new secret."""
     member = check_team_access(
@@ -128,11 +133,35 @@ async def create_secret(
         expires_at=secret_in.expires_at,
         rotation_schedule=secret_in.rotation_schedule,
         created_by=current_user.id,
+        current_version=1,
     )
     db.add(secret)
-    db.commit()
-    db.refresh(secret)
+    db.flush()  # Get the secret ID without committing
 
+    # Create initial version
+    SecretVersionService.create_version(
+        db=db,
+        secret=secret,
+        encrypted_value=encrypted_value,
+        encryption_version=secret.encryption_version,
+        created_by=current_user.id,
+        change_reason="Initial secret creation",
+    )
+
+    # Log the action using SecretAuditService
+    SecretAuditService.log_action(
+        db=db,
+        team_id=secret_in.team_id,
+        action="create",
+        secret_id=secret.id,
+        secret_name=secret.name,
+        user_id=current_user.id,
+        request=request,
+        version_after=1,
+        change_summary={"name": secret.name, "key_type": secret.key_type},
+    )
+
+    # Keep old audit_logs for backward compatibility
     log_action(
         db,
         team_id=secret_in.team_id,
@@ -153,6 +182,7 @@ async def get_secret(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
+    request: Request,
 ) -> dict[str, Any]:
     """Get a secret with decrypted value."""
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
@@ -174,6 +204,18 @@ async def get_secret(
         secret.encrypted_value, settings.master_key_bytes
     )
 
+    # Log with SecretAuditService
+    SecretAuditService.log_action(
+        db=db,
+        team_id=secret.team_id,
+        action="read",
+        secret_id=secret.id,
+        secret_name=secret.name,
+        user_id=current_user.id,
+        request=request,
+    )
+
+    # Keep old audit_logs for backward compatibility
     log_action(
         db,
         team_id=secret.team_id,
@@ -197,6 +239,7 @@ async def update_secret(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
+    request: Request,
 ) -> Secret:
     """Update a secret."""
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
@@ -214,6 +257,8 @@ async def update_secret(
         )
 
     update_data = secret_in.model_dump(exclude_unset=True)
+    version_before = secret.current_version
+    change_summary: dict[str, str | bool] = {}
 
     # Handle value encryption separately
     if "value" in update_data:
@@ -221,13 +266,38 @@ async def update_secret(
             update_data.pop("value"), settings.master_key_bytes
         )
         secret.encrypted_value = encrypted_value
+        secret.current_version += 1
+        change_summary["value_updated"] = True
+
+        # Create new version
+        SecretVersionService.create_version(
+            db=db,
+            secret=secret,
+            encrypted_value=encrypted_value,
+            encryption_version=secret.encryption_version,
+            created_by=current_user.id,
+            change_reason="Secret value updated",
+        )
 
     for field, value in update_data.items():
         setattr(secret, field, value)
+        change_summary[field] = str(value)
 
-    db.commit()
-    db.refresh(secret)
+    # Log with SecretAuditService
+    SecretAuditService.log_action(
+        db=db,
+        team_id=secret.team_id,
+        action="update",
+        secret_id=secret.id,
+        secret_name=secret.name,
+        user_id=current_user.id,
+        request=request,
+        version_before=version_before,
+        version_after=secret.current_version,
+        change_summary=change_summary,
+    )
 
+    # Keep old audit_logs for backward compatibility
     log_action(
         db,
         team_id=secret.team_id,
@@ -237,6 +307,7 @@ async def update_secret(
         user_id=current_user.id,
     )
     db.commit()
+    db.refresh(secret)
 
     return secret
 
@@ -246,6 +317,7 @@ async def delete_secret(
     secret_id: int,
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
+    request: Request,
 ) -> None:
     """Delete a secret."""
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
@@ -264,15 +336,29 @@ async def delete_secret(
 
     team_id = secret.team_id
     secret_name = secret.name
+    secret_id_value = secret.id
+
+    # Log deletion before deleting (secret_id will become NULL after delete due to CASCADE)
+    SecretAuditService.log_action(
+        db=db,
+        team_id=team_id,
+        action="delete",
+        secret_id=None,  # Will be NULL after deletion
+        secret_name=secret_name,  # Denormalized for audit trail
+        user_id=current_user.id,
+        request=request,
+        change_summary={"name": secret_name},
+    )
 
     db.delete(secret)
 
+    # Keep old audit_logs for backward compatibility
     log_action(
         db,
         team_id=team_id,
         action="delete",
         resource_type="secret",
-        resource_id=secret_id,
+        resource_id=secret_id_value,
         user_id=current_user.id,
         details={"name": secret_name},
     )
@@ -286,6 +372,7 @@ async def rotate_secret(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
+    request: Request,
 ) -> Secret:
     """Rotate a secret with a new value."""
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
@@ -306,13 +393,39 @@ async def rotate_secret(
     encrypted_value = vault_crypto.encrypt_secret(
         rotate_in.new_value, settings.master_key_bytes
     )
+    version_before = secret.current_version
     secret.encrypted_value = encrypted_value
     secret.last_rotated_at = datetime.now(UTC)
     secret.encryption_version += 1
+    secret.current_version += 1
 
-    db.commit()
-    db.refresh(secret)
+    # Create new version for rotation
+    SecretVersionService.create_version(
+        db=db,
+        secret=secret,
+        encrypted_value=encrypted_value,
+        encryption_version=secret.encryption_version,
+        created_by=current_user.id,
+        change_reason="Secret rotated",
+    )
 
+    # Log with SecretAuditService
+    last_rotated = secret.last_rotated_at
+    rotated_at_str = last_rotated.isoformat() if last_rotated is not None else ""
+    SecretAuditService.log_action(
+        db=db,
+        team_id=secret.team_id,
+        action="rotate",
+        secret_id=secret.id,
+        secret_name=secret.name,
+        user_id=current_user.id,
+        request=request,
+        version_before=version_before,
+        version_after=secret.current_version,
+        change_summary={"rotated_at": rotated_at_str},
+    )
+
+    # Keep old audit_logs for backward compatibility
     log_action(
         db,
         team_id=secret.team_id,
@@ -322,5 +435,95 @@ async def rotate_secret(
         user_id=current_user.id,
     )
     db.commit()
+    db.refresh(secret)
 
     return secret
+
+
+@router.get("/{secret_id}/versions", response_model=list[SecretVersionResponse])
+async def get_secret_versions(
+    secret_id: int,
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    limit: int = Query(50, ge=1, le=100),
+) -> list[SecretVersion]:
+    """Get version history for a secret."""
+    secret = db.query(Secret).filter(Secret.id == secret_id).first()
+    if not secret:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Secret not found",
+        )
+
+    member = check_team_access(db, current_user.id, secret.team_id)
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No access to this secret",
+        )
+
+    versions = SecretVersionService.get_version_history(db, secret_id, limit)
+    return versions
+
+
+@router.post("/{secret_id}/rollback", response_model=SecretResponse)
+async def rollback_secret(
+    secret_id: int,
+    rollback_in: SecretRollback,
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    request: Request,
+) -> Secret:
+    """Rollback a secret to a previous version."""
+    secret = db.query(Secret).filter(Secret.id == secret_id).first()
+    if not secret:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Secret not found",
+        )
+
+    member = check_team_access(db, current_user.id, secret.team_id, require_write=True)
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No write access to this secret",
+        )
+
+    try:
+        version_before = secret.current_version
+        old_version, new_version = SecretVersionService.rollback_to_version(
+            db=db,
+            secret=secret,
+            target_version=rollback_in.version,
+            rolled_back_by=current_user.id,
+            reason=rollback_in.reason,
+        )
+
+        # Log the rollback
+        SecretAuditService.log_action(
+            db=db,
+            team_id=secret.team_id,
+            action="rollback",
+            secret_id=secret.id,
+            secret_name=secret.name,
+            user_id=current_user.id,
+            request=request,
+            version_before=version_before,
+            version_after=secret.current_version,
+            change_summary={
+                "rolled_back_from": version_before,
+                "rolled_back_to": rollback_in.version,
+                "reason": rollback_in.reason,
+            },
+        )
+
+        db.commit()
+        db.refresh(secret)
+
+        return secret
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        ) from e
