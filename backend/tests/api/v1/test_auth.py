@@ -64,6 +64,76 @@ class TestRegisterEndpoint:
 
         assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
 
+    def test_register_password_too_short(self, client):
+        """Test that password shorter than 8 characters is rejected."""
+        response = client.post(
+            "/api/v1/auth/register",
+            json={"email": "user@example.com", "password": "Pass1!"},
+        )
+
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert "at least 8 characters" in response.json()["detail"][0]["msg"]
+
+    def test_register_password_too_long(self, client):
+        """Test that password longer than 64 characters is rejected."""
+        long_password = "A1!" + "x" * 62  # 65 characters total
+        response = client.post(
+            "/api/v1/auth/register",
+            json={"email": "user@example.com", "password": long_password},
+        )
+
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert "must not exceed 64 characters" in response.json()["detail"][0]["msg"]
+
+    def test_register_password_missing_uppercase(self, client):
+        """Test that password without uppercase letter is rejected."""
+        response = client.post(
+            "/api/v1/auth/register",
+            json={"email": "user@example.com", "password": "password123!"},
+        )
+
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert "uppercase letter" in response.json()["detail"][0]["msg"]
+
+    def test_register_password_missing_lowercase(self, client):
+        """Test that password without lowercase letter is rejected."""
+        response = client.post(
+            "/api/v1/auth/register",
+            json={"email": "user@example.com", "password": "PASSWORD123!"},
+        )
+
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert "lowercase letter" in response.json()["detail"][0]["msg"]
+
+    def test_register_password_missing_number(self, client):
+        """Test that password without number is rejected."""
+        response = client.post(
+            "/api/v1/auth/register",
+            json={"email": "user@example.com", "password": "Password!"},
+        )
+
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert "number" in response.json()["detail"][0]["msg"]
+
+    def test_register_password_missing_special_char(self, client):
+        """Test that password without special character is rejected."""
+        response = client.post(
+            "/api/v1/auth/register",
+            json={"email": "user@example.com", "password": "Password123"},
+        )
+
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+        assert "special character" in response.json()["detail"][0]["msg"]
+
+    def test_register_password_all_requirements_met(self, client, db_session):
+        """Test that password meeting all requirements is accepted."""
+        response = client.post(
+            "/api/v1/auth/register",
+            json={"email": "user@example.com", "password": "ValidPass123!"},
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+
 
 class TestLoginEndpoint:
     """Test user login endpoint."""

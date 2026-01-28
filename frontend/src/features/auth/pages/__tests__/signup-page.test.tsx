@@ -189,7 +189,7 @@ describe("SignupPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/password must contain characters from at least 3/i)
+          screen.getByText(/password must contain all of the following/i)
         ).toBeInTheDocument();
       });
     });
