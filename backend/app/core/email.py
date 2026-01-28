@@ -51,7 +51,7 @@ class EmailService:
 
 
 def get_email_service(
-    settings: Annotated[Settings, Depends(get_settings)]
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> EmailService:
     """Get email service instance."""
     return EmailService(settings)

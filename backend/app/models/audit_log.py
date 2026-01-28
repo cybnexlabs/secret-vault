@@ -2,18 +2,33 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.types import JSON, TypeDecorator
+from sqlalchemy.types import JSON, TypeDecorator, TypeEngine
 
 from app.db.base import Base
+
+
+class JSONType(TypeDecorator[dict[str, Any]]):
+    """Platform-independent JSON type that uses JSONB for PostgreSQL and JSON for others."""
+
+    impl = JSON
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[dict[str, Any]]:
+        if dialect.name == "postgresql":
+            from sqlalchemy.dialects.postgresql import JSONB
+
+            return dialect.type_descriptor(JSONB())
+        return dialect.type_descriptor(JSON())
+
 
 if TYPE_CHECKING:
     from app.models.team import Team
     from app.models.user import User
 
 
-class JSONBCompat(TypeDecorator):
+class JSONBCompat(TypeDecorator[dict[str, Any]]):
     """Platform-independent JSONB type.
 
     Uses JSONB on PostgreSQL and JSON on other databases like SQLite.
@@ -22,8 +37,10 @@ class JSONBCompat(TypeDecorator):
     impl = JSON
     cache_ok = True
 
-    def load_dialect_impl(self, dialect):
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[dict[str, Any]]:
         if dialect.name == "postgresql":
+            from sqlalchemy.dialects.postgresql import JSONB
+
             return dialect.type_descriptor(JSONB())
         else:
             return dialect.type_descriptor(JSON())
@@ -46,7 +63,7 @@ class AuditLog(Base):
     ip_address: Mapped[str | None] = mapped_column(String(50), nullable=True)
     user_agent: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str | None] = mapped_column(String(50), nullable=True)
-    details: Mapped[dict[str, Any] | None] = mapped_column(JSONBCompat, nullable=True)
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

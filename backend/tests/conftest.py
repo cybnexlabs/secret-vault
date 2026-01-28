@@ -1,6 +1,14 @@
 import os
+from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
+
+# Load .env.test before importing app modules
+env_test_path = Path(__file__).parent.parent / ".env.test"
+if env_test_path.exists():
+    load_dotenv(env_test_path, override=True)
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker

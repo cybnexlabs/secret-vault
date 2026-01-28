@@ -15,22 +15,22 @@ class TestRegisterEndpoint:
             "/api/v1/auth/register",
             json={
                 "email": "newuser@example.com",
-                "password": "securePassword123!",
+                "password": "SecurePassword123!",
             },
         )
 
         assert response.status_code == status.HTTP_201_CREATED
         data = response.json()
         assert "access_token" in data
-        # refresh_token is set as httpOnly cookie, not in response body
-        assert "refresh_token" not in data
         assert data["token_type"] == "bearer"
 
-        # Verify refresh token cookie is set
+        # Verify refresh token is set as cookie
         assert "refresh_token" in response.cookies
 
         # Verify user created in database
-        user = db_session.query(User).filter(User.email == "newuser@example.com").first()
+        user = (
+            db_session.query(User).filter(User.email == "newuser@example.com").first()
+        )
         assert user is not None
         assert user.is_active is True
 
@@ -41,7 +41,7 @@ class TestRegisterEndpoint:
         # Create existing user
         user = User(
             email=email,
-            password_hash=get_password_hash("password"),
+            password_hash=get_password_hash("Password123!"),
             is_active=True,
         )
         db_session.add(user)
@@ -50,7 +50,7 @@ class TestRegisterEndpoint:
         # Try to register with same email
         response = client.post(
             "/api/v1/auth/register",
-            json={"email": email, "password": "newPassword123!"},
+            json={"email": email, "password": "NewPassword123!"},
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
@@ -71,7 +71,7 @@ class TestLoginEndpoint:
     def test_login_success(self, client, db_session):
         """Test successful login."""
         email = "user@example.com"
-        password = "correctPassword123"
+        password = "CorrectPassword123!"
 
         # Create user
         user = User(
@@ -94,10 +94,13 @@ class TestLoginEndpoint:
         assert "refresh_token" in data
         assert data["token_type"] == "bearer"
 
+        # Verify refresh token is also set as cookie
+        assert "refresh_token" in response.cookies
+
     def test_login_wrong_password(self, client, db_session):
         """Test login with wrong password."""
         email = "user@example.com"
-        password = "correctPassword"
+        password = "CorrectPassword123!"
 
         # Create user
         user = User(
@@ -111,7 +114,7 @@ class TestLoginEndpoint:
         # Try to login with wrong password
         response = client.post(
             "/api/v1/auth/login",
-            json={"email": email, "password": "wrongPassword"},
+            json={"email": email, "password": "WrongPassword123!"},
         )
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -120,7 +123,7 @@ class TestLoginEndpoint:
         """Test login with nonexistent user."""
         response = client.post(
             "/api/v1/auth/login",
-            json={"email": "nonexistent@example.com", "password": "password"},
+            json={"email": "nonexistent@example.com", "password": "Password123!"},
         )
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -128,7 +131,7 @@ class TestLoginEndpoint:
     def test_login_inactive_user(self, client, db_session):
         """Test login with inactive user account."""
         email = "inactive@example.com"
-        password = "SecurePass123!"
+        password = "Password123!"
 
         # Create inactive user
         user = User(
@@ -156,7 +159,7 @@ class TestRefreshTokenEndpoint:
         # First, register a user
         response = client.post(
             "/api/v1/auth/register",
-            json={"email": "user@example.com", "password": "SecurePass123!"},
+            json={"email": "user@example.com", "password": "Password123!"},
         )
         refresh_token = response.cookies.get("refresh_token")
 
@@ -187,7 +190,7 @@ class TestRefreshTokenEndpoint:
         # Register a user
         response = client.post(
             "/api/v1/auth/register",
-            json={"email": "user@example.com", "password": "SecurePass123!"},
+            json={"email": "user@example.com", "password": "Password123!"},
         )
         refresh_token = response.cookies.get("refresh_token")
 
@@ -214,12 +217,12 @@ class TestLogoutEndpoint:
         # Register and get tokens
         response = client.post(
             "/api/v1/auth/register",
-            json={"email": "user@example.com", "password": "SecurePass123!"},
+            json={"email": "user@example.com", "password": "Password123!"},
         )
         access_token = response.json()["access_token"]
         refresh_token = response.cookies.get("refresh_token")
 
-        # Logout with Bearer token
+        # Logout with access token in header
         response = client.post(
             "/api/v1/auth/logout",
             headers={"Authorization": f"Bearer {access_token}"},

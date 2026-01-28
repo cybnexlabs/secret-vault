@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     secret_key: str
 
     # Database
-    database_url: str
+    database_url: str  # Changed from PostgresDsn to str to allow SQLite for testing
 
     # JWT
     jwt_secret_key: str

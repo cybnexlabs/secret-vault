@@ -160,7 +160,9 @@ class TestRefreshToken:
         # Should be in the future
         assert expiration > datetime.now(UTC)
         # Should be approximately 7 days from now
-        expected = datetime.now(UTC) + timedelta(days=settings.jwt_refresh_token_expire_days)
+        expected = datetime.now(UTC) + timedelta(
+            days=settings.jwt_refresh_token_expire_days
+        )
         assert abs((expiration - expected).total_seconds()) < 5
 
 

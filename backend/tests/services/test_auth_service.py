@@ -21,11 +21,11 @@ class TestAuthServiceRateLimit:
         """Test that rate limit allows requests under the limit."""
         settings = Settings(
             secret_key="test",
-            database_url="sqlite:///:memory:",
+            database_url="postgresql://test:test@localhost:5432/test",
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
             max_login_attempts=5,
             login_attempt_window_minutes=15,
@@ -51,7 +51,7 @@ class TestAuthServiceRateLimit:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
             max_login_attempts=5,
             login_attempt_window_minutes=15,
@@ -80,7 +80,7 @@ class TestAuthServiceRateLimit:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
             max_login_attempts=5,
             login_attempt_window_minutes=15,
@@ -113,7 +113,7 @@ class TestAuthServiceRateLimit:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
             max_login_attempts=5,
             login_attempt_window_minutes=15,
@@ -144,7 +144,7 @@ class TestAuthServiceRegister:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -176,7 +176,7 @@ class TestAuthServiceRegister:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -206,7 +206,7 @@ class TestAuthServiceAuthenticate:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -239,7 +239,7 @@ class TestAuthServiceAuthenticate:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -269,7 +269,7 @@ class TestAuthServiceAuthenticate:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -288,7 +288,7 @@ class TestAuthServiceAuthenticate:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -322,7 +322,7 @@ class TestAuthServiceRefreshToken:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -362,7 +362,7 @@ class TestAuthServiceRefreshToken:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -380,7 +380,7 @@ class TestAuthServiceRefreshToken:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -414,7 +414,7 @@ class TestAuthServiceRefreshToken:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -452,7 +452,7 @@ class TestAuthServicePasswordReset:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -486,7 +486,7 @@ class TestAuthServicePasswordReset:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -504,7 +504,7 @@ class TestAuthServicePasswordReset:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -551,7 +551,7 @@ class TestAuthServicePasswordReset:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
@@ -569,7 +569,7 @@ class TestAuthServicePasswordReset:
             jwt_secret_key="test",
             github_client_id="test",
             github_client_secret="test",
-            github_redirect_uri="test",
+            github_redirect_uri="http://localhost:3000/callback",
             master_key="0" * 64,
         )
         service = AuthService(db_session, settings)
