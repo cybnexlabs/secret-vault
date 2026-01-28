@@ -18,6 +18,8 @@ export const API_ENDPOINTS = {
   SECRET_BY_ID: (id: number) => `/secrets/${id}`,
   SECRET_DECRYPT: (id: number) => `/secrets/${id}/decrypt`,
   SECRET_ROTATE: (id: number) => `/secrets/${id}/rotate`,
+  SECRET_VERSIONS: (id: number) => `/secrets/${id}/versions`,
+  SECRET_ROLLBACK: (id: number) => `/secrets/${id}/rollback`,
 
   // Teams
   TEAMS: "/teams",
@@ -27,4 +29,9 @@ export const API_ENDPOINTS = {
 
   // Audit Logs
   AUDIT_LOGS: "/audit_logs",
+
+  // Secret Logs
+  SECRET_LOGS: "/secret-logs",
+  SECRET_LOGS_EXPORT: "/secret-logs/export",
+  SECRET_LOGS_VERIFY_CHAIN: "/secret-logs/verify-chain",
 } as const;

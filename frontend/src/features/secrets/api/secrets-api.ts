@@ -17,4 +17,36 @@ export const secretsApi = {
 
   rotate: (id: number, newValue: string) =>
     apiClient.post(API_ENDPOINTS.SECRET_ROTATE(id), { new_value: newValue }),
+
+  // Version management
+  getVersions: (id: number, limit?: number) =>
+    apiClient.get(API_ENDPOINTS.SECRET_VERSIONS(id), { params: { limit } }),
+
+  rollback: (id: number, version: number, reason?: string) =>
+    apiClient.post(API_ENDPOINTS.SECRET_ROLLBACK(id), { version, reason }),
+
+  // Secret logs
+  getLogs: (params: {
+    team_id: number;
+    secret_id?: number;
+    action?: string;
+    user_id?: number;
+    start_date?: string;
+    end_date?: string;
+    skip?: number;
+    limit?: number;
+  }) => apiClient.get(API_ENDPOINTS.SECRET_LOGS, { params }),
+
+  exportLogs: (params: {
+    team_id: number;
+    format?: "json" | "csv" | "siem";
+    secret_id?: number;
+    action?: string;
+    start_date?: string;
+    end_date?: string;
+    limit?: number;
+  }) => apiClient.get(API_ENDPOINTS.SECRET_LOGS_EXPORT, { params }),
+
+  verifyHashChain: (teamId: number) =>
+    apiClient.get(API_ENDPOINTS.SECRET_LOGS_VERIFY_CHAIN, { params: { team_id: teamId } }),
 };

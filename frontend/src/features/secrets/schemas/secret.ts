@@ -50,8 +50,46 @@ export const SecretFormSchema = z.object({
   }),
 });
 
+export const SecretVersionSchema = z.object({
+  id: z.number(),
+  secret_id: z.number(),
+  version: z.number(),
+  value_hash: z.string(),
+  encryption_version: z.number(),
+  created_by: z.number().nullable(),
+  created_at: z.string(),
+  change_reason: z.string().nullable(),
+  rolled_back_at: z.string().nullable(),
+  rolled_back_by: z.number().nullable(),
+});
+
+export const SecretLogSchema = z.object({
+  id: z.number(),
+  secret_id: z.number().nullable(),
+  secret_name: z.string().nullable(),
+  team_id: z.number(),
+  user_id: z.number().nullable(),
+  action: z.string(),
+  ip_address: z.string().nullable(),
+  user_agent: z.string().nullable(),
+  geo_country: z.string().nullable(),
+  geo_city: z.string().nullable(),
+  compliance_tags: z.record(z.any()).nullable(),
+  retention_until: z.string().nullable(),
+  previous_hash: z.string().nullable(),
+  log_hash: z.string(),
+  version_before: z.number().nullable(),
+  version_after: z.number().nullable(),
+  change_summary: z.record(z.any()).nullable(),
+  status: z.string(),
+  error_message: z.string().nullable(),
+  created_at: z.string(),
+});
+
 export type SecretFormValues = z.infer<typeof SecretFormSchema>;
 export type SecretCreate = z.infer<typeof SecretCreateSchema>;
 export type SecretUpdate = z.infer<typeof SecretUpdateSchema>;
 export type SecretResponse = z.infer<typeof SecretResponseSchema>;
 export type SecretDecrypted = z.infer<typeof SecretDecryptedSchema>;
+export type SecretVersion = z.infer<typeof SecretVersionSchema>;
+export type SecretLog = z.infer<typeof SecretLogSchema>;

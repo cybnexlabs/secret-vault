@@ -12,6 +12,10 @@ import { useSecret, useDecryptSecret, useDeleteSecret } from "@/features/secrets
 import { ErrorAlert } from "@/components/common/error-alert";
 import { parseApiError } from "@/lib/error-helpers";
 import { formatRelativeTime } from "@/lib/format-helpers";
+import { EditSecretModal } from "@/features/secrets/components/edit-secret-modal";
+import { RotateSecretModal } from "@/features/secrets/components/rotate-secret-modal";
+import { VersionHistory } from "@/features/secrets/components/version-history";
+import { SecretAccessLog } from "@/features/secrets/components/secret-access-log";
 
 export function SecretDetailPage() {
   const navigate = useNavigate();
@@ -23,6 +27,8 @@ export function SecretDetailPage() {
   const deleteSecretMutation = useDeleteSecret();
 
   const [isRevealed, setIsRevealed] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [rotateModalOpen, setRotateModalOpen] = useState(false);
 
   useEffect(() => {
     if (isRevealed) {
@@ -57,7 +63,11 @@ export function SecretDetailPage() {
   };
 
   const handleRotate = () => {
-    toast.info("Secret rotation feature coming soon");
+    setRotateModalOpen(true);
+  };
+
+  const handleEdit = () => {
+    setEditModalOpen(true);
   };
 
   const handleDelete = () => {
@@ -141,7 +151,7 @@ export function SecretDetailPage() {
               <Badge className="bg-accent text-accent-foreground">Active</Badge>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="ghost" size="sm" disabled>
+              <Button variant="ghost" size="sm" onClick={handleEdit}>
                 <Edit className="mr-2 h-4 w-4" />
                 <span className="hidden sm:inline">Edit</span>
               </Button>
@@ -170,9 +180,8 @@ export function SecretDetailPage() {
       <Tabs defaultValue="overview" className="w-full">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="access-log" disabled>
-            Access Log
-          </TabsTrigger>
+          <TabsTrigger value="version-history">Version History</TabsTrigger>
+          <TabsTrigger value="access-log">Access Log</TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
@@ -276,13 +285,33 @@ export function SecretDetailPage() {
           </div>
         </TabsContent>
 
+        {/* Version History Tab */}
+        <TabsContent value="version-history" className="mt-6">
+          <VersionHistory secretId={secretId} />
+        </TabsContent>
+
         {/* Access Log Tab */}
         <TabsContent value="access-log" className="mt-6">
-          <div className="border-border bg-card rounded-lg border p-8 text-center">
-            <p className="text-muted-foreground">Access logs coming soon</p>
-          </div>
+          <SecretAccessLog secretId={secretId} />
         </TabsContent>
       </Tabs>
+
+      {/* Modals */}
+      {secret?.data && (
+        <>
+          <EditSecretModal
+            secret={secret.data}
+            open={editModalOpen}
+            onOpenChange={setEditModalOpen}
+          />
+          <RotateSecretModal
+            secretId={secretId}
+            secretName={secret.data.key}
+            open={rotateModalOpen}
+            onOpenChange={setRotateModalOpen}
+          />
+        </>
+      )}
     </div>
   );
 }
