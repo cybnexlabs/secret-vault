@@ -1,7 +1,6 @@
 """Tests for authentication service."""
 
 from datetime import UTC, datetime, timedelta
-from unittest.mock import Mock
 
 import pytest
 from fastapi import HTTPException
@@ -334,11 +333,12 @@ class TestAuthServiceRefreshToken:
         db_session.commit()
 
         # Create valid refresh token
+        # Use naive datetime since SQLite doesn't preserve timezone info
         token_str = "valid_refresh_token"
         refresh_token = RefreshToken(
             user_id=user.id,
             token=token_str,
-            expires_at=datetime.now(UTC) + timedelta(days=7),
+            expires_at=datetime.now(UTC).replace(tzinfo=None) + timedelta(days=7),
         )
         db_session.add(refresh_token)
         db_session.commit()
@@ -391,11 +391,12 @@ class TestAuthServiceRefreshToken:
         db_session.commit()
 
         # Create expired refresh token
+        # Use naive datetime since SQLite doesn't preserve timezone info
         token_str = "expired_token"
         refresh_token = RefreshToken(
             user_id=user.id,
             token=token_str,
-            expires_at=datetime.now(UTC) - timedelta(days=1),  # Expired
+            expires_at=datetime.now(UTC).replace(tzinfo=None) - timedelta(days=1),  # Expired
         )
         db_session.add(refresh_token)
         db_session.commit()
@@ -518,11 +519,12 @@ class TestAuthServicePasswordReset:
         db_session.commit()
 
         # Create reset token
+        # Use naive datetime since SQLite doesn't preserve timezone info
         token_str = "reset_token"
         reset_token = PasswordResetToken(
             user_id=user.id,
             token=token_str,
-            expires_at=datetime.now(UTC) + timedelta(hours=1),
+            expires_at=datetime.now(UTC).replace(tzinfo=None) + timedelta(hours=1),
         )
         db_session.add(reset_token)
         db_session.commit()

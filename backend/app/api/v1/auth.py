@@ -341,7 +341,7 @@ async def refresh_token(
 
 @router.post("/forgot-password", response_model=ForgotPasswordResponse)
 async def forgot_password(
-    request: ForgotPasswordRequest,
+    request_data: ForgotPasswordRequest,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
     email_service: Annotated[EmailService, Depends(get_email_service)],
@@ -349,13 +349,13 @@ async def forgot_password(
     """Initiate password reset process."""
     auth_service = AuthService(db, settings)
 
-    reset_token = auth_service.initiate_password_reset(email=request.email)
+    reset_token = auth_service.initiate_password_reset(email=request_data.email)
 
     if reset_token:
         # Send password reset email
         reset_url = f"{settings.frontend_url}/change-password"
         await email_service.send_password_reset_email(
-            email=request.email,
+            email=request_data.email,
             reset_token=reset_token,
             reset_url=reset_url,
         )
