@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.7.2](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.7.1...secret-vault-v0.7.2) (2026-01-28)
+
+
+### Bug Fixes
+
+* backend tests ([039a3e2](https://github.com/cybnexlabs/secret-vault/commit/039a3e2615cae0974fa35889f71909172fa1c1a2))
+* **backend:** change formatting ([0c9346c](https://github.com/cybnexlabs/secret-vault/commit/0c9346c2dc9b939e2a5f6ebefca9239ad59e7518))
+* **backend:** formatting issue ([6b8bb93](https://github.com/cybnexlabs/secret-vault/commit/6b8bb93344177c9268ee366392734161cb2aa39a))
+* **backend:** rebase tests fixes from copilot ([940f9ce](https://github.com/cybnexlabs/secret-vault/commit/940f9ce26a22cf94b323bf8be009606b06fd54b6))
+* remove .env.test from root .gitignore ([8d4d794](https://github.com/cybnexlabs/secret-vault/commit/8d4d794ee0473a1323a1788398be4ec02d0e87f1))
+* remove redundant github workflow ([6dbf875](https://github.com/cybnexlabs/secret-vault/commit/6dbf8758228f3c40785f941e8b02fa70fd4275e4))
+
 ## [0.7.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.7.0...secret-vault-v0.7.1) (2026-01-28)
 
 
