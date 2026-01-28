@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import audit_logs, auth, secret_logs, secrets, teams
+from app.api.v1 import audit_logs, auth, secret_logs, secrets, teams, users
 
 api_router = APIRouter()
 
@@ -11,3 +11,4 @@ api_router.include_router(audit_logs.router, prefix="/audit-logs", tags=["audit-
 api_router.include_router(
     secret_logs.router, prefix="/secret-logs", tags=["secret-logs"]
 )
+api_router.include_router(users.router, prefix="/users", tags=["users"])
