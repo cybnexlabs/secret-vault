@@ -12,6 +12,8 @@ export const API_ENDPOINTS = {
   // Users
   USERS: "/users",
   USER_BY_ID: (id: number) => `/users/${id}`,
+  USERS_ME: "/users/me",
+  USERS_ME_PASSWORD: "/users/me/password",
 
   // Secrets
   SECRETS: "/secrets",

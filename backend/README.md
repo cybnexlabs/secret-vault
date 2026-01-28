@@ -148,41 +148,123 @@ Once the server is running:
 
 ## API Endpoints
 
-### Authentication
+### Quick Reference Table
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| **Authentication** |
+| POST | `/api/v1/auth/register` | Register new user | No |
+| POST | `/api/v1/auth/login` | Login with credentials | No |
+| POST | `/api/v1/auth/refresh` | Refresh access token | Refresh token |
+| POST | `/api/v1/auth/forgot-password` | Request password reset | No |
+| POST | `/api/v1/auth/reset-password` | Reset password with token | No |
+| POST | `/api/v1/auth/revoke` | Revoke refresh token | Yes |
+| POST | `/api/v1/auth/logout` | Logout (revoke all tokens) | Yes |
+| POST | `/api/v1/auth/github` | GitHub OAuth login | No |
+| GET | `/api/v1/auth/me` | Get current user info | Yes |
+| **Users** |
+| GET | `/api/v1/users/me` | Get extended profile | Yes |
+| PUT | `/api/v1/users/me` | Update profile | Yes |
+| PUT | `/api/v1/users/me/password` | Change password | Yes |
+| DELETE | `/api/v1/users/me` | Delete account | Yes |
+| **Secrets** |
+| GET | `/api/v1/secrets` | List all secrets | Yes |
+| POST | `/api/v1/secrets` | Create secret | Yes |
+| GET | `/api/v1/secrets/{id}` | Get secret (decrypted) | Yes (team member) |
+| PUT | `/api/v1/secrets/{id}` | Update secret | Yes (team member) |
+| DELETE | `/api/v1/secrets/{id}` | Delete secret | Yes (team member) |
+| POST | `/api/v1/secrets/{id}/rotate` | Rotate secret | Yes (team member) |
+| **Teams** |
+| GET | `/api/v1/teams` | List teams | Yes |
+| POST | `/api/v1/teams` | Create team | Yes |
+| GET | `/api/v1/teams/{id}` | Get team details | Yes (team member) |
+| PUT | `/api/v1/teams/{id}` | Update team | Yes (owner/admin) |
+| POST | `/api/v1/teams/{id}/members` | Add team member | Yes (owner/admin) |
+| DELETE | `/api/v1/teams/{id}/members/{user_id}` | Remove member | Yes (owner/admin) |
+| **Audit Logs** |
+| GET | `/api/v1/audit-logs` | List audit logs | Yes (admin) |
+| GET | `/api/v1/audit-logs/{secret_id}` | Secret-specific logs | Yes (team member) |
+
+### Planned Endpoints (Implementation in Progress)
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| **Secret Versioning** |
+| GET | `/api/v1/secrets/{id}/versions` | Get version history | Yes (team member) |
+| POST | `/api/v1/secrets/{id}/rollback` | Rollback to version | Yes (team member) |
+| **Secret Logs** |
+| GET | `/api/v1/secret-logs` | List secret logs | Yes (admin) |
+| GET | `/api/v1/secret-logs/export` | Export logs (CSV/JSON/SIEM) | Yes (admin) |
+| GET | `/api/v1/secret-logs/verify-chain` | Verify log integrity | Yes (admin) |
+
+---
+
+### Authentication (`/api/v1/auth`)
 
 #### Email/Password Authentication
-- `POST /api/v1/auth/register` - Register new user with email/password
-- `POST /api/v1/auth/login` - Login with email/password
-- `POST /api/v1/auth/refresh` - Refresh access token using refresh token
-- `POST /api/v1/auth/forgot-password` - Request password reset email
-- `POST /api/v1/auth/reset-password` - Reset password with token
-- `POST /api/v1/auth/revoke` - Revoke a specific refresh token
-- `POST /api/v1/auth/logout` - Logout (revoke all refresh tokens)
+- `POST /register` - Register new user with email/password
+- `POST /login` - Login with email/password (returns access + refresh tokens)
+- `POST /refresh` - Refresh access token using refresh token
+- `POST /forgot-password` - Request password reset email
+- `POST /reset-password` - Reset password with token from email
+- `POST /revoke` - Revoke a specific refresh token
+- `POST /logout` - Logout (revoke all refresh tokens for current user)
 
 #### OAuth Authentication
-- `POST /api/v1/auth/github` - GitHub OAuth login
+- `POST /github` - GitHub OAuth login
 
 #### User Info
-- `GET /api/v1/auth/me` - Get current authenticated user info
+- `GET /me` - Get current authenticated user info
 
-### Secrets
-- `GET /api/v1/secrets` - List secrets
-- `POST /api/v1/secrets` - Create secret
-- `GET /api/v1/secrets/{id}` - Get secret (decrypted)
-- `PUT /api/v1/secrets/{id}` - Update secret
-- `DELETE /api/v1/secrets/{id}` - Delete secret
-- `POST /api/v1/secrets/{id}/rotate` - Rotate secret
+### Users (`/api/v1/users`)
+- `GET /me` - Get current user's extended profile (includes team count)
+- `PUT /me` - Update current user's profile (github_username, avatar_url)
+- `PUT /me/password` - Change password (requires current password verification)
+- `DELETE /me` - Delete (soft delete) user account (requires password + confirmation)
 
-### Teams
-- `GET /api/v1/teams` - List teams
-- `POST /api/v1/teams` - Create team
-- `GET /api/v1/teams/{id}` - Team details
-- `POST /api/v1/teams/{id}/members` - Add member
-- `DELETE /api/v1/teams/{id}/members/{user_id}` - Remove member
+### Secrets (`/api/v1/secrets`)
 
-### Audit Logs
-- `GET /api/v1/audit-logs` - List audit logs (admin)
-- `GET /api/v1/audit-logs/{secret_id}` - Logs for secret
+#### CRUD Operations
+- `GET /` - List all secrets for user's teams
+- `POST /` - Create a new secret (encrypted)
+- `GET /{id}` - Get secret details (decrypted value)
+- `PUT /{id}` - Update secret (creates new version)
+- `DELETE /{id}` - Delete secret permanently
+
+#### Secret Operations
+- `POST /{id}/rotate` - Rotate secret value (generates new version)
+
+#### Versioning (Planned)
+- `GET /{id}/versions` - Get version history for secret
+- `POST /{id}/rollback` - Rollback secret to specific version
+
+### Teams (`/api/v1/teams`)
+
+#### Team Management
+- `GET /` - List all teams for current user
+- `POST /` - Create new team (creator becomes owner)
+- `GET /{id}` - Get team details with members list
+- `PUT /{id}` - Update team name (owner/admin only)
+
+#### Team Members
+- `POST /{id}/members` - Add member to team (owner/admin only)
+- `DELETE /{id}/members/{user_id}` - Remove member from team (owner/admin only)
+
+### Audit Logs (`/api/v1/audit-logs`)
+- `GET /` - List audit logs for team (admin only, query params: team_id, skip, limit)
+- `GET /{secret_id}` - Get audit logs for specific secret (team member access)
+
+### Secret Logs (`/api/v1/secret-logs`) - Planned
+
+#### Log Retrieval
+- `GET /` - List secret-specific logs with filtering (admin only)
+  - Query params: `team_id`, `secret_id`, `action`, `start_date`, `end_date`, `skip`, `limit`
+- `GET /export` - Export secret logs in various formats (admin only)
+  - Query params: `team_id`, `format` (csv/json/siem), `start_date`, `end_date`
+
+#### Log Verification
+- `GET /verify-chain` - Verify cryptographic hash chain integrity (admin only)
+  - Query params: `team_id`
 
 ## Database Migrations
 

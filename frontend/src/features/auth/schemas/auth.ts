@@ -1,31 +1,13 @@
 import { z } from "zod";
 import { emailSchema } from "@/lib/zod-helpers";
+import {
+  passwordSchema,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MAX_LENGTH,
+} from "@/features/shared/schemas/password";
 
-// NIST Password Requirements Constants
-export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 64;
-
-const passwordSchema = z
-  .string()
-  .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
-  .max(PASSWORD_MAX_LENGTH, `Password must not exceed ${PASSWORD_MAX_LENGTH} characters`)
-  .refine(
-    (password) => {
-      const hasUpperCase = /[A-Z]/.test(password);
-      const hasLowerCase = /[a-z]/.test(password);
-      const hasNumber = /\d/.test(password);
-      const hasSpecialChar = /[!@#$%^&*\-_+=]/.test(password);
-
-      const charClassCount = [hasUpperCase, hasLowerCase, hasNumber, hasSpecialChar].filter(
-        Boolean
-      ).length;
-      return charClassCount >= 3;
-    },
-    {
-      message:
-        "Password must contain characters from at least 3 of the following: uppercase letters, lowercase letters, numbers, special characters (!@#$%^&*-_+=)",
-    }
-  );
+// Re-export for backwards compatibility
+export { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH };
 
 export const TokenSchema = z.object({
   access_token: z.string(),
