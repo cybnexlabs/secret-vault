@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.2.1...secretvault-backend-v0.3.0) (2026-01-28)
+
+
+### Features
+
+* **backend:** Add OAuth authorize endpoint and CSRF state validation ([f6e53a0](https://github.com/cybnexlabs/secret-vault/commit/f6e53a073c7ffa40e35b144d4e20b091488d35df))
+
+
+### Bug Fixes
+
+* Address code review feedback - prevent infinite loop and add cleanup ([7077021](https://github.com/cybnexlabs/secret-vault/commit/7077021d01166ef356100724a6f07520f9b11fe4))
+* **backend:** Use timezone-aware datetime to avoid deprecation warning ([59697b6](https://github.com/cybnexlabs/secret-vault/commit/59697b6cdca88673a7f6eb5b2f7975807ab76c9b))
+
 ## [0.2.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.2.0...secretvault-backend-v0.2.1) (2026-01-26)
 
 
