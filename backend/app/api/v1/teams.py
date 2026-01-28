@@ -11,6 +11,7 @@ from app.schemas.team import (
     TeamCreate,
     TeamMemberCreate,
     TeamMemberResponse,
+    TeamMemberUpdate,
     TeamResponse,
     TeamUpdate,
     TeamWithMembers,
@@ -131,6 +132,58 @@ async def update_team(
     return team
 
 
+@router.delete("/{team_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_team(
+    team_id: int,
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+) -> None:
+    """Delete a team (owner only)."""
+    team = db.query(Team).filter(Team.id == team_id).first()
+    if not team:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Team not found",
+        )
+
+    if team.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the team owner can delete the team",
+        )
+
+    db.delete(team)
+    db.commit()
+
+
+@router.get("/{team_id}/members", response_model=list[TeamMemberResponse])
+async def list_team_members(
+    team_id: int,
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+) -> list[TeamMember]:
+    """List all members of a team."""
+    team = db.query(Team).filter(Team.id == team_id).first()
+    if not team:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Team not found",
+        )
+
+    member = (
+        db.query(TeamMember)
+        .filter(TeamMember.team_id == team_id, TeamMember.user_id == current_user.id)
+        .first()
+    )
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a member of this team",
+        )
+
+    return db.query(TeamMember).filter(TeamMember.team_id == team_id).all()
+
+
 @router.post(
     "/{team_id}/members",
     response_model=TeamMemberResponse,
@@ -245,3 +298,57 @@ async def remove_team_member(
 
     db.delete(member)
     db.commit()
+
+
+@router.put("/{team_id}/members/{user_id}", response_model=TeamMemberResponse)
+async def update_team_member(
+    team_id: int,
+    user_id: int,
+    member_in: TeamMemberUpdate,
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+) -> TeamMember:
+    """Update a team member's role (admin/owner only)."""
+    team = db.query(Team).filter(Team.id == team_id).first()
+    if not team:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Team not found",
+        )
+
+    # Check admin access
+    current_member = (
+        db.query(TeamMember)
+        .filter(TeamMember.team_id == team_id, TeamMember.user_id == current_user.id)
+        .first()
+    )
+    if not current_member or (
+        current_member.role != "admin" and team.owner_id != current_user.id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+
+    # Cannot change owner's role
+    if user_id == team.owner_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot change team owner's role",
+        )
+
+    member = (
+        db.query(TeamMember)
+        .filter(TeamMember.team_id == team_id, TeamMember.user_id == user_id)
+        .first()
+    )
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Member not found",
+        )
+
+    member.role = member_in.role.value
+    db.commit()
+    db.refresh(member)
+    return member
