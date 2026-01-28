@@ -1,6 +1,9 @@
 import logging
+from typing import Annotated
 
-from app.config import Settings
+from fastapi import Depends
+
+from app.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +50,8 @@ class EmailService:
         return True
 
 
-def get_email_service(settings: Settings) -> EmailService:
+def get_email_service(
+    settings: Annotated[Settings, Depends(get_settings)]
+) -> EmailService:
     """Get email service instance."""
     return EmailService(settings)

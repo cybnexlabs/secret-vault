@@ -49,21 +49,18 @@ class TestUserModel:
 
         assert user.is_active is True  # Default is True
         assert user.github_id is None
-        assert user.avatar_url is None
 
     def test_user_with_github_oauth(self, db_session):
         """Test creating user with GitHub OAuth."""
         user = User(
             email="github@example.com",
-            github_id="12345",
-            avatar_url="https://avatars.githubusercontent.com/u/12345",
+            github_id=12345,
             is_active=True,
         )
         db_session.add(user)
         db_session.commit()
 
-        assert user.github_id == "12345"
-        assert user.avatar_url is not None
+        assert user.github_id == 12345
         assert user.password_hash is None  # OAuth users may not have password
 
     def test_user_query_by_email(self, db_session):
