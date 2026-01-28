@@ -35,8 +35,10 @@ import {
   useTeam,
   useTeamMembers,
   useUpdateTeam,
+  useDeleteTeam,
   useAddTeamMember,
   useRemoveTeamMember,
+  useUpdateTeamMember,
 } from "@/features/teams/hooks/use-teams";
 import type { TeamMemberResponse } from "@/features/teams/schemas/team";
 import { ErrorAlert } from "@/components/common/error-alert";
@@ -54,13 +56,16 @@ export function TeamDetailPage() {
     error: membersError,
   } = useTeamMembers(teamId);
   const updateTeamMutation = useUpdateTeam(teamId);
+  const deleteTeamMutation = useDeleteTeam();
   const addMemberMutation = useAddTeamMember(teamId);
   const removeMemberMutation = useRemoveTeamMember(teamId);
+  const updateMemberMutation = useUpdateTeamMember(teamId);
 
   const team = teamData;
   const members = membersData?.data || [];
 
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [inviteUserId, setInviteUserId] = useState("");
   const [inviteRole, setInviteRole] = useState<"admin" | "developer" | "viewer">("developer");
   const [teamName, setTeamName] = useState("");
@@ -102,8 +107,31 @@ export function TeamDetailPage() {
     });
   };
 
-  const handleRoleChange = () => {
-    toast.info("Role update feature coming soon");
+  const handleRoleChange = (userId: number, newRole: string) => {
+    updateMemberMutation.mutate(
+      { userId, role: newRole },
+      {
+        onSuccess: () => {
+          toast.success("Member role updated");
+        },
+        onError: (error) => {
+          toast.error(parseApiError(error));
+        },
+      }
+    );
+  };
+
+  const handleDeleteTeam = () => {
+    deleteTeamMutation.mutate(teamId, {
+      onSuccess: () => {
+        toast.success("Team deleted successfully");
+        navigate(ROUTES.TEAMS);
+      },
+      onError: (error) => {
+        toast.error(parseApiError(error));
+        setIsDeleteModalOpen(false);
+      },
+    });
   };
 
   const handleSaveTeamName = () => {
@@ -308,7 +336,11 @@ export function TeamDetailPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Select value={member.role} onValueChange={handleRoleChange}>
+                        <Select
+                          value={member.role}
+                          onValueChange={(value) => handleRoleChange(member.user_id, value)}
+                          disabled={updateMemberMutation.isPending}
+                        >
                           <SelectTrigger className="w-[140px]">
                             <SelectValue />
                           </SelectTrigger>
@@ -354,8 +386,12 @@ export function TeamDetailPage() {
             </p>
           </div>
         </div>
-        <Button variant="destructive" className="mt-4" disabled>
-          Delete Team (Coming Soon)
+        <Button
+          variant="destructive"
+          className="mt-4"
+          onClick={() => setIsDeleteModalOpen(true)}
+        >
+          Delete Team
         </Button>
       </div>
 
@@ -428,6 +464,36 @@ export function TeamDetailPage() {
                 {addMemberMutation.isPending ? "Inviting..." : "Send Invitation"}
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Team</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this team? This action cannot be undone. All team
+              members, secrets, and data will be permanently deleted.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex justify-end gap-3 pt-4">
+            <Button
+              variant="ghost"
+              onClick={() => setIsDeleteModalOpen(false)}
+              disabled={deleteTeamMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteTeam}
+              disabled={deleteTeamMutation.isPending}
+            >
+              {deleteTeamMutation.isPending ? "Deleting..." : "Delete Team"}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

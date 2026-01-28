@@ -1,23 +1,52 @@
 from datetime import datetime
+from enum import Enum
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+)
 
 from app.schemas.user import UserResponse
+
+
+class TeamPlan(str, Enum):
+    FREE = "free"
+    PRO = "pro"
+    ENTERPRISE = "enterprise"
+
+
+class TeamRole(str, Enum):
+    ADMIN = "admin"
+    DEVELOPER = "developer"
+    VIEWER = "viewer"
 
 
 class TeamMemberResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    team_id: int
     user_id: int
     role: str
     created_at: datetime
     user: UserResponse | None = None
 
+    @model_serializer(mode="wrap")
+    def serialize_with_joined_at(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        """Add joined_at alias for frontend compatibility."""
+        data: dict[str, object] = handler(self)
+        data["joined_at"] = data["created_at"]
+        return data
+
 
 class TeamBase(BaseModel):
-    name: str
-    description: str | None = None
+    name: str = Field(..., min_length=1, max_length=255)
+    description: str | None = Field(None, max_length=500)
 
 
 class TeamCreate(TeamBase):
@@ -25,9 +54,9 @@ class TeamCreate(TeamBase):
 
 
 class TeamUpdate(BaseModel):
-    name: str | None = None
-    description: str | None = None
-    plan: str | None = None
+    name: str | None = Field(None, min_length=1, max_length=255)
+    description: str | None = Field(None, max_length=500)
+    plan: TeamPlan | None = None
 
 
 class TeamResponse(TeamBase):
@@ -46,8 +75,8 @@ class TeamWithMembers(TeamResponse):
 
 class TeamMemberCreate(BaseModel):
     user_id: int
-    role: str = "developer"
+    role: TeamRole = TeamRole.DEVELOPER
 
 
 class TeamMemberUpdate(BaseModel):
-    role: str
+    role: TeamRole

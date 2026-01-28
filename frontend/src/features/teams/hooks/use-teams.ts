@@ -80,3 +80,16 @@ export function useRemoveTeamMember(teamId: number) {
     },
   });
 }
+
+export function useUpdateTeamMember(teamId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ userId, role }: { userId: number; role: string }) =>
+      teamsApi.updateMember(teamId, userId, role),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["team", teamId, "members"] });
+      queryClient.invalidateQueries({ queryKey: ["team", teamId] });
+    },
+  });
+}
