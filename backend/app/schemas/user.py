@@ -27,3 +27,31 @@ class UserResponse(UserBase):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+
+
+class UserProfileUpdate(BaseModel):
+    """Schema for self-service profile updates."""
+
+    github_username: str | None = None
+    avatar_url: str | None = None
+
+
+class PasswordChangeRequest(BaseModel):
+    """Schema for password change requests."""
+
+    current_password: str
+    new_password: str
+
+
+class AccountDeleteRequest(BaseModel):
+    """Schema for account deletion requests."""
+
+    password: str
+    confirmation: str
+
+
+class UserDetailResponse(UserResponse):
+    """Extended user response with additional details."""
+
+    avatar_url: str | None = None
+    teams_count: int = 0
