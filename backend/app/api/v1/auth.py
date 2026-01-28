@@ -38,6 +38,16 @@ router = APIRouter()
 oauth_states: dict[str, datetime] = {}
 
 
+def _cleanup_expired_states() -> None:
+    """Remove expired state tokens from memory to prevent memory growth."""
+    current_time = datetime.now(timezone.utc)
+    expired_states = [
+        state for state, expiration in oauth_states.items() if expiration < current_time
+    ]
+    for state in expired_states:
+        del oauth_states[state]
+
+
 @router.get("/github/authorize")
 async def github_authorize(
     settings: Annotated[Settings, Depends(get_settings)],
@@ -46,6 +56,9 @@ async def github_authorize(
     Initiate GitHub OAuth flow by redirecting to GitHub authorization page.
     Generates a CSRF state token for security.
     """
+    # Clean up expired state tokens
+    _cleanup_expired_states()
+
     # Generate cryptographically secure state token
     state = secrets.token_urlsafe(32)
 
@@ -72,8 +85,11 @@ async def github_oauth(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> Token:
     """Exchange GitHub OAuth code for access token."""
+    # Clean up expired state tokens before validation
+    _cleanup_expired_states()
+
     # Validate state token (CSRF protection)
-    if not callback.state or callback.state not in oauth_states:
+    if callback.state not in oauth_states:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid or missing state parameter",

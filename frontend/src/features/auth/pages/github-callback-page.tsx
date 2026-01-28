@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useGitHubOAuth, useMe } from "@/features/auth/hooks/use-auth";
 import { Loader2 } from "lucide-react";
@@ -13,8 +13,15 @@ export function GitHubCallbackPage() {
   const [searchParams] = useSearchParams();
   const githubOAuthMutation = useGitHubOAuth();
   const { refetch: fetchUser } = useMe();
+  const hasAttemptedAuth = useRef(false);
 
   useEffect(() => {
+    // Prevent multiple authentication attempts
+    if (hasAttemptedAuth.current) {
+      return;
+    }
+    hasAttemptedAuth.current = true;
+
     // Extract query parameters
     const code = searchParams.get("code");
     const state = searchParams.get("state");
@@ -33,9 +40,15 @@ export function GitHubCallbackPage() {
       return;
     }
 
+    if (!state) {
+      // Missing state parameter (CSRF protection)
+      navigate(`${ROUTES.LOGIN}?error=missing_code`);
+      return;
+    }
+
     // Call OAuth mutation with code and state
     githubOAuthMutation.mutate(
-      { code, state: state || undefined },
+      { code, state },
       {
         onSuccess: async () => {
           // Fetch user data and redirect to dashboard
@@ -48,7 +61,7 @@ export function GitHubCallbackPage() {
         },
       }
     );
-  }, [searchParams, navigate, githubOAuthMutation, fetchUser]);
+  }, [searchParams, navigate]);
 
   return (
     <div className="bg-background flex min-h-screen items-center justify-center p-4">
