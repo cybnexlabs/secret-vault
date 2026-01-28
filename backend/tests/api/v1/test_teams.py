@@ -324,6 +324,7 @@ class TestListTeamMembers:
         data = response.json()
         assert len(data) == 1
         assert data[0]["user_id"] == user.id
+        assert "joined_at" in data[0]
 
     def test_list_members_not_member(self, client, db_session):
         """Test listing members when not a team member."""
