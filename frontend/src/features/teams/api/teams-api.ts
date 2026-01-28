@@ -24,4 +24,7 @@ export const teamsApi = {
 
   removeMember: (teamId: number, userId: number) =>
     apiClient.delete(API_ENDPOINTS.TEAM_MEMBER(teamId, userId)),
+
+  updateMember: (teamId: number, userId: number, role: string) =>
+    apiClient.put(API_ENDPOINTS.TEAM_MEMBER(teamId, userId), { role }),
 };
