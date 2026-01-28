@@ -80,3 +80,13 @@ class TeamMemberCreate(BaseModel):
 
 class TeamMemberUpdate(BaseModel):
     role: TeamRole
+
+
+class TeamStats(BaseModel):
+    """Team statistics response."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    members_count: int
+    secrets_count: int
+    api_requests_count: int = 0  # Placeholder for future implementation

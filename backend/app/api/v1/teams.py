@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_db
+from app.models.secret import Secret
 from app.models.team import Team
 from app.models.team_member import TeamMember
 from app.models.user import User
@@ -13,6 +14,7 @@ from app.schemas.team import (
     TeamMemberResponse,
     TeamMemberUpdate,
     TeamResponse,
+    TeamStats,
     TeamUpdate,
     TeamWithMembers,
 )
@@ -94,6 +96,45 @@ async def get_team(
         )
 
     return team
+
+
+@router.get("/{team_id}/stats", response_model=TeamStats)
+async def get_team_stats(
+    team_id: int,
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+) -> TeamStats:
+    """Get team statistics."""
+    team = db.query(Team).filter(Team.id == team_id).first()
+    if not team:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Team not found",
+        )
+
+    # Check membership
+    member = (
+        db.query(TeamMember)
+        .filter(TeamMember.team_id == team_id, TeamMember.user_id == current_user.id)
+        .first()
+    )
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a member of this team",
+        )
+
+    # Count team members
+    members_count = db.query(TeamMember).filter(TeamMember.team_id == team_id).count()
+
+    # Count secrets for this team
+    secrets_count = db.query(Secret).filter(Secret.team_id == team_id).count()
+
+    return TeamStats(
+        members_count=members_count,
+        secrets_count=secrets_count,
+        api_requests_count=0,  # Placeholder for future implementation
+    )
 
 
 @router.put("/{team_id}", response_model=TeamResponse)
