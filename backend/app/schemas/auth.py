@@ -3,6 +3,53 @@ import re
 from pydantic import BaseModel, EmailStr, field_validator
 
 
+def validate_password_strength(password: str) -> str:
+    """Validate password strength using NIST-compliant requirements.
+    
+    Requires all four character classes as per PASSWORD_POLICY.md:
+    - Uppercase letters (A-Z)
+    - Lowercase letters (a-z)
+    - Numbers (0-9)
+    - Special characters (!@#$%^&*-_+=)
+    
+    Args:
+        password: The password string to validate
+        
+    Returns:
+        The validated password string
+        
+    Raises:
+        ValueError: If password doesn't meet requirements
+    """
+    if len(password) < 8:
+        raise ValueError("Password must be at least 8 characters long")
+    if len(password) > 64:
+        raise ValueError("Password must not exceed 64 characters")
+
+    # Check all required character classes
+    has_uppercase = bool(re.search(r"[A-Z]", password))
+    has_lowercase = bool(re.search(r"[a-z]", password))
+    has_number = bool(re.search(r"\d", password))
+    has_special = bool(re.search(r"[!@#$%^&*\-_+=]", password))
+
+    # Build specific error message for missing requirements
+    missing_requirements = []
+    if not has_uppercase:
+        missing_requirements.append("uppercase letter")
+    if not has_lowercase:
+        missing_requirements.append("lowercase letter")
+    if not has_number:
+        missing_requirements.append("number")
+    if not has_special:
+        missing_requirements.append("special character (!@#$%^&*-_+=)")
+
+    if missing_requirements:
+        raise ValueError(
+            f"Password must contain: {', '.join(missing_requirements)}"
+        )
+    return password
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -26,41 +73,8 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        """Validate password strength using NIST-compliant requirements.
-        
-        Requires all four character classes as per PASSWORD_POLICY.md:
-        - Uppercase letters (A-Z)
-        - Lowercase letters (a-z)
-        - Numbers (0-9)
-        - Special characters (!@#$%^&*-_+=)
-        """
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters long")
-        if len(v) > 64:
-            raise ValueError("Password must not exceed 64 characters")
-
-        # Check all required character classes
-        has_uppercase = bool(re.search(r"[A-Z]", v))
-        has_lowercase = bool(re.search(r"[a-z]", v))
-        has_number = bool(re.search(r"\d", v))
-        has_special = bool(re.search(r"[!@#$%^&*\-_+=]", v))
-
-        # Build specific error message for missing requirements
-        missing_requirements = []
-        if not has_uppercase:
-            missing_requirements.append("uppercase letter")
-        if not has_lowercase:
-            missing_requirements.append("lowercase letter")
-        if not has_number:
-            missing_requirements.append("number")
-        if not has_special:
-            missing_requirements.append("special character (!@#$%^&*-_+=)")
-
-        if missing_requirements:
-            raise ValueError(
-                f"Password must contain: {', '.join(missing_requirements)}"
-            )
-        return v
+        """Validate password strength."""
+        return validate_password_strength(v)
 
 
 class RegisterResponse(BaseModel):
@@ -110,41 +124,8 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        """Validate password strength using NIST-compliant requirements.
-        
-        Requires all four character classes as per PASSWORD_POLICY.md:
-        - Uppercase letters (A-Z)
-        - Lowercase letters (a-z)
-        - Numbers (0-9)
-        - Special characters (!@#$%^&*-_+=)
-        """
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters long")
-        if len(v) > 64:
-            raise ValueError("Password must not exceed 64 characters")
-
-        # Check all required character classes
-        has_uppercase = bool(re.search(r"[A-Z]", v))
-        has_lowercase = bool(re.search(r"[a-z]", v))
-        has_number = bool(re.search(r"\d", v))
-        has_special = bool(re.search(r"[!@#$%^&*\-_+=]", v))
-
-        # Build specific error message for missing requirements
-        missing_requirements = []
-        if not has_uppercase:
-            missing_requirements.append("uppercase letter")
-        if not has_lowercase:
-            missing_requirements.append("lowercase letter")
-        if not has_number:
-            missing_requirements.append("number")
-        if not has_special:
-            missing_requirements.append("special character (!@#$%^&*-_+=)")
-
-        if missing_requirements:
-            raise ValueError(
-                f"Password must contain: {', '.join(missing_requirements)}"
-            )
-        return v
+        """Validate password strength."""
+        return validate_password_strength(v)
 
 
 class ResetPasswordResponse(BaseModel):

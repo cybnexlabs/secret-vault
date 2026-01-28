@@ -23,21 +23,21 @@ describe("PasswordRequirements", () => {
 
   describe("Minimum length requirement", () => {
     it("shows minimum length requirement as unfulfilled for empty password", () => {
-      const { container } = render(<PasswordRequirements password="" />);
+      render(<PasswordRequirements password="" />);
       
       const listItem = screen.getByText("At least 8 characters").closest("li");
       expect(listItem).toHaveClass("text-destructive");
     });
 
     it("shows minimum length requirement as unfulfilled for short password", () => {
-      const { container } = render(<PasswordRequirements password="Pass1!" />);
+      render(<PasswordRequirements password="Pass1!" />);
       
       const listItem = screen.getByText("At least 8 characters").closest("li");
       expect(listItem).toHaveClass("text-destructive");
     });
 
     it("shows minimum length requirement as fulfilled for valid length", () => {
-      const { container } = render(<PasswordRequirements password="Password1!" />);
+      render(<PasswordRequirements password="Password1!" />);
       
       const listItem = screen.getByText("At least 8 characters").closest("li");
       expect(listItem).toHaveClass("text-primary");
