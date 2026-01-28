@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.7.0...secretvault-frontend-v0.7.1) (2026-01-28)
+
+
+### Bug Fixes
+
+* **frontend:** small UI issues with auth buttons ([af7aeb2](https://github.com/cybnexlabs/secret-vault/commit/af7aeb20d7e01250710591846e4f9290bc3f6e1e))
+
 ## [0.7.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.6.1...secretvault-frontend-v0.7.0) (2026-01-28)
 
 

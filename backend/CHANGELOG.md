@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.4.0...secretvault-backend-v0.5.0) (2026-01-28)
+
+
+### Features
+
+* **backend:** add team stats endpoint ([6062f89](https://github.com/cybnexlabs/secret-vault/commit/6062f89a51f72a7c6510ed244eeb4da5e771a9e6))
+
+
+### Bug Fixes
+
+* **backend:** issue with alembic migrations ([fcf6771](https://github.com/cybnexlabs/secret-vault/commit/fcf67710c7549711dd2a3095e1db69727883157c))
+* **backend:** remove refresh_token from body in response ([713b386](https://github.com/cybnexlabs/secret-vault/commit/713b386ef74c64b024f3ba0473b8183737a4e86a))
+
 ## [0.4.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.3.2...secretvault-backend-v0.4.0) (2026-01-28)
 
 

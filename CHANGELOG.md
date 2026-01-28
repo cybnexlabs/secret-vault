@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.9.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.8.0...secret-vault-v0.9.0) (2026-01-28)
+
+
+### Features
+
+* **backend:** add team stats endpoint ([6062f89](https://github.com/cybnexlabs/secret-vault/commit/6062f89a51f72a7c6510ed244eeb4da5e771a9e6))
+
+
+### Bug Fixes
+
+* **backend:** issue with alembic migrations ([fcf6771](https://github.com/cybnexlabs/secret-vault/commit/fcf67710c7549711dd2a3095e1db69727883157c))
+* **backend:** remove refresh_token from body in response ([713b386](https://github.com/cybnexlabs/secret-vault/commit/713b386ef74c64b024f3ba0473b8183737a4e86a))
+* **frontend:** small UI issues with auth buttons ([af7aeb2](https://github.com/cybnexlabs/secret-vault/commit/af7aeb20d7e01250710591846e4f9290bc3f6e1e))
+
 ## [0.8.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.7.2...secret-vault-v0.8.0) (2026-01-28)
 
 
