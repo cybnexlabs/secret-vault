@@ -1,7 +1,7 @@
-from datetime import datetime, timedelta, timezone
+import secrets
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from urllib.parse import urlencode
-import secrets
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -40,7 +40,7 @@ oauth_states: dict[str, datetime] = {}
 
 def _cleanup_expired_states() -> None:
     """Remove expired state tokens from memory to prevent memory growth."""
-    current_time = datetime.now(timezone.utc)
+    current_time = datetime.now(UTC)
     expired_states = [
         state for state, expiration in oauth_states.items() if expiration < current_time
     ]
@@ -63,7 +63,7 @@ async def github_authorize(
     state = secrets.token_urlsafe(32)
 
     # Store state with expiration (5 minutes)
-    oauth_states[state] = datetime.now(timezone.utc) + timedelta(minutes=5)
+    oauth_states[state] = datetime.now(UTC) + timedelta(minutes=5)
 
     # Build GitHub authorization URL
     params = {
@@ -96,7 +96,7 @@ async def github_oauth(
         )
 
     # Check if state token has expired
-    if oauth_states[callback.state] < datetime.now(timezone.utc):
+    if oauth_states[callback.state] < datetime.now(UTC):
         del oauth_states[callback.state]
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -206,7 +206,8 @@ async def github_oauth(
     "/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED
 )
 async def register(
-    request: RegisterRequest,
+    request_data: RegisterRequest,
+    request: Request,
     response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -215,9 +216,13 @@ async def register(
     """Register a new user with email and password."""
     auth_service = AuthService(db, settings)
 
+    # Get IP address from request for rate limiting
+    ip_address = request.client.host if request.client else None
+
     user, access_token, refresh_token = auth_service.register_user(
-        email=request.email,
-        password=request.password,
+        email=request_data.email,
+        password=request_data.password,
+        ip_address=ip_address,
     )
 
     # Set refresh token as httpOnly cookie

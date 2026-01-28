@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     # Rate Limiting
     max_login_attempts: int = 5
     login_attempt_window_minutes: int = 15
+    max_login_attempts_per_ip: int = 20
+    max_signup_attempts_per_ip: int = 5
+    signup_attempt_window_minutes: int = 60
 
     # Email Configuration
     smtp_host: str = ""

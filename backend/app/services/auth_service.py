@@ -27,12 +27,13 @@ class AuthService:
         self.settings = settings
 
     def check_rate_limit(self, email: str, ip_address: str | None) -> None:
-        """Check if user has exceeded login attempts."""
+        """Check if user has exceeded login attempts (by email and IP)."""
         cutoff_time = datetime.now(UTC) - timedelta(
             minutes=self.settings.login_attempt_window_minutes
         )
 
-        recent_attempts = (
+        # Check email-based rate limit
+        email_attempts = (
             self.db.query(LoginAttempt)
             .filter(
                 LoginAttempt.email == email,
@@ -42,10 +43,55 @@ class AuthService:
             .count()
         )
 
-        if recent_attempts >= self.settings.max_login_attempts:
+        if email_attempts >= self.settings.max_login_attempts:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail=f"Too many login attempts. Please try again in {self.settings.login_attempt_window_minutes} minutes.",
+            )
+
+        # Check IP-based rate limit
+        if ip_address:
+            ip_attempts = (
+                self.db.query(LoginAttempt)
+                .filter(
+                    LoginAttempt.ip_address == ip_address,
+                    LoginAttempt.attempted_at > cutoff_time,
+                    LoginAttempt.success == False,  # noqa: E712
+                )
+                .count()
+            )
+
+            if ip_attempts >= self.settings.max_login_attempts_per_ip:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail=f"Too many login attempts from this IP. Please try again in {self.settings.login_attempt_window_minutes} minutes.",
+                )
+
+    def check_signup_rate_limit(self, ip_address: str | None) -> None:
+        """Check if IP has exceeded signup attempts."""
+        if not ip_address:
+            return
+
+        cutoff_time = datetime.now(UTC) - timedelta(
+            minutes=self.settings.signup_attempt_window_minutes
+        )
+
+        # Count recent signups from this IP
+        recent_signups = (
+            self.db.query(LoginAttempt)
+            .filter(
+                LoginAttempt.ip_address == ip_address,
+                LoginAttempt.attempted_at > cutoff_time,
+                LoginAttempt.email.like("%@%"),  # All signup attempts have valid emails
+                LoginAttempt.success == True,  # noqa: E712 - Successful registrations
+            )
+            .count()
+        )
+
+        if recent_signups >= self.settings.max_signup_attempts_per_ip:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Too many signup attempts. Please try again in {self.settings.signup_attempt_window_minutes} minutes.",
             )
 
     def record_login_attempt(
@@ -60,11 +106,16 @@ class AuthService:
         self.db.add(attempt)
         self.db.commit()
 
-    def register_user(self, email: str, password: str) -> tuple[User, str, str]:
+    def register_user(
+        self, email: str, password: str, ip_address: str | None = None
+    ) -> tuple[User, str, str]:
         """
         Register a new user with email/password.
         Returns (user, access_token, refresh_token)
         """
+        # Check signup rate limit
+        self.check_signup_rate_limit(ip_address)
+
         # Check if user already exists
         existing_user = self.db.query(User).filter(User.email == email).first()
         if existing_user:
@@ -82,6 +133,9 @@ class AuthService:
         self.db.add(user)
         self.db.commit()
         self.db.refresh(user)
+
+        # Record successful signup for rate limiting
+        self.record_login_attempt(email, ip_address, True)
 
         # Create tokens
         access_token = create_access_token(subject=user.id)

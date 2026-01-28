@@ -22,9 +22,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Permissions-Policy"] = (
-            "geolocation=(), microphone=(), camera=()"
-        )
+        response.headers[
+            "Permissions-Policy"
+        ] = "geolocation=(), microphone=(), camera=()"
 
         # Add HSTS header only when request is over HTTPS
         # Check both the request scheme and X-Forwarded-Proto header (for proxies)
@@ -33,9 +33,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             or request.headers.get("X-Forwarded-Proto") == "https"
         )
         if is_https and not settings.debug:
-            response.headers["Strict-Transport-Security"] = (
-                "max-age=31536000; includeSubDomains; preload"
-            )
+            response.headers[
+                "Strict-Transport-Security"
+            ] = "max-age=31536000; includeSubDomains; preload"
 
         return response
 
