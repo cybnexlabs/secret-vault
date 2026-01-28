@@ -47,15 +47,9 @@ jobs:
 
       - name: Run tests with coverage
         working-directory: backend
-        env:
-          SECRET_KEY: test-secret-key-for-ci
-          DATABASE_URL: sqlite:///:memory:
-          JWT_SECRET_KEY: test-jwt-secret-key
-          GITHUB_CLIENT_ID: test-client-id
-          GITHUB_CLIENT_SECRET: test-client-secret
-          GITHUB_REDIRECT_URI: http://localhost/callback
-          MASTER_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-        run: pytest --cov=app --cov-report=xml --cov-report=term-missing
+        run: |
+          cp .env.test .env
+          pytest --cov=app --cov-report=xml --cov-report=term-missing
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v4
