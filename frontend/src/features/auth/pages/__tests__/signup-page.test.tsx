@@ -437,7 +437,7 @@ describe("SignupPage", () => {
   });
 
   describe("Password strength requirements", () => {
-    it("accepts password with uppercase, lowercase, and numbers", async () => {
+    it("accepts password with all required character classes", async () => {
       const user = userEvent.setup();
       const mutateMock = jest.fn((_variables, options) => {
         options?.onSuccess?.(
@@ -459,6 +459,27 @@ describe("SignupPage", () => {
         createMockRegisterMutation({ mutate: mutateMock as RegisterMutation["mutate"] })
       );
       mockUseMe.mockReturnValue(createMockMeQuery({ refetch: refetchMock }));
+
+      renderWithProviders(<SignupPage />);
+
+      const emailInput = screen.getByLabelText(/^email$/i);
+      const passwordInput = screen.getByLabelText(/^password$/i);
+      const confirmPasswordInput = screen.getByLabelText(/^confirm password$/i);
+      const submitButton = screen.getByRole("button", { name: /create account/i });
+
+      await user.type(emailInput, "test@example.com");
+      await user.type(passwordInput, "Password123!");
+      await user.type(confirmPasswordInput, "Password123!");
+      await user.click(submitButton);
+
+      await waitFor(() => {
+        expect(mutateMock).toHaveBeenCalled();
+      });
+    });
+
+    it("rejects password missing special character", async () => {
+      const user = userEvent.setup();
+      mockUseRegister.mockReturnValue(createMockRegisterMutation());
 
       renderWithProviders(<SignupPage />);
 
@@ -473,32 +494,15 @@ describe("SignupPage", () => {
       await user.click(submitButton);
 
       await waitFor(() => {
-        expect(mutateMock).toHaveBeenCalled();
+        expect(
+          screen.getByText(/password must contain all of the following/i)
+        ).toBeInTheDocument();
       });
     });
 
-    it("accepts password with uppercase, lowercase, and special characters", async () => {
+    it("rejects password missing number", async () => {
       const user = userEvent.setup();
-      const mutateMock = jest.fn((_variables, options) => {
-        options?.onSuccess?.(
-          {
-            data: {
-              user_id: 1,
-              email: "test@example.com",
-              access_token: "token",
-              token_type: "bearer",
-            },
-          } as AxiosResponse<RegisterResponse>,
-          _variables,
-          undefined
-        );
-      });
-      const refetchMock = jest.fn();
-
-      mockUseRegister.mockReturnValue(
-        createMockRegisterMutation({ mutate: mutateMock as RegisterMutation["mutate"] })
-      );
-      mockUseMe.mockReturnValue(createMockMeQuery({ refetch: refetchMock }));
+      mockUseRegister.mockReturnValue(createMockRegisterMutation());
 
       renderWithProviders(<SignupPage />);
 
@@ -513,7 +517,9 @@ describe("SignupPage", () => {
       await user.click(submitButton);
 
       await waitFor(() => {
-        expect(mutateMock).toHaveBeenCalled();
+        expect(
+          screen.getByText(/password must contain all of the following/i)
+        ).toBeInTheDocument();
       });
     });
   });
