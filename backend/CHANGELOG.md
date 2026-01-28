@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.2](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.3.1...secretvault-backend-v0.3.2) (2026-01-28)
+
+
+### Bug Fixes
+
+* **backend:** change formatting ([0c9346c](https://github.com/cybnexlabs/secret-vault/commit/0c9346c2dc9b939e2a5f6ebefca9239ad59e7518))
+* **backend:** formatting issue ([6b8bb93](https://github.com/cybnexlabs/secret-vault/commit/6b8bb93344177c9268ee366392734161cb2aa39a))
+* **backend:** rebase tests fixes from copilot ([940f9ce](https://github.com/cybnexlabs/secret-vault/commit/940f9ce26a22cf94b323bf8be009606b06fd54b6))
+
 ## [0.3.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.3.0...secretvault-backend-v0.3.1) (2026-01-28)
 
 
