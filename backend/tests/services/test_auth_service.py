@@ -194,6 +194,83 @@ class TestAuthServiceRegister:
         assert exc_info.value.status_code == 400
         assert "already registered" in exc_info.value.detail.lower()
 
+    def test_register_with_username(self, db_session):
+        """Test registration with custom username."""
+        settings = Settings(
+            secret_key="test",
+            database_url="sqlite:///:memory:",
+            jwt_secret_key="test",
+            github_client_id="test",
+            github_client_secret="test",
+            github_redirect_uri="http://localhost:3000/callback",
+            master_key="0" * 64,
+        )
+        service = AuthService(db_session, settings)
+
+        email = "user@example.com"
+        password = "password123"
+        username = "testuser"
+
+        user, _, _ = service.register_user(email, password, username=username)
+
+        # Check username was set
+        assert user.username == username
+
+        # Verify user in database
+        db_user = db_session.query(User).filter(User.email == email).first()
+        assert db_user.username == username
+
+    def test_register_without_username_generates_default(self, db_session):
+        """Test that registration without username generates a default one."""
+        settings = Settings(
+            secret_key="test",
+            database_url="sqlite:///:memory:",
+            jwt_secret_key="test",
+            github_client_id="test",
+            github_client_secret="test",
+            github_redirect_uri="http://localhost:3000/callback",
+            master_key="0" * 64,
+        )
+        service = AuthService(db_session, settings)
+
+        email = "user@example.com"
+        password = "password123"
+
+        user, _, _ = service.register_user(email, password)
+
+        # Check username was generated
+        assert user.username is not None
+        assert len(user.username) >= 3
+        assert len(user.username) <= 20
+
+    def test_register_duplicate_username(self, db_session):
+        """Test that registering duplicate username fails."""
+        settings = Settings(
+            secret_key="test",
+            database_url="sqlite:///:memory:",
+            jwt_secret_key="test",
+            github_client_id="test",
+            github_client_secret="test",
+            github_redirect_uri="http://localhost:3000/callback",
+            master_key="0" * 64,
+        )
+        service = AuthService(db_session, settings)
+
+        username = "uniqueuser"
+        email1 = "user1@example.com"
+        email2 = "user2@example.com"
+        password = "password123"
+
+        # Register first user with username
+        service.register_user(email1, password, username=username)
+
+        # Try to register second user with same username
+        with pytest.raises(HTTPException) as exc_info:
+            service.register_user(email2, password, username=username)
+
+        assert exc_info.value.status_code == 400
+        assert "already taken" in exc_info.value.detail.lower()
+
 
 class TestAuthServiceAuthenticate:
     """Test user authentication."""
