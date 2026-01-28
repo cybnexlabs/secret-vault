@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class JSONBCompat(TypeDecorator):
     """Platform-independent JSONB type.
-    
+
     Uses JSONB on PostgreSQL and JSON on other databases like SQLite.
     """
 

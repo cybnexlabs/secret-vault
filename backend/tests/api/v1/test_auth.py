@@ -22,8 +22,12 @@ class TestRegisterEndpoint:
         assert response.status_code == status.HTTP_201_CREATED
         data = response.json()
         assert "access_token" in data
-        assert "refresh_token" in data
+        # refresh_token is set as httpOnly cookie, not in response body
+        assert "refresh_token" not in data
         assert data["token_type"] == "bearer"
+
+        # Verify refresh token cookie is set
+        assert "refresh_token" in response.cookies
 
         # Verify user created in database
         user = db_session.query(User).filter(User.email == "newuser@example.com").first()
@@ -212,17 +216,18 @@ class TestLogoutEndpoint:
             "/api/v1/auth/register",
             json={"email": "user@example.com", "password": "SecurePass123!"},
         )
+        access_token = response.json()["access_token"]
         refresh_token = response.cookies.get("refresh_token")
 
-        # Logout
+        # Logout with Bearer token
         response = client.post(
             "/api/v1/auth/logout",
-            json={"refresh_token": refresh_token},
+            headers={"Authorization": f"Bearer {access_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
 
-        # Try to use the token after logout
+        # Try to use the refresh token after logout
         response = client.post(
             "/api/v1/auth/refresh",
             json={"refresh_token": refresh_token},

@@ -17,9 +17,9 @@ os.environ.setdefault(
     "MASTER_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 )
 
-from app.db.base import Base
-from app.db.session import get_db
-from app.main import app
+from app.db.base import Base  # noqa: E402
+from app.db.session import get_db  # noqa: E402
+from app.main import app  # noqa: E402
 
 
 @pytest.fixture

@@ -234,7 +234,13 @@ class AuthService:
             )
 
         # Check if expired
-        if refresh_token.expires_at < datetime.now(UTC):
+        # Handle both timezone-aware and naive datetimes (PostgreSQL vs SQLite)
+        now = datetime.now(UTC)
+        expires_at = refresh_token.expires_at
+        if expires_at.tzinfo is None:
+            # SQLite returns naive datetimes, compare with naive datetime
+            now = now.replace(tzinfo=None)
+        if expires_at < now:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Refresh token has expired",
@@ -313,7 +319,13 @@ class AuthService:
             )
 
         # Check if expired
-        if reset_token.expires_at < datetime.now(UTC):
+        # Handle both timezone-aware and naive datetimes (PostgreSQL vs SQLite)
+        now = datetime.now(UTC)
+        expires_at = reset_token.expires_at
+        if expires_at.tzinfo is None:
+            # SQLite returns naive datetimes, compare with naive datetime
+            now = now.replace(tzinfo=None)
+        if expires_at < now:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Reset token has expired",
