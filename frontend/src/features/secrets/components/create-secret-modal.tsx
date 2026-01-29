@@ -29,7 +29,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Shuffle, Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 import { useState, useEffect } from "react";
+import { secretsApi } from "../api/secrets-api";
+import { parseApiError } from "@/lib/error-helpers";
 import { SecretFormSchema, type SecretFormValues } from "@/features/secrets/schemas/secret";
 import { useTeams } from "@/features/teams/hooks/use-teams";
 import { useTeamStore } from "@/features/teams/stores/team-store";
@@ -87,13 +90,13 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
     }
   }, [open, currentTeam, form]);
 
-  const generateRandomValue = () => {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-    let result = "";
-    for (let i = 0; i < 32; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
+  const generateRandomValue = async () => {
+    try {
+      const response = await secretsApi.generateRandom();
+      form.setValue("value", response.data.value);
+    } catch (error) {
+      toast.error(parseApiError(error));
     }
-    form.setValue("value", result);
   };
 
   const handleOpenChange = (isOpen: boolean) => {

@@ -18,6 +18,11 @@ export const secretsApi = {
   rotate: (id: number, newValue: string) =>
     apiClient.post(API_ENDPOINTS.SECRET_ROTATE(id), { new_value: newValue }),
 
+  generateRandom: (length?: number, charset?: string) =>
+    apiClient.get(API_ENDPOINTS.SECRET_GENERATE_RANDOM, {
+      params: { ...(length && { length }), ...(charset && { charset }) },
+    }),
+
   // Version management
   getVersions: (id: number, limit?: number) =>
     apiClient.get(API_ENDPOINTS.SECRET_VERSIONS(id), { params: { limit } }),

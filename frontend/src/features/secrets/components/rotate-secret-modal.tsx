@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RefreshCw, AlertTriangle } from "lucide-react";
 import { useRotateSecret } from "../hooks/use-secrets";
+import { secretsApi } from "../api/secrets-api";
 import { toast } from "sonner";
 import { parseApiError } from "@/lib/error-helpers";
 
@@ -34,17 +35,13 @@ export function RotateSecretModal({
 
   const rotateMutation = useRotateSecret(secretId);
 
-  const handleGenerateRandom = () => {
-    // Generate a random secure string
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-    const length = 32;
-    let result = "";
-    const array = new Uint8Array(length);
-    crypto.getRandomValues(array);
-    for (let i = 0; i < length; i++) {
-      result += chars[array[i] % chars.length];
+  const handleGenerateRandom = async () => {
+    try {
+      const response = await secretsApi.generateRandom();
+      setNewValue(response.data.value);
+    } catch (error) {
+      toast.error(parseApiError(error));
     }
-    setNewValue(result);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
