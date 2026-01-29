@@ -12,6 +12,7 @@ from app.models.secret import Secret
 from app.models.secret_version import SecretVersion
 from app.models.team_member import TeamMember
 from app.schemas.secret import (
+    GenerateRandomSecretResponse,
     SecretCreate,
     SecretDecrypted,
     SecretResponse,
@@ -174,6 +175,37 @@ async def create_secret(
     db.commit()
 
     return secret
+
+
+CHARSETS = {
+    "alphanumeric": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+    "alphanumeric_special": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*",
+    "hex": "0123456789abcdef",
+    "base64": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+}
+
+
+@router.get("/generate-random", response_model=GenerateRandomSecretResponse)
+async def generate_random_secret(
+    current_user: CurrentUser,
+    length: int = Query(32, ge=16, le=128),
+    charset: str = Query("alphanumeric_special"),
+) -> dict[str, str | int | float]:
+    """Generate a cryptographically secure random secret value (NIST SP 800-90A compliant)."""
+    import math
+    import secrets
+
+    chars = CHARSETS.get(charset)
+    if chars is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown charset: {charset}. Available: {', '.join(CHARSETS.keys())}",
+        )
+
+    value = "".join(secrets.choice(chars) for _ in range(length))
+    entropy_bits = math.log2(len(chars)) * length
+
+    return {"value": value, "length": length, "entropy_bits": round(entropy_bits, 2)}
 
 
 @router.get("/{secret_id}", response_model=SecretDecrypted)

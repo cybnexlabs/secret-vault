@@ -41,3 +41,9 @@ class SecretDecrypted(SecretResponse):
 
 class SecretRotate(BaseModel):
     new_value: str
+
+
+class GenerateRandomSecretResponse(BaseModel):
+    value: str
+    length: int
+    entropy_bits: float
