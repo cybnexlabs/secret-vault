@@ -6,14 +6,22 @@ import { Key, Users, Activity, TrendingUp, Plus, ArrowRight } from "lucide-react
 import { ROUTES } from "@/router/routes";
 import { useSecrets } from "@/features/secrets/hooks/use-secrets";
 import { useTeams } from "@/features/teams/hooks/use-teams";
+import { useAuditLogs } from "@/features/audit/hooks/use-audit-logs";
+import { useTeamStore } from "@/features/teams/stores/team-store";
+import { formatDistanceToNow } from "date-fns";
 
 export function DashboardPage() {
   const navigate = useNavigate();
   const { data: secretsData, isLoading: secretsLoading } = useSecrets();
   const { data: teamsData, isLoading: teamsLoading } = useTeams();
+  const currentTeam = useTeamStore((s) => s.currentTeam);
+  const { data: auditData, isLoading: auditLoading } = useAuditLogs(
+    currentTeam ? { teamId: currentTeam.id, limit: 10 } : undefined
+  );
 
   const secrets = secretsData?.data || [];
   const teams = teamsData?.data || [];
+  const recentLogs = (auditData?.data || []).slice(0, 10);
 
   // Calculate stats from real data
   const totalSecrets = secrets.length;
@@ -124,7 +132,7 @@ export function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {isLoading ? (
+            {isLoading || auditLoading ? (
               <>
                 {[1, 2, 3, 4, 5].map((i) => (
                   <div
@@ -139,6 +147,37 @@ export function DashboardPage() {
                   </div>
                 ))}
               </>
+            ) : recentLogs.length > 0 ? (
+              recentLogs.map(
+                (
+                  log: {
+                    id: number;
+                    action: string;
+                    resource_type?: string | null;
+                    created_at: string;
+                  },
+                  index: number
+                ) => (
+                  <div
+                    key={log.id}
+                    className={`flex items-start justify-between ${index < recentLogs.length - 1 ? "border-border border-b pb-4" : ""}`}
+                  >
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">
+                        {log.action
+                          .replace(/_/g, " ")
+                          .replace(/\b\w/g, (c: string) => c.toUpperCase())}
+                      </p>
+                      {log.resource_type && (
+                        <p className="text-muted-foreground text-xs">{log.resource_type}</p>
+                      )}
+                    </div>
+                    <span className="text-muted-foreground shrink-0 text-xs">
+                      {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
+                    </span>
+                  </div>
+                )
+              )
             ) : (
               <div className="py-8 text-center">
                 <p className="text-muted-foreground text-sm">
