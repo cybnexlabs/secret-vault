@@ -1,10 +1,13 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+
+from app.core.username import UsernameValidationError, validate_username
 
 
 class UserBase(BaseModel):
     email: EmailStr
+    username: str | None = None
     github_username: str | None = None
 
 
@@ -15,8 +18,20 @@ class UserCreate(UserBase):
 
 class UserUpdate(BaseModel):
     email: EmailStr | None = None
+    username: str | None = None
     github_username: str | None = None
     is_active: bool | None = None
+
+    @field_validator("username")
+    @classmethod
+    def validate_username_field(cls, v: str | None) -> str | None:
+        """Validate username if provided."""
+        if v is not None and v.strip():
+            try:
+                validate_username(v)
+            except UsernameValidationError as e:
+                raise ValueError(str(e)) from e
+        return v
 
 
 class UserResponse(UserBase):
@@ -32,8 +47,20 @@ class UserResponse(UserBase):
 class UserProfileUpdate(BaseModel):
     """Schema for self-service profile updates."""
 
+    username: str | None = None
     github_username: str | None = None
     avatar_url: str | None = None
+
+    @field_validator("username")
+    @classmethod
+    def validate_username_field(cls, v: str | None) -> str | None:
+        """Validate username if provided."""
+        if v is not None and v.strip():
+            try:
+                validate_username(v)
+            except UsernameValidationError as e:
+                raise ValueError(str(e)) from e
+        return v
 
 
 class PasswordChangeRequest(BaseModel):

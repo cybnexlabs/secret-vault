@@ -23,6 +23,9 @@ class User(Base, TimestampMixin):
     email: Mapped[str] = mapped_column(
         String(255), unique=True, nullable=False, index=True
     )
+    username: Mapped[str | None] = mapped_column(
+        String(20), unique=True, nullable=True, index=True
+    )
     github_id: Mapped[int | None] = mapped_column(Integer, unique=True, nullable=True)
     github_username: Mapped[str | None] = mapped_column(String(255), nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)

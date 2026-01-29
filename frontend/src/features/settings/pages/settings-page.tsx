@@ -101,6 +101,7 @@ export function SettingsPage() {
                 <h3 className="mb-4 font-semibold">Profile Information</h3>
                 <ProfileForm
                   initialData={{
+                    username: currentUser?.username,
                     github_username: currentUser?.github_username,
                     avatar_url: currentUser?.avatar_url,
                   }}

@@ -2,6 +2,8 @@ import re
 
 from pydantic import BaseModel, EmailStr, field_validator
 
+from app.core.username import UsernameValidationError, validate_username
+
 
 class Token(BaseModel):
     access_token: str
@@ -22,6 +24,18 @@ class GitHubCallback(BaseModel):
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
+    username: str | None = None
+
+    @field_validator("username")
+    @classmethod
+    def validate_username_field(cls, v: str | None) -> str | None:
+        """Validate username if provided."""
+        if v is not None and v.strip():
+            try:
+                validate_username(v)
+            except UsernameValidationError as e:
+                raise ValueError(str(e)) from e
+        return v
 
     @field_validator("password")
     @classmethod

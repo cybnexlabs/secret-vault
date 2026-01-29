@@ -6,6 +6,7 @@ describe("User Schemas Integration Tests", () => {
       const validData = {
         id: 1,
         email: "user@example.com",
+        username: "johndoe",
         github_username: "githubuser",
         is_active: true,
         created_at: "2024-01-15T10:30:00Z",
@@ -20,6 +21,7 @@ describe("User Schemas Integration Tests", () => {
       const validData = {
         id: 1,
         email: "user@example.com",
+        username: "johndoe",
         github_username: null,
         is_active: true,
         created_at: "2024-01-15T10:30:00Z",
@@ -34,6 +36,7 @@ describe("User Schemas Integration Tests", () => {
       const invalidData = {
         id: 1,
         email: "not-an-email",
+        username: null,
         github_username: null,
         is_active: true,
         created_at: "2024-01-15T10:30:00Z",
@@ -58,6 +61,7 @@ describe("User Schemas Integration Tests", () => {
       const invalidData = {
         id: "1",
         email: "user@example.com",
+        username: null,
         github_username: null,
         is_active: true,
         created_at: "2024-01-15T10:30:00Z",
@@ -72,6 +76,7 @@ describe("User Schemas Integration Tests", () => {
       const invalidData = {
         id: 1,
         email: "user@example.com",
+        username: null,
         github_username: null,
         is_active: "true",
         created_at: "2024-01-15T10:30:00Z",
@@ -86,6 +91,7 @@ describe("User Schemas Integration Tests", () => {
       const validData = {
         id: 1,
         email: "user@example.com",
+        username: "johndoe",
         github_username: "githubuser",
         is_active: false,
         created_at: "2024-01-15T10:30:00Z",
@@ -100,6 +106,7 @@ describe("User Schemas Integration Tests", () => {
       const validData = {
         id: 1,
         email: "user+tag@subdomain.example.co.uk",
+        username: null,
         github_username: null,
         is_active: true,
         created_at: "2024-01-15T10:30:00Z",

@@ -18,6 +18,7 @@ import { Loader2 } from "lucide-react";
 
 interface ProfileFormProps {
   initialData?: {
+    username?: string | null;
     github_username?: string | null;
     avatar_url?: string | null;
   };
@@ -29,6 +30,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(ProfileFormSchema),
     defaultValues: {
+      username: initialData?.username || "",
       github_username: initialData?.github_username || "",
       avatar_url: initialData?.avatar_url || "",
     },
@@ -37,6 +39,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   const onSubmit = async (data: ProfileFormValues) => {
     try {
       await updateProfile.mutateAsync({
+        username: data.username || null,
         github_username: data.github_username || null,
         avatar_url: data.avatar_url || null,
       });
@@ -50,6 +53,20 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="username"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Username</FormLabel>
+              <FormControl>
+                <Input placeholder="johndoe" {...field} />
+              </FormControl>
+              <FormDescription>Your unique username (3-20 characters)</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name="github_username"

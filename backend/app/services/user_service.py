@@ -38,6 +38,7 @@ class UserService:
         return UserDetailResponse(
             id=user.id,
             email=user.email,
+            username=user.username,
             github_username=user.github_username,
             github_id=user.github_id,
             avatar_url=user.avatar_url,
@@ -48,7 +49,20 @@ class UserService:
         )
 
     def update_profile(self, user: User, data: UserProfileUpdate) -> UserDetailResponse:
-        """Update user profile (github_username and avatar_url only)."""
+        """Update user profile (username, github_username and avatar_url only)."""
+        if data.username is not None:
+            # Check if username is already taken by another user
+            if data.username != user.username:
+                existing = (
+                    self.db.query(User).filter(User.username == data.username).first()
+                )
+                if existing:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Username already taken",
+                    )
+            user.username = data.username
+
         if data.github_username is not None:
             user.github_username = data.github_username
 

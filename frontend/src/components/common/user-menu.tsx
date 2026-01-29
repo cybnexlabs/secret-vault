@@ -26,8 +26,8 @@ export function UserMenu() {
     });
   };
 
-  const getInitials = (email: string) => {
-    return email.charAt(0).toUpperCase();
+  const getInitials = (text: string) => {
+    return text.charAt(0).toUpperCase();
   };
 
   return (
@@ -35,17 +35,21 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Avatar className="h-8 w-8 cursor-pointer">
           <AvatarFallback>
-            {user?.email ? getInitials(user.email) : <User className="h-4 w-4" />}
+            {user?.username ? (
+              getInitials(user.username)
+            ) : user?.email ? (
+              getInitials(user.email)
+            ) : (
+              <User className="h-4 w-4" />
+            )}
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium">{user?.email}</p>
-            {user?.github_username && (
-              <p className="text-muted-foreground text-xs">@{user.github_username}</p>
-            )}
+            <p className="text-sm font-medium">{user?.username || user?.email}</p>
+            {user?.username && <p className="text-muted-foreground text-xs">{user?.email}</p>}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
