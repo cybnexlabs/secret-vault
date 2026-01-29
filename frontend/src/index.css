@@ -138,4 +138,12 @@
       "rlig" 1,
       "calt" 1;
   }
+  button:not([disabled]),
+  [role="button"]:not([disabled]),
+  input:not([disabled]):not([type="range"]),
+  select:not([disabled]),
+  [role="combobox"]:not([disabled]),
+  [role="listbox"]:not([disabled]) {
+    cursor: pointer;
+  }
 }
