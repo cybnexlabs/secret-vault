@@ -95,6 +95,40 @@ class AuthService:
                 detail=f"Too many signup attempts. Please try again in {self.settings.signup_attempt_window_minutes} minutes.",
             )
 
+    def check_password_reset_rate_limit(self, ip_address: str | None) -> None:
+        """Check if IP has exceeded password reset attempts."""
+        if not ip_address:
+            return
+
+        cutoff_time = datetime.now(UTC) - timedelta(
+            minutes=self.settings.password_reset_attempt_window_minutes
+        )
+
+        recent_attempts = (
+            self.db.query(LoginAttempt)
+            .filter(
+                LoginAttempt.ip_address == ip_address,
+                LoginAttempt.attempted_at > cutoff_time,
+            )
+            .count()
+        )
+
+        if recent_attempts >= self.settings.max_password_reset_attempts_per_ip:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Too many password reset attempts. Please try again in {self.settings.password_reset_attempt_window_minutes} minutes.",
+            )
+
+    def record_password_reset_attempt(self, email: str, ip_address: str | None) -> None:
+        """Record a password reset attempt."""
+        attempt = LoginAttempt(
+            email=email,
+            ip_address=ip_address,
+            success=False,
+        )
+        self.db.add(attempt)
+        self.db.commit()
+
     def record_login_attempt(
         self, email: str, ip_address: str | None, success: bool
     ) -> None:

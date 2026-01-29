@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     max_login_attempts_per_ip: int = 20
     max_signup_attempts_per_ip: int = 5
     signup_attempt_window_minutes: int = 60
+    max_password_reset_attempts_per_ip: int = 3
+    password_reset_attempt_window_minutes: int = 15
 
     # Email Configuration
     smtp_host: str = ""
