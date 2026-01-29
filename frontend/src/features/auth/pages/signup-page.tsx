@@ -12,14 +12,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { ROUTES } from "@/router/routes";
-import { Github, Lock, Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Github, Loader2, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useRegister, useMe } from "@/features/auth/hooks/use-auth";
 import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
 import { SignupFormSchema, type SignupFormValues } from "@/features/auth/schemas/auth";
 import { getApiBaseUrl } from "@/api/client";
-import { useUsernameAvailability } from "@/features/users/hooks/use-username-availability";
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -36,12 +35,6 @@ export function SignupPage() {
     },
     mode: "onBlur",
   });
-
-  const usernameValue = form.watch("username");
-  const { data: usernameAvailability, isLoading: isCheckingUsername } =
-    useUsernameAvailability(usernameValue);
-
-  const showUsernameAvailability = usernameValue && usernameValue.length >= 3;
 
   const handleGithubSignup = () => {
     // Redirect to backend authorize endpoint, which will redirect to GitHub
@@ -103,32 +96,8 @@ export function SignupPage() {
                   <FormItem>
                     <FormLabel>Username (optional)</FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <Input placeholder="johndoe" {...field} />
-                        {showUsernameAvailability && (
-                          <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                            {isCheckingUsername ? (
-                              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                            ) : usernameAvailability?.available ? (
-                              <CheckCircle2 className="h-4 w-4 text-green-600" />
-                            ) : (
-                              <XCircle className="h-4 w-4 text-red-600" />
-                            )}
-                          </div>
-                        )}
-                      </div>
+                      <Input placeholder="johndoe" {...field} />
                     </FormControl>
-                    {showUsernameAvailability && !isCheckingUsername && (
-                      <p
-                        className={`text-sm ${
-                          usernameAvailability?.available ? "text-green-600" : "text-red-600"
-                        }`}
-                      >
-                        {usernameAvailability?.available
-                          ? "Username is available"
-                          : "Username is already taken"}
-                      </p>
-                    )}
                     <FormMessage />
                   </FormItem>
                 )}

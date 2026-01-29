@@ -14,6 +14,7 @@ describe("User Profile Schemas", () => {
       const validData = {
         id: 1,
         email: "user@example.com",
+        username: "johndoe",
         github_username: "testuser",
         github_id: 123456,
         avatar_url: "https://example.com/avatar.jpg",
@@ -31,6 +32,7 @@ describe("User Profile Schemas", () => {
       const validData = {
         id: 1,
         email: "user@example.com",
+        username: null,
         github_username: null,
         github_id: null,
         avatar_url: null,
@@ -48,6 +50,7 @@ describe("User Profile Schemas", () => {
       const invalidData = {
         id: 1,
         email: "not-an-email",
+        username: null,
         github_username: null,
         github_id: null,
         avatar_url: null,
@@ -65,6 +68,7 @@ describe("User Profile Schemas", () => {
       const invalidData = {
         id: 1,
         email: "user@example.com",
+        username: "johndoe",
         github_username: "testuser",
         github_id: 123456,
         avatar_url: "not-a-url",

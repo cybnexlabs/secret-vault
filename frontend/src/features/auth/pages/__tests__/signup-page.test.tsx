@@ -269,7 +269,12 @@ describe("SignupPage", () => {
 
       await waitFor(() => {
         expect(mutateMock).toHaveBeenCalledWith(
-          { email: "test@example.com", password: "Password123!", confirmPassword: "Password123!" },
+          {
+            email: "test@example.com",
+            password: "Password123!",
+            confirmPassword: "Password123!",
+            username: "",
+          },
           expect.any(Object)
         );
       });

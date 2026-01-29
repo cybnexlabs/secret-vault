@@ -196,6 +196,7 @@ describe("Team Schemas Integration Tests", () => {
         user: {
           id: 5,
           email: "user@example.com",
+          username: "johndoe",
           github_username: null,
           is_active: true,
           created_at: "2024-01-01T10:00:00Z",

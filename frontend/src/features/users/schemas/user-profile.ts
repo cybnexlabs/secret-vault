@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { passwordSchema, PASSWORD_MIN_LENGTH } from "@/features/shared/schemas/password";
-import { usernameSchema, optionalUsernameSchema } from "@/features/shared/schemas/username";
+import { optionalUsernameSchema } from "@/features/shared/schemas/username";
 
 // User detail response from backend
 export const UserDetailResponseSchema = z.object({

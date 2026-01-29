@@ -13,9 +13,8 @@ import {
 } from "@/components/ui/form";
 import { ProfileFormSchema, type ProfileFormValues } from "../schemas/user-profile";
 import { useUpdateProfile } from "../hooks/use-users";
-import { useUsernameAvailability } from "../hooks/use-username-availability";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 interface ProfileFormProps {
   initialData?: {
@@ -36,14 +35,6 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
       avatar_url: initialData?.avatar_url || "",
     },
   });
-
-  const usernameValue = form.watch("username");
-  const { data: usernameAvailability, isLoading: isCheckingUsername } =
-    useUsernameAvailability(usernameValue);
-
-  const isUsernameChanged = usernameValue !== initialData?.username;
-  const showUsernameAvailability =
-    isUsernameChanged && usernameValue && usernameValue.length >= 3;
 
   const onSubmit = async (data: ProfileFormValues) => {
     try {
@@ -69,33 +60,9 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <div className="relative">
-                  <Input placeholder="johndoe" {...field} />
-                  {showUsernameAvailability && (
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                      {isCheckingUsername ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                      ) : usernameAvailability?.available ? (
-                        <CheckCircle2 className="h-4 w-4 text-green-600" />
-                      ) : (
-                        <XCircle className="h-4 w-4 text-red-600" />
-                      )}
-                    </div>
-                  )}
-                </div>
+                <Input placeholder="johndoe" {...field} />
               </FormControl>
               <FormDescription>Your unique username (3-20 characters)</FormDescription>
-              {showUsernameAvailability && !isCheckingUsername && (
-                <p
-                  className={`text-sm ${
-                    usernameAvailability?.available ? "text-green-600" : "text-red-600"
-                  }`}
-                >
-                  {usernameAvailability?.available
-                    ? "Username is available"
-                    : "Username is already taken"}
-                </p>
-              )}
               <FormMessage />
             </FormItem>
           )}

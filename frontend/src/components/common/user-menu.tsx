@@ -35,7 +35,13 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Avatar className="h-8 w-8 cursor-pointer">
           <AvatarFallback>
-            {user?.username ? getInitials(user.username) : user?.email ? getInitials(user.email) : <User className="h-4 w-4" />}
+            {user?.username ? (
+              getInitials(user.username)
+            ) : user?.email ? (
+              getInitials(user.email)
+            ) : (
+              <User className="h-4 w-4" />
+            )}
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
@@ -43,9 +49,7 @@ export function UserMenu() {
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium">{user?.username || user?.email}</p>
-            {user?.username && (
-              <p className="text-muted-foreground text-xs">{user?.email}</p>
-            )}
+            {user?.username && <p className="text-muted-foreground text-xs">{user?.email}</p>}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
