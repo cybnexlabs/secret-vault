@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,7 +37,10 @@ export function SignupPage() {
     mode: "onBlur",
   });
 
-  const passwordValue = form.watch("password");
+  const passwordValue = useWatch({
+    control: form.control,
+    name: "password",
+  });
 
   const handleGithubSignup = () => {
     // Redirect to backend authorize endpoint, which will redirect to GitHub

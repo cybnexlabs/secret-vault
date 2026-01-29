@@ -2,14 +2,21 @@ import { z } from "zod";
 import { passwordSchema, PASSWORD_MIN_LENGTH } from "@/features/shared/schemas/password";
 import { optionalUsernameSchema } from "@/features/shared/schemas/username";
 
+// Validation regex patterns
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const URL_REGEX = /^https?:\/\/.+/;
+
 // User detail response from backend
 export const UserDetailResponseSchema = z.object({
   id: z.number(),
-  email: z.string().email(),
+  email: z.string().refine((val) => EMAIL_REGEX.test(val), "Invalid email"),
   username: z.string().nullable(),
   github_username: z.string().nullable(),
   github_id: z.number().nullable(),
-  avatar_url: z.string().url().nullable(),
+  avatar_url: z
+    .string()
+    .refine((val) => URL_REGEX.test(val), "Invalid URL")
+    .nullable(),
   is_active: z.boolean(),
   created_at: z.string(),
   updated_at: z.string(),
@@ -22,7 +29,11 @@ export type UserDetailResponse = z.infer<typeof UserDetailResponseSchema>;
 export const UserProfileUpdateSchema = z.object({
   username: z.string().nullable().optional(),
   github_username: z.string().nullable().optional(),
-  avatar_url: z.string().url().nullable().optional(),
+  avatar_url: z
+    .string()
+    .refine((val) => URL_REGEX.test(val), "Invalid URL")
+    .nullable()
+    .optional(),
 });
 
 export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
@@ -31,7 +42,11 @@ export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 export const ProfileFormSchema = z.object({
   username: optionalUsernameSchema,
   github_username: z.string().optional(),
-  avatar_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  avatar_url: z
+    .string()
+    .refine((val) => URL_REGEX.test(val), "Invalid URL")
+    .optional()
+    .or(z.literal("")),
 });
 
 export type ProfileFormValues = z.infer<typeof ProfileFormSchema>;
