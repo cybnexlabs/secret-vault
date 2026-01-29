@@ -19,6 +19,7 @@ import { parseApiError } from "@/lib/error-helpers";
 import { toast } from "sonner";
 import { SignupFormSchema, type SignupFormValues } from "@/features/auth/schemas/auth";
 import { getApiBaseUrl } from "@/api/client";
+import { PasswordRequirements } from "@/features/auth/components/password-requirements";
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -34,6 +35,8 @@ export function SignupPage() {
     },
     mode: "onBlur",
   });
+
+  const passwordValue = form.watch("password");
 
   const handleGithubSignup = () => {
     // Redirect to backend authorize endpoint, which will redirect to GitHub
@@ -114,6 +117,7 @@ export function SignupPage() {
                   </FormItem>
                 )}
               />
+              <PasswordRequirements password={passwordValue} />
               <FormField
                 control={form.control}
                 name="confirmPassword"
