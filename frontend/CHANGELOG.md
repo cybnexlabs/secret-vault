@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.8.0...secretvault-frontend-v0.8.1) (2026-01-29)
+
+
+### Bug Fixes
+
+* **frontend:** remove checkAvailability maintainance ([1cb3c3c](https://github.com/cybnexlabs/secret-vault/commit/1cb3c3c4a418cab1ba2b27cb324a99b4cf32a3eb))
+
 ## [0.8.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.7.1...secretvault-frontend-v0.8.0) (2026-01-29)
 
 
