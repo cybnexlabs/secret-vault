@@ -29,7 +29,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(ProfileFormSchema),
-    defaultValues: {
+    values: {
       username: initialData?.username || "",
       github_username: initialData?.github_username || "",
       avatar_url: initialData?.avatar_url || "",
