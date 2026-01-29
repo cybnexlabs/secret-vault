@@ -2,7 +2,7 @@ import re
 
 from pydantic import BaseModel, EmailStr, field_validator
 
-from app.core.username import validate_username, UsernameValidationError
+from app.core.username import UsernameValidationError, validate_username
 
 
 class Token(BaseModel):

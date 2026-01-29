@@ -48,32 +48,14 @@ class UserService:
             teams_count=teams_count,
         )
 
-    def check_username_available(self, username: str, current_user_id: int | None = None) -> bool:
-        """
-        Check if a username is available.
-        
-        Args:
-            username: The username to check
-            current_user_id: Optional current user ID (to allow checking own username)
-            
-        Returns:
-            True if available, False otherwise
-        """
-        query = self.db.query(User).filter(User.username == username)
-        
-        # Exclude current user if checking for update
-        if current_user_id:
-            query = query.filter(User.id != current_user_id)
-        
-        existing = query.first()
-        return existing is None
-
     def update_profile(self, user: User, data: UserProfileUpdate) -> UserDetailResponse:
         """Update user profile (username, github_username and avatar_url only)."""
         if data.username is not None:
             # Check if username is already taken by another user
             if data.username != user.username:
-                existing = self.db.query(User).filter(User.username == data.username).first()
+                existing = (
+                    self.db.query(User).filter(User.username == data.username).first()
+                )
                 if existing:
                     raise HTTPException(
                         status_code=status.HTTP_400_BAD_REQUEST,

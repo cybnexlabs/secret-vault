@@ -15,7 +15,7 @@ class TestUsernameValidation:
     def test_valid_username(self):
         """Test that valid usernames pass validation."""
         valid_usernames = [
-            "user",
+            "john",
             "test-user",
             "test_user",
             "user123",

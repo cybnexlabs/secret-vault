@@ -108,7 +108,11 @@ class AuthService:
         self.db.commit()
 
     def register_user(
-        self, email: str, password: str, username: str | None = None, ip_address: str | None = None
+        self,
+        email: str,
+        password: str,
+        username: str | None = None,
+        ip_address: str | None = None,
     ) -> tuple[User, str, str]:
         """
         Register a new user with email/password.
@@ -128,7 +132,9 @@ class AuthService:
         # Handle username
         if username:
             # Check if username is already taken
-            existing_username = self.db.query(User).filter(User.username == username).first()
+            existing_username = (
+                self.db.query(User).filter(User.username == username).first()
+            )
             if existing_username:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,

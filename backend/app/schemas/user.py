@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
 
-from app.core.username import validate_username, UsernameValidationError
+from app.core.username import UsernameValidationError, validate_username
 
 
 class UserBase(BaseModel):
