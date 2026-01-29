@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.7.1...secretvault-frontend-v0.8.0) (2026-01-29)
+
+
+### Features
+
+* **frontend:** add NIST-compliant password policy and real-time requirements UI ([51726df](https://github.com/cybnexlabs/secret-vault/commit/51726dfcb79bd096f5d6c121433b393a144b4d74))
+* **frontend:** add password policy docs and dynamic requirements checker ([62d25da](https://github.com/cybnexlabs/secret-vault/commit/62d25da59e2d4bccf225b984bf4fe135a06c89bb))
+* **frontend:** improve accessibility for password requirements ([ca7a9e5](https://github.com/cybnexlabs/secret-vault/commit/ca7a9e586b43b06b60c58ed1aae83df6e4826065))
+
 ## [0.7.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.7.0...secretvault-frontend-v0.7.1) (2026-01-28)
 
 
