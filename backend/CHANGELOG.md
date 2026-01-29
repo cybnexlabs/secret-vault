@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.5.0...secretvault-backend-v0.5.1) (2026-01-29)
+
+
+### Bug Fixes
+
+* **backend:** remove check username availability ([2abbdd6](https://github.com/cybnexlabs/secret-vault/commit/2abbdd6505bc03411e7a61664a1b2b7c777cd992))
+
 ## [0.5.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.4.0...secretvault-backend-v0.5.0) (2026-01-28)
 
 
