@@ -7,6 +7,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.11.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.10.1...secret-vault-v0.11.0) (2026-01-30)
+
+
+### Features
+
+* **backend:** add random secret generation endpoint ([d9b4ee9](https://github.com/cybnexlabs/secret-vault/commit/d9b4ee935dece9543c16e184d38e8a36987eeb42))
+
+
+### Bug Fixes
+
+* **frontend:** recent audit log issue ([63a47e6](https://github.com/cybnexlabs/secret-vault/commit/63a47e6a9639b9ecdca392fa5770024fd860599d))
+* **frontend:** update user issue ([20d15c8](https://github.com/cybnexlabs/secret-vault/commit/20d15c8344ffe03fbdfad7f7b33d4eb57c86187f))
+
+
+### Documentation
+
+* add new standarts for infinity scroll, table and page layout ([b35bed1](https://github.com/cybnexlabs/secret-vault/commit/b35bed12abb104f1edd021f73cbf5e5a20d6d27b))
+
 ## [0.10.1](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.10.0...secret-vault-v0.10.1) (2026-01-29)
 
 

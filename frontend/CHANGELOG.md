@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.2](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.8.1...secretvault-frontend-v0.8.2) (2026-01-30)
+
+
+### Bug Fixes
+
+* **frontend:** recent audit log issue ([63a47e6](https://github.com/cybnexlabs/secret-vault/commit/63a47e6a9639b9ecdca392fa5770024fd860599d))
+* **frontend:** update user issue ([20d15c8](https://github.com/cybnexlabs/secret-vault/commit/20d15c8344ffe03fbdfad7f7b33d4eb57c86187f))
+
 ## [0.8.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.8.0...secretvault-frontend-v0.8.1) (2026-01-29)
 
 
