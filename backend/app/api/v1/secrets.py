@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -67,32 +67,28 @@ def log_action(
     db.add(log)
 
 
-def get_computed_expiration(secret: Secret, rotation_days: int = 90) -> datetime | None:
-    """Calculate computed expiration date from last_rotated_at or created_at + rotation period."""
-    base_date = secret.last_rotated_at or secret.created_at
-    if not base_date:
-        return None
-    return base_date + timedelta(days=rotation_days)
+def get_computed_expiration(secret: Secret) -> datetime | None:
+    """Return the secret's expiration date."""
+    return secret.expires_at
 
 
-def get_computed_status(secret: Secret, rotation_days: int = 90) -> str:
-    """Calculate secret status based on computed expiration.
+def get_computed_status(secret: Secret) -> str:
+    """Calculate secret status based on expires_at.
 
-    Status logic consistent with dashboard stats:
-    - expired: computed expiration date has passed
+    Status logic:
+    - expired: expiration date has passed
     - expiring-soon: expires within 7 days
     - active: expires in more than 7 days or never expires
     """
-    computed_expires = get_computed_expiration(secret, rotation_days)
-    if not computed_expires:
+    if not secret.expires_at:
         return "active"
 
     now = datetime.now(UTC)
-    # Ensure both datetimes are timezone-aware for comparison
-    if computed_expires.tzinfo is None:
-        computed_expires = computed_expires.replace(tzinfo=UTC)
+    expires = secret.expires_at
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=UTC)
 
-    days_until_expiration = (computed_expires - now).days
+    days_until_expiration = (expires - now).days
 
     if days_until_expiration < 0:
         return "expired"
@@ -279,7 +275,6 @@ async def create_secret(
         encrypted_value=encrypted_value,
         key_type=secret_in.key_type,
         expires_at=secret_in.expires_at,
-        rotation_schedule=secret_in.rotation_schedule,
         created_by=current_user.id,
         current_version=1,
     )

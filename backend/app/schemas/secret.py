@@ -7,7 +7,6 @@ class SecretBase(BaseModel):
     name: str
     key_type: str | None = None
     expires_at: datetime | None = None
-    rotation_schedule: str | None = None
 
 
 class SecretCreate(SecretBase):
@@ -20,7 +19,6 @@ class SecretUpdate(BaseModel):
     value: str | None = None
     key_type: str | None = None
     expires_at: datetime | None = None
-    rotation_schedule: str | None = None
 
 
 class SecretResponse(SecretBase):
