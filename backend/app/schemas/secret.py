@@ -43,6 +43,14 @@ class SecretRotate(BaseModel):
     new_value: str
 
 
+class SecretStats(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    total_count: int
+    active_count: int
+    expiring_soon_count: int
+
+
 class GenerateRandomSecretResponse(BaseModel):
     value: str
     length: int

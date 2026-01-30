@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -17,6 +17,7 @@ from app.schemas.secret import (
     SecretDecrypted,
     SecretResponse,
     SecretRotate,
+    SecretStats,
     SecretUpdate,
 )
 from app.schemas.secret_log import SecretRollback, SecretVersionResponse
@@ -89,6 +90,49 @@ async def list_secrets(
         .all()
     )
     return secrets
+
+
+@router.get("/stats", response_model=SecretStats)
+async def get_secret_stats(
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    team_id: int = Query(..., description="Team ID"),
+) -> SecretStats:
+    """Get secret statistics for a team."""
+    member = check_team_access(db, current_user.id, team_id)
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a member of this team",
+        )
+
+    now = datetime.now(UTC)
+    soon = now + timedelta(days=7)
+
+    total_count = db.query(Secret).filter(Secret.team_id == team_id).count()
+    active_count = (
+        db.query(Secret)
+        .filter(
+            Secret.team_id == team_id,
+            (Secret.expires_at == None) | (Secret.expires_at >= now),  # noqa: E711
+        )
+        .count()
+    )
+    expiring_soon_count = (
+        db.query(Secret)
+        .filter(
+            Secret.team_id == team_id,
+            Secret.expires_at >= now,
+            Secret.expires_at <= soon,
+        )
+        .count()
+    )
+
+    return SecretStats(
+        total_count=total_count,
+        active_count=active_count,
+        expiring_soon_count=expiring_soon_count,
+    )
 
 
 @router.post("", response_model=SecretResponse, status_code=status.HTTP_201_CREATED)
