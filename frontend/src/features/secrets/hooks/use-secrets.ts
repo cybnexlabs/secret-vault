@@ -13,6 +13,14 @@ export function useSecrets() {
   });
 }
 
+export function useSecretStats(teamId?: number) {
+  return useQuery({
+    queryKey: ["secrets", "stats", teamId],
+    queryFn: () => secretsApi.getStats(teamId!),
+    enabled: !!teamId,
+  });
+}
+
 export function useSecret(id: number) {
   return useQuery({
     queryKey: ["secret", id],

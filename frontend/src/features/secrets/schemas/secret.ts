@@ -96,6 +96,13 @@ export const SecretLogSchema = z.object({
   created_at: z.string(),
 });
 
+export const SecretStatsSchema = z.object({
+  total_count: z.number(),
+  active_count: z.number(),
+  expiring_soon_count: z.number(),
+});
+
+export type SecretStats = z.infer<typeof SecretStatsSchema>;
 export type SecretFormValues = z.infer<typeof SecretFormSchema>;
 export type SecretCreate = z.infer<typeof SecretCreateSchema>;
 export type SecretUpdate = z.infer<typeof SecretUpdateSchema>;

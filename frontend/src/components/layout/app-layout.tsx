@@ -11,8 +11,8 @@ export function AppLayout() {
 
   return (
     <div className="flex h-screen overflow-hidden">
-      {/* Desktop Sidebar */}
-      <Sidebar />
+      {/* Desktop Sidebar — only render on non-mobile */}
+      {!isMobile && <Sidebar />}
 
       {/* Mobile Sidebar */}
       {isMobile && (

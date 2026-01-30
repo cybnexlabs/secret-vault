@@ -1,38 +1,32 @@
-import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Key, Users, Activity, TrendingUp, Plus, ArrowRight } from "lucide-react";
-import { ROUTES } from "@/router/routes";
-import { useSecrets } from "@/features/secrets/hooks/use-secrets";
-import { useTeams } from "@/features/teams/hooks/use-teams";
 import { useAuditLogs } from "@/features/audit/hooks/use-audit-logs";
+import { useSecretStats } from "@/features/secrets/hooks/use-secrets";
+import { useTeamStats } from "@/features/teams/hooks/use-teams";
 import { useTeamStore } from "@/features/teams/stores/team-store";
+import { ROUTES } from "@/router/routes";
 import { formatDistanceToNow } from "date-fns";
+import { Activity, ArrowRight, Key, Plus, TrendingUp, Users } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const { data: secretsData, isLoading: secretsLoading } = useSecrets();
-  const { data: teamsData, isLoading: teamsLoading } = useTeams();
   const currentTeam = useTeamStore((s) => s.currentTeam);
+  const { data: secretStats, isLoading: secretStatsLoading } = useSecretStats(currentTeam?.id);
+  const { data: teamStats, isLoading: teamStatsLoading } = useTeamStats(currentTeam?.id ?? 0);
   const { data: auditData, isLoading: auditLoading } = useAuditLogs(
-    currentTeam ? { teamId: currentTeam.id, limit: 10 } : undefined
+    currentTeam ? { teamId: currentTeam.id, limit: 6 } : undefined
   );
 
-  const secrets = secretsData?.data || [];
-  const teams = teamsData?.data || [];
-  const recentLogs = (auditData?.data || []).slice(0, 10);
+  const recentLogs = auditData?.data || [];
 
-  // Calculate stats from real data
-  const totalSecrets = secrets.length;
-  const activeSecrets = secrets.length; // All secrets are active by default
-
-  const isLoading = secretsLoading || teamsLoading;
+  const isLoading = secretStatsLoading || teamStatsLoading;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex shrink-0 flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
           <p className="text-muted-foreground text-sm">Overview of your secrets and activity</p>
@@ -44,7 +38,7 @@ export function DashboardPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid shrink-0 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Secrets</CardTitle>
@@ -58,8 +52,8 @@ export function DashboardPage() {
               </>
             ) : (
               <>
-                <div className="text-2xl font-bold">{totalSecrets}</div>
-                <p className="text-muted-foreground text-xs">Across all teams</p>
+                <div className="text-2xl font-bold">{secretStats?.total_count ?? 0}</div>
+                <p className="text-muted-foreground text-xs">In current team</p>
               </>
             )}
           </CardContent>
@@ -78,9 +72,9 @@ export function DashboardPage() {
               </>
             ) : (
               <>
-                <div className="text-2xl font-bold">{activeSecrets}</div>
+                <div className="text-2xl font-bold">{secretStats?.active_count ?? 0}</div>
                 <p className="text-muted-foreground text-xs">
-                  {totalSecrets - activeSecrets} expiring soon
+                  {secretStats?.expiring_soon_count ?? 0} expiring within 7 days
                 </p>
               </>
             )}
@@ -89,7 +83,7 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Teams</CardTitle>
+            <CardTitle className="text-sm font-medium">Team Members</CardTitle>
             <Users className="text-muted-foreground h-4 w-4" />
           </CardHeader>
           <CardContent>
@@ -100,8 +94,8 @@ export function DashboardPage() {
               </>
             ) : (
               <>
-                <div className="text-2xl font-bold">{teams.length}</div>
-                <p className="text-muted-foreground text-xs">Total teams</p>
+                <div className="text-2xl font-bold">{teamStats?.members_count ?? 0}</div>
+                <p className="text-muted-foreground text-xs">In current team</p>
               </>
             )}
           </CardContent>
@@ -120,8 +114,8 @@ export function DashboardPage() {
       </div>
 
       {/* Recent Activity */}
-      <Card>
-        <CardHeader>
+      <Card className="flex min-h-[300px] flex-col">
+        <CardHeader className="shrink-0">
           <div className="flex items-center justify-between">
             <CardTitle>Recent Activity</CardTitle>
             <Button variant="ghost" size="sm" onClick={() => navigate(ROUTES.AUDIT_LOGS)}>
@@ -130,7 +124,7 @@ export function DashboardPage() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="min-h-0 flex-1 overflow-y-auto">
           <div className="space-y-4">
             {isLoading || auditLoading ? (
               <>
@@ -185,12 +179,23 @@ export function DashboardPage() {
                 </p>
               </div>
             )}
+            {recentLogs.length > 0 && (
+              <p className="text-muted-foreground mt-4 text-center text-xs">
+                Showing last {recentLogs.length} events.{" "}
+                <button
+                  onClick={() => navigate(ROUTES.AUDIT_LOGS)}
+                  className="text-primary hover:underline"
+                >
+                  View full activity log
+                </button>
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
 
       {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid shrink-0 gap-4 md:grid-cols-2">
         <Card
           className="hover:border-primary cursor-pointer transition-colors"
           onClick={() => navigate(ROUTES.SECRETS)}
