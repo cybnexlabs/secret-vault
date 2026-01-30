@@ -15,6 +15,7 @@ from app.schemas.secret import (
     GenerateRandomSecretResponse,
     SecretCreate,
     SecretDecrypted,
+    SecretListResponse,
     SecretResponse,
     SecretRotate,
     SecretStats,
@@ -66,15 +67,25 @@ def log_action(
     db.add(log)
 
 
-@router.get("", response_model=list[SecretResponse])
+@router.get("", response_model=SecretListResponse)
 async def list_secrets(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
     team_id: int = Query(..., description="Team ID to list secrets for"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
-) -> list[Secret]:
-    """List all secrets for a team."""
+    search: str | None = Query(None, description="Search by secret name"),
+    key_type: str | None = Query(None, description="Filter by key type"),
+    status_filter: str | None = Query(
+        None, description="Filter by status: active, expiring-soon, expired"
+    ),
+    sort_by: str = Query(
+        "created_at",
+        description="Sort by field: created_at, last_rotated_at, expires_at",
+    ),
+    sort_order: str = Query("desc", description="Sort order: asc or desc"),
+) -> dict[str, Any]:
+    """List secrets for a team with search, filter, and sort."""
     member = check_team_access(db, current_user.id, team_id)
     if not member:
         raise HTTPException(
@@ -82,14 +93,64 @@ async def list_secrets(
             detail="Not a member of this team",
         )
 
-    secrets = (
-        db.query(Secret)
-        .filter(Secret.team_id == team_id)
-        .offset(skip)
-        .limit(limit)
-        .all()
-    )
-    return secrets
+    # Validate sort parameters
+    allowed_sort_fields = {"created_at", "last_rotated_at", "expires_at"}
+    if sort_by not in allowed_sort_fields:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid sort_by field. Allowed: {', '.join(allowed_sort_fields)}",
+        )
+
+    if sort_order not in {"asc", "desc"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid sort_order. Allowed: asc, desc",
+        )
+
+    # Base query
+    query = db.query(Secret).filter(Secret.team_id == team_id)
+
+    # Apply search filter
+    if search:
+        query = query.filter(Secret.name.ilike(f"%{search}%"))
+
+    # Apply key_type filter
+    if key_type:
+        query = query.filter(Secret.key_type == key_type)
+
+    # Apply status filter (requires calculating expiration status)
+    now = datetime.now(UTC)
+    if status_filter == "active":
+        # Active: no expiration or expires in the future (more than 7 days)
+        soon = now + timedelta(days=7)
+        query = query.filter(
+            (Secret.expires_at == None) | (Secret.expires_at > soon)  # noqa: E711
+        )
+    elif status_filter == "expiring-soon":
+        # Expiring soon: expires within next 7 days
+        soon = now + timedelta(days=7)
+        query = query.filter(
+            Secret.expires_at >= now,
+            Secret.expires_at <= soon,
+        )
+    elif status_filter == "expired":
+        # Expired: expiration date has passed
+        query = query.filter(Secret.expires_at < now)
+
+    # Get total count before pagination
+    total = query.count()
+
+    # Apply sorting
+    sort_column = getattr(Secret, sort_by)
+    if sort_order == "asc":
+        query = query.order_by(sort_column.asc())
+    else:
+        query = query.order_by(sort_column.desc())
+
+    # Apply pagination
+    secrets = query.offset(skip).limit(limit).all()
+
+    return {"data": secrets, "total": total}
 
 
 @router.get("/stats", response_model=SecretStats)

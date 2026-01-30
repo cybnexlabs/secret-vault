@@ -51,6 +51,13 @@ class SecretStats(BaseModel):
     expiring_soon_count: int
 
 
+class SecretListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    data: list[SecretResponse]
+    total: int
+
+
 class GenerateRandomSecretResponse(BaseModel):
     value: str
     length: int
