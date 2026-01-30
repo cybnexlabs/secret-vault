@@ -67,6 +67,41 @@ def log_action(
     db.add(log)
 
 
+def get_computed_expiration(secret: Secret, rotation_days: int = 90) -> datetime | None:
+    """Calculate computed expiration date from last_rotated_at or created_at + rotation period."""
+    base_date = secret.last_rotated_at or secret.created_at
+    if not base_date:
+        return None
+    return base_date + timedelta(days=rotation_days)
+
+
+def get_computed_status(secret: Secret, rotation_days: int = 90) -> str:
+    """Calculate secret status based on computed expiration.
+
+    Status logic consistent with dashboard stats:
+    - expired: computed expiration date has passed
+    - expiring-soon: expires within 7 days
+    - active: expires in more than 7 days or never expires
+    """
+    computed_expires = get_computed_expiration(secret, rotation_days)
+    if not computed_expires:
+        return "active"
+
+    now = datetime.now(UTC)
+    # Ensure both datetimes are timezone-aware for comparison
+    if computed_expires.tzinfo is None:
+        computed_expires = computed_expires.replace(tzinfo=UTC)
+
+    days_until_expiration = (computed_expires - now).days
+
+    if days_until_expiration < 0:
+        return "expired"
+    elif days_until_expiration <= 7:
+        return "expiring-soon"
+    else:
+        return "active"
+
+
 @router.get("", response_model=SecretListResponse)
 async def list_secrets(
     current_user: CurrentUser,
@@ -76,11 +111,13 @@ async def list_secrets(
     limit: int = Query(50, ge=1, le=100),
     search: str | None = Query(None, description="Search by secret name"),
     key_type: str | None = Query(None, description="Filter by key type"),
-    status_filter: str | None = Query(
-        None, description="Filter by status: active, expiring-soon, expired"
+    status_param: str | None = Query(
+        None,
+        description="Filter by status: active, expiring-soon, expired",
+        alias="status",
     ),
     sort_by: str = Query(
-        "created_at",
+        "expires_at",
         description="Sort by field: created_at, last_rotated_at, expires_at",
     ),
     sort_order: str = Query("desc", description="Sort order: asc or desc"),
@@ -118,37 +155,55 @@ async def list_secrets(
     if key_type:
         query = query.filter(Secret.key_type == key_type)
 
-    # Apply status filter (requires calculating expiration status)
-    now = datetime.now(UTC)
-    if status_filter == "active":
-        # Active: no expiration or expires in the future (more than 7 days)
-        soon = now + timedelta(days=7)
-        query = query.filter(
-            (Secret.expires_at == None) | (Secret.expires_at > soon)  # noqa: E711
-        )
-    elif status_filter == "expiring-soon":
-        # Expiring soon: expires within next 7 days
-        soon = now + timedelta(days=7)
-        query = query.filter(
-            Secret.expires_at >= now,
-            Secret.expires_at <= soon,
-        )
-    elif status_filter == "expired":
-        # Expired: expiration date has passed
-        query = query.filter(Secret.expires_at < now)
+    # For expires_at sorting or status filtering, we need to fetch all matching secrets
+    # and filter/sort in Python since we're using computed values
+    if sort_by == "expires_at" or status_param:
+        # Fetch all secrets matching search/key_type filters
+        all_secrets = query.all()
 
-    # Get total count before pagination
-    total = query.count()
+        # Apply status filter based on computed expiration
+        if status_param:
+            all_secrets = [
+                s for s in all_secrets if get_computed_status(s) == status_param
+            ]
 
-    # Apply sorting
-    sort_column = getattr(Secret, sort_by)
-    if sort_order == "asc":
-        query = query.order_by(sort_column.asc())
+        # Get total count after status filter
+        total = len(all_secrets)
+
+        # Apply sorting (always sort, even if filtered)
+        if sort_by == "expires_at":
+            # Sort by computed expiration date
+            all_secrets.sort(
+                key=lambda s: get_computed_expiration(s) or datetime.max,
+                reverse=(sort_order == "desc"),
+            )
+        elif sort_by == "created_at":
+            all_secrets.sort(
+                key=lambda s: s.created_at or datetime.min,
+                reverse=(sort_order == "desc"),
+            )
+        elif sort_by == "last_rotated_at":
+            all_secrets.sort(
+                key=lambda s: s.last_rotated_at or datetime.min,
+                reverse=(sort_order == "desc"),
+            )
+
+        # Apply pagination
+        secrets = all_secrets[skip : skip + limit]
     else:
-        query = query.order_by(sort_column.desc())
+        # Simple case: no computed fields needed for sort/filter
+        # Get total count before pagination
+        total = query.count()
 
-    # Apply pagination
-    secrets = query.offset(skip).limit(limit).all()
+        # Apply sorting
+        sort_column = getattr(Secret, sort_by)
+        if sort_order == "asc":
+            query = query.order_by(sort_column.asc())
+        else:
+            query = query.order_by(sort_column.desc())
+
+        # Apply pagination
+        secrets = query.offset(skip).limit(limit).all()
 
     return {"data": secrets, "total": total}
 
@@ -159,7 +214,7 @@ async def get_secret_stats(
     db: Annotated[Session, Depends(get_db)],
     team_id: int = Query(..., description="Team ID"),
 ) -> SecretStats:
-    """Get secret statistics for a team."""
+    """Get secret statistics for a team using computed expiration dates."""
     member = check_team_access(db, current_user.id, team_id)
     if not member:
         raise HTTPException(
@@ -167,26 +222,13 @@ async def get_secret_stats(
             detail="Not a member of this team",
         )
 
-    now = datetime.now(UTC)
-    soon = now + timedelta(days=7)
+    # Fetch all secrets for the team
+    all_secrets = db.query(Secret).filter(Secret.team_id == team_id).all()
 
-    total_count = db.query(Secret).filter(Secret.team_id == team_id).count()
-    active_count = (
-        db.query(Secret)
-        .filter(
-            Secret.team_id == team_id,
-            (Secret.expires_at == None) | (Secret.expires_at >= now),  # noqa: E711
-        )
-        .count()
-    )
-    expiring_soon_count = (
-        db.query(Secret)
-        .filter(
-            Secret.team_id == team_id,
-            Secret.expires_at >= now,
-            Secret.expires_at <= soon,
-        )
-        .count()
+    total_count = len(all_secrets)
+    active_count = sum(1 for s in all_secrets if get_computed_status(s) == "active")
+    expiring_soon_count = sum(
+        1 for s in all_secrets if get_computed_status(s) == "expiring-soon"
     )
 
     return SecretStats(
