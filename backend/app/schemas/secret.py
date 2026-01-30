@@ -31,6 +31,7 @@ class SecretResponse(SecretBase):
     created_by: int | None = None
     created_at: datetime
     updated_at: datetime
+    expires_in_days: int | None = None
 
 
 class SecretDecrypted(SecretResponse):

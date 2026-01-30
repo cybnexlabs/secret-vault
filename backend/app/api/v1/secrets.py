@@ -72,6 +72,19 @@ def get_computed_expiration(secret: Secret) -> datetime | None:
     return secret.expires_at
 
 
+def get_expires_in_days(secret: Secret) -> int | None:
+    """Calculate remaining days until expiration. Returns None if no expiration."""
+    if not secret.expires_at:
+        return None
+
+    now = datetime.now(UTC)
+    expires = secret.expires_at
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=UTC)
+
+    return (expires - now).days
+
+
 def get_computed_status(secret: Secret) -> str:
     """Calculate secret status based on expires_at.
 
@@ -80,22 +93,22 @@ def get_computed_status(secret: Secret) -> str:
     - expiring-soon: expires within 7 days
     - active: expires in more than 7 days or never expires
     """
-    if not secret.expires_at:
+    days = get_expires_in_days(secret)
+    if days is None:
         return "active"
-
-    now = datetime.now(UTC)
-    expires = secret.expires_at
-    if expires.tzinfo is None:
-        expires = expires.replace(tzinfo=UTC)
-
-    days_until_expiration = (expires - now).days
-
-    if days_until_expiration < 0:
+    if days < 0:
         return "expired"
-    elif days_until_expiration <= 7:
+    if days <= 7:
         return "expiring-soon"
-    else:
-        return "active"
+    return "active"
+
+
+def serialize_secret(secret: Secret) -> dict[str, Any]:
+    """Serialize a Secret ORM object with computed fields."""
+    data = SecretResponse.model_validate(secret).model_dump()
+    data["status"] = get_computed_status(secret)
+    data["expires_in_days"] = get_expires_in_days(secret)
+    return data
 
 
 @router.get("", response_model=SecretListResponse)
@@ -201,7 +214,7 @@ async def list_secrets(
         # Apply pagination
         secrets = query.offset(skip).limit(limit).all()
 
-    return {"data": secrets, "total": total}
+    return {"data": [serialize_secret(s) for s in secrets], "total": total}
 
 
 @router.get("/stats", response_model=SecretStats)
@@ -401,7 +414,7 @@ async def get_secret(
     db.commit()
 
     return {
-        **SecretResponse.model_validate(secret).model_dump(),
+        **serialize_secret(secret),
         "value": decrypted_value,
     }
 
