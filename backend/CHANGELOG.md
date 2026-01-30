@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.5.1...secretvault-backend-v0.6.0) (2026-01-30)
+
+
+### Features
+
+* **backend:** add random secret generation endpoint ([d9b4ee9](https://github.com/cybnexlabs/secret-vault/commit/d9b4ee935dece9543c16e184d38e8a36987eeb42))
+
 ## [0.5.1](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.5.0...secretvault-backend-v0.5.1) (2026-01-29)
 
 
