@@ -126,6 +126,44 @@ jobs:
           API_KEY: ${{ env.API_KEY }}
 ```
 
+## Privacy & GDPR Compliance
+
+SecretVault implements **privacy-first audit logging** in compliance with GDPR:
+
+### What We Store
+- ✅ **User IDs** - Required for security auditing (legitimate interest)
+- ✅ **Masked IP addresses** - `192.168.1.xxx` format for geolocation analysis
+- ❌ **User agents** - NOT stored to minimize fingerprinting data
+
+### Automatic PII Anonymization
+- IP addresses and user agents are **automatically anonymized after 90 days**
+- Audit logs themselves are retained for **1 year** for compliance
+- Runs automatically via scheduled task (daily at 2 AM UTC)
+
+### Retention Policy
+```
+┌─────────────────┬────────────┬──────────────┐
+│ Data Type       │ Retention  │ GDPR Basis   │
+├─────────────────┼────────────┼──────────────┤
+│ Audit metadata  │ 1 year     │ Compliance   │
+│ IP addresses    │ 90 days    │ Security     │
+│ User agents     │ Not stored │ Privacy      │
+└─────────────────┴────────────┴──────────────┘
+```
+
+### Scheduled Task
+The anonymization task runs automatically via supercronic in the Docker container:
+```bash
+# Runs daily at 2 AM UTC (see backend/crontab)
+0 2 * * * cd /app && python -m app.tasks.anonymize_audit_logs
+```
+
+For manual testing, you can run it directly:
+```bash
+cd backend
+python -m app.tasks.anonymize_audit_logs
+```
+
 ## Documentation
 
 | Document                                       | Description                                |
