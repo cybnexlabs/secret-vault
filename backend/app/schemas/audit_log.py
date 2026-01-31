@@ -26,3 +26,8 @@ class AuditLogResponse(AuditLogBase):
     team_id: int
     user_id: int | None = None
     created_at: datetime
+
+
+class AuditLogListResponse(BaseModel):
+    data: list[AuditLogResponse]
+    total: int
