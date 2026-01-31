@@ -1,4 +1,4 @@
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -17,12 +17,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,6 +31,7 @@ import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { secretsApi } from "../api/secrets-api";
 import { parseApiError } from "@/lib/error-helpers";
+import { computeExpiresAt } from "@/lib/format-helpers";
 import { SecretFormSchema, type SecretFormValues } from "@/features/secrets/schemas/secret";
 import { useTeams } from "@/features/teams/hooks/use-teams";
 import { useTeamStore } from "@/features/teams/stores/team-store";
@@ -43,7 +42,7 @@ interface CreateSecretData {
   value: string;
   type: string;
   team: string;
-  autoRotate: string | null;
+  expires_at: string | null;
   permissions: {
     read: boolean;
     write: boolean;
@@ -70,8 +69,7 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
       value: "",
       type: "API Key",
       team: currentTeam?.id.toString() || "",
-      autoRotate: false,
-      rotationDays: "90",
+      expiresAt: "none",
       permissions: {
         read: true,
         write: false,
@@ -80,8 +78,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
     },
     mode: "onBlur",
   });
-
-  const autoRotate = useWatch({ control: form.control, name: "autoRotate" });
 
   // Update team field when currentTeam changes or modal opens
   useEffect(() => {
@@ -113,7 +109,7 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
       value: data.value,
       type: data.type,
       team: data.team,
-      autoRotate: data.autoRotate ? data.rotationDays : null,
+      expires_at: computeExpiresAt(data.expiresAt),
       permissions: data.permissions,
     });
     handleOpenChange(false);
@@ -246,49 +242,31 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
               )}
             />
 
-            {/* Auto-rotate */}
+            {/* Expiration */}
             <FormField
               control={form.control}
-              name="autoRotate"
+              name="expiresAt"
               render={({ field }) => (
-                <FormItem className="border-border bg-card/50 flex flex-row items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-base">Auto-rotate</FormLabel>
-                    <FormDescription>
-                      Automatically rotate this secret on a schedule
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                  </FormControl>
+                <FormItem>
+                  <FormLabel>Expires in</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="30">30 days</SelectItem>
+                      <SelectItem value="60">60 days</SelectItem>
+                      <SelectItem value="90">90 days</SelectItem>
+                      <SelectItem value="180">180 days</SelectItem>
+                      <SelectItem value="none">No expiry</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
                 </FormItem>
               )}
             />
-
-            {autoRotate && (
-              <FormField
-                control={form.control}
-                name="rotationDays"
-                render={({ field }) => (
-                  <FormItem className="pl-4">
-                    <FormLabel>Rotation Interval</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="30">Every 30 days</SelectItem>
-                        <SelectItem value="90">Every 90 days</SelectItem>
-                        <SelectItem value="180">Every 180 days</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
 
             {/* Permissions */}
             <div className="space-y-3">

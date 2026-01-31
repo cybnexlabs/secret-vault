@@ -36,7 +36,6 @@ class Secret(Base, TimestampMixin):
     expires_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    rotation_schedule: Mapped[str | None] = mapped_column(String(50), nullable=True)
     last_rotated_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

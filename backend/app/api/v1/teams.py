@@ -1,9 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_db
+from app.models.audit_log import AuditLog
 from app.models.secret import Secret
 from app.models.team import Team
 from app.models.team_member import TeamMember
@@ -20,6 +21,31 @@ from app.schemas.team import (
 )
 
 router = APIRouter()
+
+
+def _log_team_action(
+    db: Session,
+    team_id: int,
+    user_id: int,
+    action: str,
+    request: Request,
+    resource_id: int | None = None,
+) -> None:
+    """Create audit log entry for team actions."""
+    ip_address = request.client.host if request.client else None
+    user_agent = request.headers.get("user-agent")
+
+    log = AuditLog(
+        team_id=team_id,
+        action=action,
+        resource_type="team",
+        resource_id=resource_id,
+        user_id=user_id,
+        ip_address=ip_address,
+        user_agent=user_agent,
+        status="success",
+    )
+    db.add(log)
 
 
 @router.get("", response_model=list[TeamResponse])
@@ -45,6 +71,7 @@ async def list_teams(
 async def create_team(
     team_in: TeamCreate,
     current_user: CurrentUser,
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
 ) -> Team:
     """Create a new team."""
@@ -63,6 +90,10 @@ async def create_team(
         role="admin",
     )
     db.add(member)
+
+    # Log team creation
+    _log_team_action(db, team.id, current_user.id, "create", request, team.id)
+
     db.commit()
     db.refresh(team)
 
@@ -234,6 +265,7 @@ async def add_team_member(
     team_id: int,
     member_in: TeamMemberCreate,
     current_user: CurrentUser,
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
 ) -> TeamMember:
     """Add a member to the team."""
@@ -284,6 +316,12 @@ async def add_team_member(
         role=member_in.role,
     )
     db.add(member)
+
+    # Log team action
+    _log_team_action(
+        db, team_id, current_user.id, "add_member", request, member_in.user_id
+    )
+
     db.commit()
     db.refresh(member)
 
@@ -295,6 +333,7 @@ async def remove_team_member(
     team_id: int,
     user_id: int,
     current_user: CurrentUser,
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
 ) -> None:
     """Remove a member from the team."""
@@ -336,6 +375,9 @@ async def remove_team_member(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Member not found",
         )
+
+    # Log team action
+    _log_team_action(db, team_id, current_user.id, "remove_member", request, user_id)
 
     db.delete(member)
     db.commit()

@@ -1,7 +1,8 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_db
@@ -15,8 +16,10 @@ from app.schemas.secret import (
     GenerateRandomSecretResponse,
     SecretCreate,
     SecretDecrypted,
+    SecretListResponse,
     SecretResponse,
     SecretRotate,
+    SecretStats,
     SecretUpdate,
 )
 from app.schemas.secret_log import SecretRollback, SecretVersionResponse
@@ -49,31 +52,54 @@ def log_action(
     resource_type: str,
     resource_id: int,
     user_id: int,
+    request: Request | None = None,
     status: str = "success",
     details: dict[str, Any] | None = None,
 ) -> None:
-    """Create an audit log entry."""
+    """Create an audit log entry with IP address and user agent."""
+    # Extract IP and user agent from request
+    ip_address = None
+    user_agent = None
+    if request:
+        if hasattr(request, "client") and request.client:
+            ip_address = request.client.host
+        user_agent = request.headers.get("user-agent")
+
     log = AuditLog(
         team_id=team_id,
         action=action,
         resource_type=resource_type,
         resource_id=resource_id,
         user_id=user_id,
+        ip_address=ip_address,
+        user_agent=user_agent,
         status=status,
         details=details,
     )
     db.add(log)
 
 
-@router.get("", response_model=list[SecretResponse])
+@router.get("", response_model=SecretListResponse)
 async def list_secrets(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
     team_id: int = Query(..., description="Team ID to list secrets for"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
-) -> list[Secret]:
-    """List all secrets for a team."""
+    search: str | None = Query(None, description="Search by secret name"),
+    key_type: str | None = Query(None, description="Filter by key type"),
+    status_param: str | None = Query(
+        None,
+        description="Filter by status: active, expiring-soon, expired",
+        alias="status",
+    ),
+    sort_by: str = Query(
+        "expires_at",
+        description="Sort by field: last_rotated_at, expires_at",
+    ),
+    sort_order: str = Query("desc", description="Sort order: asc or desc"),
+) -> dict[str, Any]:
+    """List secrets for a team with search, filter, and sort."""
     member = check_team_access(db, current_user.id, team_id)
     if not member:
         raise HTTPException(
@@ -81,14 +107,96 @@ async def list_secrets(
             detail="Not a member of this team",
         )
 
-    secrets = (
-        db.query(Secret)
-        .filter(Secret.team_id == team_id)
-        .offset(skip)
-        .limit(limit)
-        .all()
+    # Validate sort parameters
+    allowed_sort_fields = {"last_rotated_at", "expires_at"}
+    if sort_by not in allowed_sort_fields:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid sort_by field. Allowed: {', '.join(allowed_sort_fields)}",
+        )
+
+    if sort_order not in {"asc", "desc"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid sort_order. Allowed: asc, desc",
+        )
+
+    # Base query
+    query = db.query(Secret).filter(Secret.team_id == team_id)
+
+    # Apply search filter
+    if search:
+        query = query.filter(Secret.name.ilike(f"%{search}%"))
+
+    # Apply key_type filter
+    if key_type:
+        query = query.filter(Secret.key_type == key_type)
+
+    # Apply status filter at DB level
+    if status_param:
+        now = datetime.now(UTC)
+        soon = now + timedelta(days=7)
+        if status_param == "expired":
+            query = query.filter(Secret.expires_at < now)
+        elif status_param == "expiring-soon":
+            query = query.filter(
+                and_(Secret.expires_at >= now, Secret.expires_at <= soon)
+            )
+        elif status_param == "active":
+            query = query.filter(
+                or_(Secret.expires_at.is_(None), Secret.expires_at > soon)
+            )
+
+    # Get total count
+    total = query.count()
+
+    # Apply sorting with nulls handling and stable tiebreaker
+    sort_column = getattr(Secret, sort_by)
+    if sort_order == "asc":
+        query = query.order_by(sort_column.asc().nullslast(), Secret.id.asc())
+    else:
+        query = query.order_by(sort_column.desc().nullsfirst(), Secret.id.desc())
+
+    # Apply pagination
+    secrets = query.offset(skip).limit(limit).all()
+
+    return {
+        "data": [SecretResponse.model_validate(s).model_dump() for s in secrets],
+        "total": total,
+    }
+
+
+@router.get("/stats", response_model=SecretStats)
+async def get_secret_stats(
+    current_user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    team_id: int = Query(..., description="Team ID"),
+) -> SecretStats:
+    """Get secret statistics for a team using computed expiration dates."""
+    member = check_team_access(db, current_user.id, team_id)
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a member of this team",
+        )
+
+    now = datetime.now(UTC)
+    soon = now + timedelta(days=7)
+    base = db.query(func.count()).filter(Secret.team_id == team_id)
+
+    total_count = base.scalar() or 0
+    expired_count = base.filter(Secret.expires_at < now).scalar() or 0
+    expiring_soon_count = (
+        base.filter(and_(Secret.expires_at >= now, Secret.expires_at <= soon)).scalar()
+        or 0
     )
-    return secrets
+    active_count = total_count - expired_count - expiring_soon_count
+
+    return SecretStats(
+        total_count=total_count,
+        active_count=active_count,
+        expiring_soon_count=expiring_soon_count,
+    )
 
 
 @router.post("", response_model=SecretResponse, status_code=status.HTTP_201_CREATED)
@@ -132,7 +240,6 @@ async def create_secret(
         encrypted_value=encrypted_value,
         key_type=secret_in.key_type,
         expires_at=secret_in.expires_at,
-        rotation_schedule=secret_in.rotation_schedule,
         created_by=current_user.id,
         current_version=1,
     )
@@ -170,6 +277,7 @@ async def create_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
         details={"name": secret.name},
     )
     db.commit()
@@ -255,6 +363,7 @@ async def get_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
     )
     db.commit()
 
@@ -337,6 +446,7 @@ async def update_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
     )
     db.commit()
     db.refresh(secret)
@@ -392,6 +502,7 @@ async def delete_secret(
         resource_type="secret",
         resource_id=secret_id_value,
         user_id=current_user.id,
+        request=request,
         details={"name": secret_name},
     )
     db.commit()
@@ -426,8 +537,18 @@ async def rotate_secret(
         rotate_in.new_value, settings.master_key_bytes
     )
     version_before = secret.current_version
+    now = datetime.now(UTC)
+
+    # Reset expires_at based on the original expiration period, or use 90 days default
+    if secret.expires_at is not None:
+        original_period = secret.expires_at - secret.created_at
+        secret.expires_at = now + original_period
+    else:
+        # Set default 90 day expiration on rotation
+        secret.expires_at = now + timedelta(days=90)
+
     secret.encrypted_value = encrypted_value
-    secret.last_rotated_at = datetime.now(UTC)
+    secret.last_rotated_at = now
     secret.encryption_version += 1
     secret.current_version += 1
 
@@ -465,6 +586,7 @@ async def rotate_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
     )
     db.commit()
     db.refresh(secret)

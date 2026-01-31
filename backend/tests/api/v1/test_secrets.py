@@ -160,10 +160,13 @@ class TestListSecrets:
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert isinstance(data, list)
-        assert len(data) == 1
-        assert data[0]["name"] == "test_secret"
-        assert data[0]["id"] == test_secret.id
+        assert "data" in data
+        assert "total" in data
+        assert isinstance(data["data"], list)
+        assert len(data["data"]) == 1
+        assert data["total"] == 1
+        assert data["data"][0]["name"] == "test_secret"
+        assert data["data"][0]["id"] == test_secret.id
 
     def test_list_secrets_no_team_access(
         self, client, db_session, test_user2, test_team, auth_headers_user2, test_secret
@@ -212,7 +215,10 @@ class TestListSecrets:
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert len(data) == 3
+        assert "data" in data
+        assert "total" in data
+        assert len(data["data"]) == 3
+        assert data["total"] == 5
 
     def test_list_secrets_unauthorized(self, client, test_team):
         """Test listing secrets without authentication."""

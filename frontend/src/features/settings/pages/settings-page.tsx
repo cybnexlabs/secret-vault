@@ -5,7 +5,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { useUIStore } from "@/features/ui/stores/ui-store";
-import { useMe } from "@/features/auth/hooks/use-auth";
+import { authStore } from "@/features/auth/stores/auth-store";
 import { useCurrentUser } from "@/features/users/hooks/use-users";
 import { ProfileForm } from "@/features/users/components/profile-form";
 import { PasswordChangeForm } from "@/features/users/components/password-change-form";
@@ -32,7 +32,7 @@ export function SettingsPage() {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [slackNotifications, setSlackNotifications] = useState(false);
   const { theme, setTheme } = useUIStore();
-  const { data: userData } = useMe();
+  const { user } = authStore();
   const { data: currentUser } = useCurrentUser();
 
   const sections = [
@@ -86,12 +86,7 @@ export function SettingsPage() {
             <div className="space-y-6">
               <div className="space-y-2">
                 <Label>Email</Label>
-                <Input
-                  type="email"
-                  value={userData?.data?.email || ""}
-                  disabled
-                  className="bg-muted"
-                />
+                <Input type="email" value={user?.email || ""} disabled className="bg-muted" />
                 <p className="text-muted-foreground text-sm">
                   Your email address cannot be changed
                 </p>

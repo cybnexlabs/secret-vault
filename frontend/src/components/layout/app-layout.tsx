@@ -4,15 +4,19 @@ import { Sidebar, SidebarContent } from "./sidebar";
 import { Header } from "./header";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useMe } from "@/features/auth/hooks/use-auth";
 
 export function AppLayout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const isMobile = useIsMobile();
 
+  // Fetch user data on mount (if authenticated)
+  useMe();
+
   return (
     <div className="flex h-screen overflow-hidden">
-      {/* Desktop Sidebar */}
-      <Sidebar />
+      {/* Desktop Sidebar — only render on non-mobile */}
+      {!isMobile && <Sidebar />}
 
       {/* Mobile Sidebar */}
       {isMobile && (

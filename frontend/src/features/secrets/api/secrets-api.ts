@@ -1,13 +1,31 @@
 import apiClient from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
+import { SecretListResponseSchema, SecretStatsSchema } from "../schemas";
 import type { SecretCreate, SecretUpdate } from "../schemas";
 
 export const secretsApi = {
-  list: (teamId: number) => apiClient.get(API_ENDPOINTS.SECRETS, { params: { team_id: teamId } }),
+  list: async (params: {
+    team_id: number;
+    skip?: number;
+    limit?: number;
+    search?: string;
+    key_type?: string;
+    status?: string;
+    sort_by?: string;
+    sort_order?: string;
+  }) => {
+    const response = await apiClient.get(API_ENDPOINTS.SECRETS, { params });
+    return SecretListResponseSchema.parse(response.data);
+  },
+
+  getStats: async (teamId: number) => {
+    const response = await apiClient.get(API_ENDPOINTS.SECRET_STATS, {
+      params: { team_id: teamId },
+    });
+    return SecretStatsSchema.parse(response.data);
+  },
 
   get: (id: number) => apiClient.get(API_ENDPOINTS.SECRET_BY_ID(id)),
-
-  decrypt: (id: number) => apiClient.get(API_ENDPOINTS.SECRET_BY_ID(id)),
 
   create: (data: SecretCreate) => apiClient.post(API_ENDPOINTS.SECRETS, data),
 

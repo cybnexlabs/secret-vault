@@ -1,8 +1,8 @@
 import {
   formatRelativeTime,
-  formatExpiresIn,
-  calculateSecretStatus,
   inferSecretType,
+  computeExpiresAt,
+  inferExpiryPreset,
 } from "../format-helpers";
 
 describe("format-helpers", () => {
@@ -25,73 +25,6 @@ describe("format-helpers", () => {
       const oldDate = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(); // 5 days ago
       const result = formatRelativeTime(oldDate);
       expect(result).toContain("ago");
-    });
-  });
-
-  describe("formatExpiresIn", () => {
-    it('should return "Never" for null input', () => {
-      expect(formatExpiresIn(null)).toBe("Never");
-    });
-
-    it('should return "Unknown" for invalid date', () => {
-      expect(formatExpiresIn("invalid-date")).toBe("Unknown");
-    });
-
-    it('should return "Expired" for dates past expiration', () => {
-      const oldDate = new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(); // 100 days ago
-      expect(formatExpiresIn(oldDate, 90)).toBe("Expired");
-    });
-
-    it("should return days remaining for recent dates", () => {
-      const recentDate = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(); // 10 days ago
-      const result = formatExpiresIn(recentDate, 90);
-      expect(result).toMatch(/^\d+ days$/);
-      expect(parseInt(result)).toBeGreaterThan(70);
-      expect(parseInt(result)).toBeLessThan(85);
-    });
-
-    it("should use default rotation period of 90 days", () => {
-      const recentDate = new Date().toISOString();
-      const result = formatExpiresIn(recentDate);
-      expect(result).toMatch(/^\d+ days$/);
-      expect(parseInt(result)).toBeGreaterThanOrEqual(88);
-      expect(parseInt(result)).toBeLessThanOrEqual(90);
-    });
-  });
-
-  describe("calculateSecretStatus", () => {
-    it('should return "active" for null input', () => {
-      expect(calculateSecretStatus(null)).toBe("active");
-    });
-
-    it('should return "active" for invalid date', () => {
-      expect(calculateSecretStatus("invalid-date")).toBe("active");
-    });
-
-    it('should return "expired" for dates past expiration', () => {
-      const oldDate = new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString();
-      expect(calculateSecretStatus(oldDate, 90)).toBe("expired");
-    });
-
-    it('should return "expiring-soon" for dates within 30 days of expiration', () => {
-      // 70 days ago with 90-day rotation = 20 days until expiration (within 30-day threshold)
-      const date = new Date(Date.now() - 70 * 24 * 60 * 60 * 1000).toISOString();
-      expect(calculateSecretStatus(date, 90)).toBe("expiring-soon");
-    });
-
-    it('should return "active" for recently rotated secrets', () => {
-      const recentDate = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString();
-      expect(calculateSecretStatus(recentDate, 90)).toBe("active");
-    });
-
-    it("should handle edge case at exactly 30 days remaining", () => {
-      const date = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
-      expect(calculateSecretStatus(date, 90)).toBe("expiring-soon");
-    });
-
-    it("should use default rotation period of 90 days", () => {
-      const recentDate = new Date().toISOString();
-      expect(calculateSecretStatus(recentDate)).toBe("active");
     });
   });
 
@@ -131,6 +64,72 @@ describe("format-helpers", () => {
       expect(inferSecretType("Api_Key")).toBe("API Key");
       expect(inferSecretType("TOKEN")).toBe("Token");
       expect(inferSecretType("Token")).toBe("Token");
+    });
+  });
+
+  describe("computeExpiresAt", () => {
+    it('should return null for "none" preset', () => {
+      expect(computeExpiresAt("none")).toBe(null);
+    });
+
+    it("should compute ISO date for 30 days preset", () => {
+      const result = computeExpiresAt("30");
+      expect(result).not.toBe(null);
+      if (result) {
+        const date = new Date(result);
+        const expectedDate = new Date(Date.now() + 30 * 86400000);
+        // Allow 1 second tolerance for test execution time
+        expect(Math.abs(date.getTime() - expectedDate.getTime())).toBeLessThan(1000);
+      }
+    });
+
+    it("should compute ISO date for other presets", () => {
+      const presets = ["60", "90", "180"];
+      presets.forEach((preset) => {
+        const result = computeExpiresAt(preset);
+        expect(result).not.toBe(null);
+        if (result) {
+          const date = new Date(result);
+          const expectedDate = new Date(Date.now() + Number(preset) * 86400000);
+          expect(Math.abs(date.getTime() - expectedDate.getTime())).toBeLessThan(1000);
+        }
+      });
+    });
+  });
+
+  describe("inferExpiryPreset", () => {
+    it('should return "none" for null expires_at', () => {
+      expect(inferExpiryPreset(null)).toBe("none");
+    });
+
+    it("should infer closest preset for 30 days", () => {
+      const expiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
+      expect(inferExpiryPreset(expiresAt)).toBe("30");
+    });
+
+    it("should infer closest preset for 60 days", () => {
+      const expiresAt = new Date(Date.now() + 60 * 86400000).toISOString();
+      expect(inferExpiryPreset(expiresAt)).toBe("60");
+    });
+
+    it("should infer closest preset for 90 days", () => {
+      const expiresAt = new Date(Date.now() + 90 * 86400000).toISOString();
+      expect(inferExpiryPreset(expiresAt)).toBe("90");
+    });
+
+    it("should infer closest preset for 180 days", () => {
+      const expiresAt = new Date(Date.now() + 180 * 86400000).toISOString();
+      expect(inferExpiryPreset(expiresAt)).toBe("180");
+    });
+
+    it("should snap to closest preset for intermediate values", () => {
+      // 45 days should snap to 30 or 60 (closer to 30)
+      const expiresAt45 = new Date(Date.now() + 45 * 86400000).toISOString();
+      expect(inferExpiryPreset(expiresAt45)).toBe("30");
+
+      // 75 days should snap to 60 or 90 (closer to 60)
+      const expiresAt75 = new Date(Date.now() + 75 * 86400000).toISOString();
+      expect(inferExpiryPreset(expiresAt75)).toBe("60");
     });
   });
 });

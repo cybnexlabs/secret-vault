@@ -6,7 +6,6 @@ export const SecretCreateSchema = z.object({
   team_id: z.number(),
   key_type: z.string().nullable().optional(),
   expires_at: z.string().nullable().optional(),
-  rotation_schedule: z.string().nullable().optional(),
 });
 
 export const SecretUpdateSchema = z.object({
@@ -14,7 +13,6 @@ export const SecretUpdateSchema = z.object({
   value: z.string().min(1).optional(),
   key_type: z.string().nullable().optional(),
   expires_at: z.string().nullable().optional(),
-  rotation_schedule: z.string().nullable().optional(),
 });
 
 export const SecretResponseSchema = z.object({
@@ -23,27 +21,17 @@ export const SecretResponseSchema = z.object({
   team_id: z.number(),
   key_type: z.string().nullable(),
   expires_at: z.string().nullable(),
-  rotation_schedule: z.string().nullable(),
   encryption_version: z.number(),
   last_rotated_at: z.string().nullable(),
   created_by: z.number().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
+  expires_in_days: z.number().nullable(),
+  status: z.enum(["active", "expiring-soon", "expired"]),
 });
 
-export const SecretDecryptedSchema = z.object({
-  id: z.number(),
-  name: z.string(),
+export const SecretDecryptedSchema = SecretResponseSchema.extend({
   value: z.string(),
-  team_id: z.number(),
-  key_type: z.string().nullable(),
-  expires_at: z.string().nullable(),
-  rotation_schedule: z.string().nullable(),
-  encryption_version: z.number(),
-  last_rotated_at: z.string().nullable(),
-  created_by: z.number().nullable(),
-  created_at: z.string(),
-  updated_at: z.string(),
 });
 
 export const SecretFormSchema = z.object({
@@ -51,8 +39,7 @@ export const SecretFormSchema = z.object({
   value: z.string().min(1, "Value is required"),
   type: z.enum(["API Key", "Password", "Token"]),
   team: z.string().min(1, "Team is required"),
-  autoRotate: z.boolean(),
-  rotationDays: z.string(),
+  expiresAt: z.enum(["30", "60", "90", "180", "none"]),
   permissions: z.object({
     read: z.boolean(),
     write: z.boolean(),
@@ -96,6 +83,19 @@ export const SecretLogSchema = z.object({
   created_at: z.string(),
 });
 
+export const SecretStatsSchema = z.object({
+  total_count: z.number(),
+  active_count: z.number(),
+  expiring_soon_count: z.number(),
+});
+
+export const SecretListResponseSchema = z.object({
+  data: z.array(SecretResponseSchema),
+  total: z.number(),
+});
+
+export type SecretStats = z.infer<typeof SecretStatsSchema>;
+export type SecretListResponse = z.infer<typeof SecretListResponseSchema>;
 export type SecretFormValues = z.infer<typeof SecretFormSchema>;
 export type SecretCreate = z.infer<typeof SecretCreateSchema>;
 export type SecretUpdate = z.infer<typeof SecretUpdateSchema>;

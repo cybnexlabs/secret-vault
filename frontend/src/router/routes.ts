@@ -13,3 +13,5 @@ export const ROUTES = {
   AUDIT_LOGS: "/audit",
   SETTINGS: "/settings",
 } as const;
+
+export const toSecretDetail = (id: number) => `/secrets/${id}`;

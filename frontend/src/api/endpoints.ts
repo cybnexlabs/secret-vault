@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
   // Secrets
   SECRETS: "/secrets",
   SECRET_BY_ID: (id: number) => `/secrets/${id}`,
+  SECRET_STATS: "/secrets/stats",
   SECRET_GENERATE_RANDOM: "/secrets/generate-random",
   SECRET_ROTATE: (id: number) => `/secrets/${id}/rotate`,
   SECRET_VERSIONS: (id: number) => `/secrets/${id}/versions`,

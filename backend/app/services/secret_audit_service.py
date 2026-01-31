@@ -41,19 +41,22 @@ class SecretAuditService:
 
     @staticmethod
     def _extract_client_info(request: Request | None) -> tuple[str | None, str | None]:
-        """Extract IP address and user agent from request."""
+        """
+        Extract IP address and user agent from request.
+
+        Stores full IP address and user agent for audit purposes.
+        Note: Sensitive data will be anonymized after retention period.
+        """
         if not request:
             return None, None
 
-        # Get IP address (considering proxies)
+        # Get IP address (full address for audit trail)
         ip_address = None
         if hasattr(request, "client") and request.client:
             ip_address = request.client.host
 
-        # Get user agent
-        user_agent = None
-        if hasattr(request, "headers"):
-            user_agent = request.headers.get("user-agent")
+        # Get user agent from headers
+        user_agent = request.headers.get("user-agent")
 
         return ip_address, user_agent
 

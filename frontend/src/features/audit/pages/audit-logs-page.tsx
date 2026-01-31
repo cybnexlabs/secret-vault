@@ -25,9 +25,9 @@ import {
 } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ChevronDown, Download, CalendarIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Download, CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
-import { format } from "date-fns";
+import { format, startOfDay, endOfDay } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { useAuditLogs } from "@/features/audit/hooks/use-audit-logs";
 import { TableSkeleton } from "@/components/common/table-skeleton";
@@ -38,44 +38,84 @@ import { useTeamStore } from "@/features/teams/stores/team-store";
 interface DisplayAuditLog {
   id: string;
   timestamp: string;
+  rawDate: Date;
   user: string;
   action: string;
   resource: string;
+  team: string;
   ip: string;
+  userAgent: string | null;
+  status: string | null;
   details: Record<string, unknown>;
+}
+
+function getSafeDetails(log: AuditLogResponse): Record<string, unknown> {
+  const safe: Record<string, unknown> = {};
+  if (log.resource_id) safe.resource_id = log.resource_id;
+  if (log.team_id) safe.team_id = log.team_id;
+  // Include backend details but strip PII fields
+  if (log.details) {
+    const details = log.details as Record<string, unknown>;
+    for (const [key, value] of Object.entries(details)) {
+      if (key !== "user_agent" && key !== "ip_address") {
+        safe[key] = value;
+      }
+    }
+  }
+  return safe;
 }
 
 export function AuditLogsPage() {
   const [actionFilter, setActionFilter] = useState<string | undefined>(undefined);
   const [selectedLog, setSelectedLog] = useState<DisplayAuditLog | null>(null);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
   const currentTeam = useTeamStore((state) => state.currentTeam);
 
   const { data, isLoading, error, refetch } = useAuditLogs({
     teamId: currentTeam?.id,
     action: actionFilter,
+    sortOrder: sortOrder,
+    fromDate: dateRange?.from ? startOfDay(dateRange.from).toISOString() : undefined,
+    toDate: dateRange?.to
+      ? endOfDay(dateRange.to).toISOString()
+      : dateRange?.from
+        ? endOfDay(dateRange.from).toISOString()
+        : undefined,
+    skip: page * pageSize,
+    limit: pageSize,
   });
 
   // Transform logs for display
   const displayLogs = useMemo(() => {
-    const logs = data?.data || [];
-    return logs.map((log: AuditLogResponse) => ({
+    if (!data?.data) return [];
+    return data.data.map((log: AuditLogResponse) => ({
       id: log.id.toString(),
       timestamp: new Date(log.created_at).toLocaleString(),
+      rawDate: new Date(log.created_at),
       user: log.user_id ? `User ${log.user_id}` : "System",
       action: log.action,
       resource: log.resource_type || "Unknown",
+      team: log.team_name || "Unknown",
       ip: log.ip_address || "N/A",
-      details: {
-        resource_id: log.resource_id,
-        team_id: log.team_id,
-        user_agent: log.user_agent,
-      },
+      userAgent: log.user_agent || null,
+      status: log.status ?? null,
+      details: getSafeDetails(log),
     }));
-  }, [data?.data]);
+  }, [data]);
+
+  // No client-side filtering - all filtering is server-side
+  const filteredLogs = displayLogs;
 
   const handleExport = () => {
     toast.success("Audit logs exported successfully!");
+  };
+
+  const toggleSort = () => {
+    setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+    setPage(0);
   };
 
   const getActionBadge = (action: string) => {
@@ -100,8 +140,19 @@ export function AuditLogsPage() {
     );
   };
 
-  // Filter logs (already filtered by API, but we can add client-side filtering)
-  const filteredLogs = displayLogs;
+  const getStatusBadge = (status: string | null) => {
+    if (!status) return null;
+    const colors: Record<string, string> = {
+      success: "bg-green-500/10 text-green-600",
+      failure: "bg-red-500/10 text-red-600",
+      error: "bg-red-500/10 text-red-600",
+    };
+    return (
+      <Badge className={`${colors[status] || "bg-muted text-muted-foreground"} border-0 text-xs`}>
+        {status}
+      </Badge>
+    );
+  };
 
   // Loading state
   if (isLoading) {
@@ -127,11 +178,12 @@ export function AuditLogsPage() {
                 <TableHead>User</TableHead>
                 <TableHead>Action</TableHead>
                 <TableHead>Resource</TableHead>
+                <TableHead>Team</TableHead>
                 <TableHead>IP Address</TableHead>
                 <TableHead className="w-[80px]"></TableHead>
               </TableRow>
             </TableHeader>
-            <TableSkeleton rows={8} columns={6} />
+            <TableSkeleton rows={8} columns={7} />
           </Table>
         </div>
       </div>
@@ -202,7 +254,10 @@ export function AuditLogsPage() {
             <Calendar
               mode="range"
               selected={dateRange}
-              onSelect={setDateRange}
+              onSelect={(range) => {
+                setDateRange(range);
+                setPage(0);
+              }}
               numberOfMonths={2}
             />
           </PopoverContent>
@@ -210,7 +265,10 @@ export function AuditLogsPage() {
 
         <Select
           value={actionFilter || "all"}
-          onValueChange={(v) => setActionFilter(v === "all" ? undefined : v)}
+          onValueChange={(v) => {
+            setActionFilter(v === "all" ? undefined : v);
+            setPage(0);
+          }}
         >
           <SelectTrigger className="w-full sm:w-[200px]">
             <SelectValue placeholder="Filter by action" />
@@ -223,6 +281,19 @@ export function AuditLogsPage() {
             <SelectItem value="settings">Settings Actions</SelectItem>
           </SelectContent>
         </Select>
+
+        {dateRange?.from && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setDateRange(undefined);
+              setPage(0);
+            }}
+          >
+            Clear dates
+          </Button>
+        )}
       </div>
 
       {/* Logs Table */}
@@ -230,10 +301,20 @@ export function AuditLogsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[180px]">Timestamp</TableHead>
+              <TableHead className="w-[180px]">
+                <Button variant="ghost" size="sm" onClick={toggleSort} className="hover:bg-accent">
+                  Timestamp
+                  {sortOrder === "asc" ? (
+                    <ArrowUp className="ml-2 h-4 w-4" />
+                  ) : (
+                    <ArrowDown className="ml-2 h-4 w-4" />
+                  )}
+                </Button>
+              </TableHead>
               <TableHead>User</TableHead>
               <TableHead>Action</TableHead>
               <TableHead>Resource</TableHead>
+              <TableHead>Team</TableHead>
               <TableHead>IP Address</TableHead>
               <TableHead className="w-[80px]"></TableHead>
             </TableRow>
@@ -251,6 +332,7 @@ export function AuditLogsPage() {
                 <TableCell className="font-medium">{log.user}</TableCell>
                 <TableCell>{getActionBadge(log.action)}</TableCell>
                 <TableCell className="text-muted-foreground">{log.resource}</TableCell>
+                <TableCell className="font-medium">{log.team}</TableCell>
                 <TableCell className="text-muted-foreground font-mono text-xs">{log.ip}</TableCell>
                 <TableCell>
                   <Button
@@ -275,6 +357,34 @@ export function AuditLogsPage() {
           <p className="text-muted-foreground">No audit logs found matching your filters</p>
         </div>
       )}
+
+      {/* Pagination */}
+      <div className="flex items-center justify-between">
+        <p className="text-muted-foreground text-sm">
+          Page {page + 1} of {Math.ceil((data?.total || 0) / pageSize)} — showing{" "}
+          {page * pageSize + 1}-{Math.min((page + 1) * pageSize, data?.total || 0)} of{" "}
+          {data?.total || 0} log{(data?.total || 0) !== 1 ? "s" : ""}
+        </p>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page === 0}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            Previous
+          </Button>
+          <span className="text-muted-foreground text-sm tabular-nums">{page + 1}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={(page + 1) * pageSize >= (data?.total || 0)}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      </div>
 
       {/* Details Modal */}
       <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
@@ -304,21 +414,39 @@ export function AuditLogsPage() {
                   <div className="font-medium">{selectedLog.resource}</div>
                 </div>
                 <div>
+                  <div className="text-muted-foreground text-sm">Team</div>
+                  <div className="font-medium">{selectedLog.team}</div>
+                </div>
+                <div>
                   <div className="text-muted-foreground text-sm">IP Address</div>
                   <div className="font-mono text-sm">{selectedLog.ip}</div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground text-sm">User Agent</div>
+                  <div className="font-mono text-xs" title={selectedLog.userAgent || "N/A"}>
+                    {selectedLog.userAgent || "N/A"}
+                  </div>
                 </div>
                 <div>
                   <div className="text-muted-foreground text-sm">Event ID</div>
                   <div className="font-mono text-sm">{selectedLog.id}</div>
                 </div>
+                {selectedLog.status && (
+                  <div>
+                    <div className="text-muted-foreground text-sm">Status</div>
+                    <div>{getStatusBadge(selectedLog.status)}</div>
+                  </div>
+                )}
               </div>
 
-              <div>
-                <div className="text-muted-foreground mb-2 text-sm">Details (JSON)</div>
-                <pre className="bg-muted overflow-x-auto rounded-md p-4 font-mono text-xs">
-                  {JSON.stringify(selectedLog.details, null, 2)}
-                </pre>
-              </div>
+              {Object.keys(selectedLog.details).length > 0 && (
+                <div>
+                  <div className="text-muted-foreground mb-2 text-sm">Details</div>
+                  <pre className="bg-muted overflow-x-auto rounded-md p-4 font-mono text-xs">
+                    {JSON.stringify(selectedLog.details, null, 2)}
+                  </pre>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

@@ -1,13 +1,12 @@
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field
 
 
 class SecretBase(BaseModel):
     name: str
     key_type: str | None = None
     expires_at: datetime | None = None
-    rotation_schedule: str | None = None
 
 
 class SecretCreate(SecretBase):
@@ -20,7 +19,6 @@ class SecretUpdate(BaseModel):
     value: str | None = None
     key_type: str | None = None
     expires_at: datetime | None = None
-    rotation_schedule: str | None = None
 
 
 class SecretResponse(SecretBase):
@@ -34,6 +32,36 @@ class SecretResponse(SecretBase):
     created_at: datetime
     updated_at: datetime
 
+    @computed_field  # type: ignore[misc]
+    @property
+    def expires_in_days(self) -> int | None:
+        if self.expires_at is None:
+            return None
+        expires_at = (
+            self.expires_at
+            if self.expires_at.tzinfo
+            else self.expires_at.replace(tzinfo=UTC)
+        )
+        delta = expires_at - datetime.now(UTC)
+        return max(delta.days, 0)
+
+    @computed_field  # type: ignore[misc]
+    @property
+    def status(self) -> str:
+        if self.expires_at is None:
+            return "active"
+        expires_at = (
+            self.expires_at
+            if self.expires_at.tzinfo
+            else self.expires_at.replace(tzinfo=UTC)
+        )
+        now = datetime.now(UTC)
+        if expires_at < now:
+            return "expired"
+        if expires_at <= now + timedelta(days=7):
+            return "expiring-soon"
+        return "active"
+
 
 class SecretDecrypted(SecretResponse):
     value: str
@@ -41,6 +69,21 @@ class SecretDecrypted(SecretResponse):
 
 class SecretRotate(BaseModel):
     new_value: str
+
+
+class SecretStats(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    total_count: int
+    active_count: int
+    expiring_soon_count: int
+
+
+class SecretListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    data: list[SecretResponse]
+    total: int
 
 
 class GenerateRandomSecretResponse(BaseModel):

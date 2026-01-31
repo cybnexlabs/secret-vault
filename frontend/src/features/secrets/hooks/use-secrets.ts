@@ -8,7 +8,18 @@ export function useSecrets() {
 
   return useQuery({
     queryKey: ["secrets", teamId],
-    queryFn: () => secretsApi.list(teamId!),
+    queryFn: () => {
+      if (!teamId) throw new Error("Team ID is required");
+      return secretsApi.list({ team_id: teamId });
+    },
+    enabled: !!teamId,
+  });
+}
+
+export function useSecretStats(teamId?: number) {
+  return useQuery({
+    queryKey: ["secret-stats", teamId],
+    queryFn: () => secretsApi.getStats(teamId!),
     enabled: !!teamId,
   });
 }
@@ -21,14 +32,6 @@ export function useSecret(id: number) {
   });
 }
 
-export function useDecryptSecret(id: number) {
-  return useQuery({
-    queryKey: ["secret", id, "decrypted"],
-    queryFn: () => secretsApi.decrypt(id),
-    enabled: false, // Only fetch when explicitly refetched
-  });
-}
-
 export function useCreateSecret() {
   const queryClient = useQueryClient();
 
@@ -36,6 +39,7 @@ export function useCreateSecret() {
     mutationFn: (data: SecretCreate) => secretsApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["secrets"] });
+      queryClient.invalidateQueries({ queryKey: ["secret-stats"] });
     },
   });
 }
@@ -59,6 +63,7 @@ export function useDeleteSecret() {
     mutationFn: (id: number) => secretsApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["secrets"] });
+      queryClient.invalidateQueries({ queryKey: ["secret-stats"] });
     },
   });
 }
@@ -70,6 +75,7 @@ export function useRotateSecret(id: number) {
     mutationFn: (newValue: string) => secretsApi.rotate(id, newValue),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["secret", id] });
+      queryClient.invalidateQueries({ queryKey: ["secrets"] });
     },
   });
 }
