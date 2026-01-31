@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.6.0...secretvault-backend-v0.7.0) (2026-01-31)
+
+
+### Features
+
+* **backend:** add stats endpoint for secrets ([e02ebfc](https://github.com/cybnexlabs/secret-vault/commit/e02ebfca06d05f2be0b420a34b77c5a3df43b343))
+* **backend:** improve audit logs and view table ([2bce29a](https://github.com/cybnexlabs/secret-vault/commit/2bce29a160f64dad2af90787fb8c4975f53a1141))
+
+
+### Bug Fixes
+
+* **backend:** expire in secret issue ([62f2a7b](https://github.com/cybnexlabs/secret-vault/commit/62f2a7b74f068cfa8a64392fae5c0d82b5be2ed6))
+* **backend:** formatting issue ([1e9612d](https://github.com/cybnexlabs/secret-vault/commit/1e9612dc19978b2fed7c0b73c1e42ac8e81c9fb6))
+* **backend:** secret filtering issue ([70800d3](https://github.com/cybnexlabs/secret-vault/commit/70800d380816c34fe7f902e22832b7e69701ed2d))
+* **backend:** secret filtering issue v2 ([2b600db](https://github.com/cybnexlabs/secret-vault/commit/2b600db51015bff1b36d4346fe449f4e9eb0c7b9))
+* **backend:** secret filtering issue v3 ([6a239eb](https://github.com/cybnexlabs/secret-vault/commit/6a239eb503f16458fe16ff95bd85150558c1c598))
+
 ## [0.6.0](https://github.com/cybnexlabs/secret-vault/compare/secretvault-backend-v0.5.1...secretvault-backend-v0.6.0) (2026-01-30)
 
 

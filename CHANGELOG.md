@@ -7,6 +7,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.12.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.11.0...secret-vault-v0.12.0) (2026-01-31)
+
+
+### Features
+
+* **backend:** add stats endpoint for secrets ([e02ebfc](https://github.com/cybnexlabs/secret-vault/commit/e02ebfca06d05f2be0b420a34b77c5a3df43b343))
+* **backend:** improve audit logs and view table ([2bce29a](https://github.com/cybnexlabs/secret-vault/commit/2bce29a160f64dad2af90787fb8c4975f53a1141))
+
+
+### Bug Fixes
+
+* **backend:** expire in secret issue ([62f2a7b](https://github.com/cybnexlabs/secret-vault/commit/62f2a7b74f068cfa8a64392fae5c0d82b5be2ed6))
+* **backend:** formatting issue ([1e9612d](https://github.com/cybnexlabs/secret-vault/commit/1e9612dc19978b2fed7c0b73c1e42ac8e81c9fb6))
+* **backend:** secret filtering issue ([70800d3](https://github.com/cybnexlabs/secret-vault/commit/70800d380816c34fe7f902e22832b7e69701ed2d))
+* **backend:** secret filtering issue v2 ([2b600db](https://github.com/cybnexlabs/secret-vault/commit/2b600db51015bff1b36d4346fe449f4e9eb0c7b9))
+* **backend:** secret filtering issue v3 ([6a239eb](https://github.com/cybnexlabs/secret-vault/commit/6a239eb503f16458fe16ff95bd85150558c1c598))
+* **frontend:** problem with expiration and rotation dates for secrets ([6d93ebe](https://github.com/cybnexlabs/secret-vault/commit/6d93ebeb7dfb62711e8f150a766edfe59f160840))
+
+
+### Performance
+
+* **frontend:** add virtual scroll to secret tab le ([31e1a8c](https://github.com/cybnexlabs/secret-vault/commit/31e1a8c8a219d4e7843a95dae3893f9f0d24f728))
+
+
+### Documentation
+
+* Add Privacy & GDPR section ([cd27ac4](https://github.com/cybnexlabs/secret-vault/commit/cd27ac40d32e6bccacf23b1743bea28922370988))
+* remove 'page-layout-standart' ([905c1c2](https://github.com/cybnexlabs/secret-vault/commit/905c1c221275963a1e37106c0589b6b066e413e6))
+
 ## [0.11.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.10.1...secret-vault-v0.11.0) (2026-01-30)
 
 
