@@ -318,7 +318,9 @@ async def add_team_member(
     db.add(member)
 
     # Log team action
-    _log_team_action(db, team_id, current_user.id, "add_member", request, member_in.user_id)
+    _log_team_action(
+        db, team_id, current_user.id, "add_member", request, member_in.user_id
+    )
 
     db.commit()
     db.refresh(member)
