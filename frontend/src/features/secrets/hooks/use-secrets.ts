@@ -8,7 +8,10 @@ export function useSecrets() {
 
   return useQuery({
     queryKey: ["secrets", teamId],
-    queryFn: () => secretsApi.list(teamId!),
+    queryFn: () => {
+      if (!teamId) throw new Error("Team ID is required");
+      return secretsApi.list({ team_id: teamId });
+    },
     enabled: !!teamId,
   });
 }
@@ -26,14 +29,6 @@ export function useSecret(id: number) {
     queryKey: ["secret", id],
     queryFn: () => secretsApi.get(id),
     enabled: !!id,
-  });
-}
-
-export function useDecryptSecret(id: number) {
-  return useQuery({
-    queryKey: ["secret", id, "decrypted"],
-    queryFn: () => secretsApi.decrypt(id),
-    enabled: false, // Only fetch when explicitly refetched
   });
 }
 
@@ -78,6 +73,7 @@ export function useRotateSecret(id: number) {
     mutationFn: (newValue: string) => secretsApi.rotate(id, newValue),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["secret", id] });
+      queryClient.invalidateQueries({ queryKey: ["secrets"] });
     },
   });
 }

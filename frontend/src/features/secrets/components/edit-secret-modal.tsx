@@ -15,6 +15,7 @@ import { Info } from "lucide-react";
 import { useUpdateSecret } from "../hooks/use-secrets";
 import { toast } from "sonner";
 import { parseApiError } from "@/lib/error-helpers";
+import { computeExpiresAt, inferExpiryPreset } from "@/lib/format-helpers";
 import {
   Select,
   SelectContent,
@@ -22,14 +23,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 
 interface EditSecretModalProps {
   secret: {
     id: number;
     name: string;
     key_type: string | null;
-    rotation_schedule: string | null;
+    expires_at: string | null;
   };
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,8 +40,7 @@ export function EditSecretModal({ secret, open, onOpenChange }: EditSecretModalP
   const [value, setValue] = useState("");
   const [changeReason, setChangeReason] = useState("");
   const [keyType, setKeyType] = useState(secret.key_type || "API Key");
-  const [autoRotate, setAutoRotate] = useState(!!secret.rotation_schedule);
-  const [rotationDays, setRotationDays] = useState(secret.rotation_schedule || "90");
+  const [expiresAt, setExpiresAt] = useState(inferExpiryPreset(secret.expires_at));
 
   const updateMutation = useUpdateSecret(secret.id);
 
@@ -59,9 +58,9 @@ export function EditSecretModal({ secret, open, onOpenChange }: EditSecretModalP
       updateData.key_type = keyType;
     }
 
-    const newRotationSchedule = autoRotate ? rotationDays : null;
-    if (newRotationSchedule !== secret.rotation_schedule) {
-      updateData.rotation_schedule = newRotationSchedule;
+    const currentPreset = inferExpiryPreset(secret.expires_at);
+    if (expiresAt !== currentPreset) {
+      updateData.expires_at = computeExpiresAt(expiresAt);
     }
 
     if (Object.keys(updateData).length === 0) {
@@ -132,32 +131,21 @@ export function EditSecretModal({ secret, open, onOpenChange }: EditSecretModalP
               </Select>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <Label htmlFor="auto-rotate">Auto-rotate</Label>
-                <div className="text-muted-foreground text-sm">
-                  Automatically rotate this secret on a schedule
-                </div>
-              </div>
-              <Switch id="auto-rotate" checked={autoRotate} onCheckedChange={setAutoRotate} />
+            <div className="grid gap-2">
+              <Label htmlFor="expires-at">Expires in</Label>
+              <Select value={expiresAt} onValueChange={setExpiresAt}>
+                <SelectTrigger id="expires-at">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="30">30 days</SelectItem>
+                  <SelectItem value="60">60 days</SelectItem>
+                  <SelectItem value="90">90 days</SelectItem>
+                  <SelectItem value="180">180 days</SelectItem>
+                  <SelectItem value="none">No expiry</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-
-            {autoRotate && (
-              <div className="grid gap-2">
-                <Label htmlFor="rotation-days">Rotation Schedule (days)</Label>
-                <Select value={rotationDays} onValueChange={setRotationDays}>
-                  <SelectTrigger id="rotation-days">
-                    <SelectValue placeholder="Select rotation period" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="30">Every 30 days</SelectItem>
-                    <SelectItem value="60">Every 60 days</SelectItem>
-                    <SelectItem value="90">Every 90 days</SelectItem>
-                    <SelectItem value="180">Every 180 days</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
 
             {value && (
               <>

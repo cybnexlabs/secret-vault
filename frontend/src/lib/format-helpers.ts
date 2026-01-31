@@ -1,4 +1,4 @@
-import { formatDistanceToNow, parseISO, differenceInDays } from "date-fns";
+import { formatDistanceToNow, parseISO } from "date-fns";
 
 /**
  * Format an ISO date string to relative time (e.g., "2 days ago")
@@ -14,73 +14,25 @@ export function formatRelativeTime(isoDate: string | null): string {
   }
 }
 
+const EXPIRY_PRESETS = ["30", "60", "90", "180"] as const;
+
 /**
- * Calculate expiration time based on last rotation and rotation period
- * Note: Backend doesn't have rotation period yet, so this returns a default
+ * Convert an expiry preset ("30", "60", "90", "180") to an ISO date string, or null for "none".
  */
-export function formatExpiresIn(
-  lastRotated: string | null,
-  rotationPeriodDays: number = 90
-): string {
-  if (!lastRotated) return "Never";
-
-  try {
-    const lastRotatedDate = parseISO(lastRotated);
-
-    // Check if the date is valid
-    if (isNaN(lastRotatedDate.getTime())) {
-      return "Unknown";
-    }
-
-    const expirationDate = new Date(lastRotatedDate);
-    expirationDate.setDate(expirationDate.getDate() + rotationPeriodDays);
-
-    const daysUntilExpiration = differenceInDays(expirationDate, new Date());
-
-    if (daysUntilExpiration < 0) {
-      return "Expired";
-    }
-
-    return `${daysUntilExpiration} days`;
-  } catch {
-    return "Unknown";
-  }
+export function computeExpiresAt(preset: string): string | null {
+  if (preset === "none") return null;
+  return new Date(Date.now() + Number(preset) * 86400000).toISOString();
 }
 
 /**
- * Calculate secret status based on last rotation and rotation period
+ * Infer the closest expiry preset from an expires_at date string.
  */
-export function calculateSecretStatus(
-  lastRotated: string | null,
-  rotationPeriodDays: number = 90
-): "active" | "expiring-soon" | "expired" {
-  if (!lastRotated) return "active";
-
-  try {
-    const lastRotatedDate = parseISO(lastRotated);
-
-    // Check if the date is valid
-    if (isNaN(lastRotatedDate.getTime())) {
-      return "active";
-    }
-
-    const expirationDate = new Date(lastRotatedDate);
-    expirationDate.setDate(expirationDate.getDate() + rotationPeriodDays);
-
-    const daysUntilExpiration = differenceInDays(expirationDate, new Date());
-
-    if (daysUntilExpiration < 0) {
-      return "expired";
-    }
-
-    if (daysUntilExpiration <= 30) {
-      return "expiring-soon";
-    }
-
-    return "active";
-  } catch {
-    return "active";
-  }
+export function inferExpiryPreset(expiresAt: string | null): string {
+  if (!expiresAt) return "none";
+  const days = Math.round((new Date(expiresAt).getTime() - Date.now()) / 86400000);
+  return EXPIRY_PRESETS.reduce((prev, curr) =>
+    Math.abs(Number(curr) - days) < Math.abs(Number(prev) - days) ? curr : prev
+  );
 }
 
 /**

@@ -114,7 +114,7 @@ export function DashboardPage() {
       </div>
 
       {/* Recent Activity */}
-      <Card className="flex min-h-[300px] flex-col">
+      <Card className="flex min-h-[300px] flex-col gap-2">
         <CardHeader className="shrink-0">
           <div className="flex items-center justify-between">
             <CardTitle>Recent Activity</CardTitle>
@@ -125,19 +125,22 @@ export function DashboardPage() {
           </div>
         </CardHeader>
         <CardContent className="min-h-0 flex-1 overflow-y-auto">
-          <div className="space-y-4">
+          {/* Column headers */}
+          <div className="mb-4 grid grid-cols-4 gap-4 pb-2">
+            <span className="text-muted-foreground text-xs font-medium">Resource Type</span>
+            <span className="text-muted-foreground text-xs font-medium">Action</span>
+            <span className="text-muted-foreground text-xs font-medium">User</span>
+            <span className="text-muted-foreground text-right text-xs font-medium">When</span>
+          </div>
+          <div className="space-y-3">
             {isLoading || auditLoading ? (
               <>
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <div
-                    key={i}
-                    className="border-border flex items-start justify-between border-b pb-4"
-                  >
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-4 w-32" />
-                      <Skeleton className="h-3 w-48" />
-                    </div>
-                    <Skeleton className="h-3 w-16" />
+                  <div key={i} className="grid grid-cols-4 gap-4">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="ml-auto h-4 w-16" />
                   </div>
                 ))}
               </>
@@ -148,25 +151,27 @@ export function DashboardPage() {
                     id: number;
                     action: string;
                     resource_type?: string | null;
+                    user_id?: number | null;
                     created_at: string;
                   },
                   index: number
                 ) => (
                   <div
                     key={log.id}
-                    className={`flex items-start justify-between ${index < recentLogs.length - 1 ? "border-border border-b pb-4" : ""}`}
+                    className={`grid grid-cols-4 gap-4 ${index < recentLogs.length - 1 ? "border-border/20 border-b pb-3" : ""}`}
                   >
-                    <div className="flex-1">
-                      <p className="text-sm font-medium">
-                        {log.action
-                          .replace(/_/g, " ")
-                          .replace(/\b\w/g, (c: string) => c.toUpperCase())}
-                      </p>
-                      {log.resource_type && (
-                        <p className="text-muted-foreground text-xs">{log.resource_type}</p>
-                      )}
-                    </div>
-                    <span className="text-muted-foreground shrink-0 text-xs">
+                    <span className="text-muted-foreground truncate text-sm">
+                      {log.resource_type ?? "-"}
+                    </span>
+                    <span className="truncate text-sm font-medium">
+                      {log.action
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c: string) => c.toUpperCase())}
+                    </span>
+                    <span className="text-muted-foreground truncate text-sm">
+                      {log.user_id ? `User ${log.user_id}` : "System"}
+                    </span>
+                    <span className="text-muted-foreground text-right text-xs">
                       {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
                     </span>
                   </div>
