@@ -52,16 +52,27 @@ def log_action(
     resource_type: str,
     resource_id: int,
     user_id: int,
+    request: Request | None = None,
     status: str = "success",
     details: dict[str, Any] | None = None,
 ) -> None:
-    """Create an audit log entry."""
+    """Create an audit log entry with IP address and user agent."""
+    # Extract IP and user agent from request
+    ip_address = None
+    user_agent = None
+    if request:
+        if hasattr(request, "client") and request.client:
+            ip_address = request.client.host
+        user_agent = request.headers.get("user-agent")
+
     log = AuditLog(
         team_id=team_id,
         action=action,
         resource_type=resource_type,
         resource_id=resource_id,
         user_id=user_id,
+        ip_address=ip_address,
+        user_agent=user_agent,
         status=status,
         details=details,
     )
@@ -266,6 +277,7 @@ async def create_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
         details={"name": secret.name},
     )
     db.commit()
@@ -351,6 +363,7 @@ async def get_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
     )
     db.commit()
 
@@ -433,6 +446,7 @@ async def update_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
     )
     db.commit()
     db.refresh(secret)
@@ -488,6 +502,7 @@ async def delete_secret(
         resource_type="secret",
         resource_id=secret_id_value,
         user_id=current_user.id,
+        request=request,
         details={"name": secret_name},
     )
     db.commit()
@@ -571,6 +586,7 @@ async def rotate_secret(
         resource_type="secret",
         resource_id=secret.id,
         user_id=current_user.id,
+        request=request,
     )
     db.commit()
     db.refresh(secret)

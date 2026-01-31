@@ -120,7 +120,7 @@ class AuthService:
             )
 
     def record_password_reset_attempt(self, email: str, ip_address: str | None) -> None:
-        """Record a password reset attempt."""
+        """Record a password reset attempt with full IP for security audit."""
         attempt = LoginAttempt(
             email=email,
             ip_address=ip_address,
@@ -132,7 +132,7 @@ class AuthService:
     def record_login_attempt(
         self, email: str, ip_address: str | None, success: bool
     ) -> None:
-        """Record a login attempt."""
+        """Record a login attempt with full IP for security audit."""
         attempt = LoginAttempt(
             email=email,
             ip_address=ip_address,

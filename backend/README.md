@@ -182,7 +182,7 @@ Once the server is running:
 | POST | `/api/v1/teams/{id}/members` | Add team member | Yes (owner/admin) |
 | DELETE | `/api/v1/teams/{id}/members/{user_id}` | Remove member | Yes (owner/admin) |
 | **Audit Logs** |
-| GET | `/api/v1/audit-logs` | List audit logs | Yes (admin) |
+| GET | `/api/v1/audit-logs` | List audit logs (with filtering/sorting) | Yes (admin) |
 | GET | `/api/v1/audit-logs/{secret_id}` | Secret-specific logs | Yes (team member) |
 
 ### Planned Endpoints (Implementation in Progress)
@@ -251,7 +251,9 @@ Once the server is running:
 - `DELETE /{id}/members/{user_id}` - Remove member from team (owner/admin only)
 
 ### Audit Logs (`/api/v1/audit-logs`)
-- `GET /` - List audit logs for team (admin only, query params: team_id, skip, limit)
+- `GET /` - List audit logs for team with server-side filtering/sorting (admin only)
+  - Query params: `team_id`, `action`, `sort_order`, `from_date`, `to_date`, `skip`, `limit`
+  - Returns: `{"data": [...], "total": N}` with pagination info
 - `GET /{secret_id}` - Get audit logs for specific secret (team member access)
 
 ### Secret Logs (`/api/v1/secret-logs`) - Planned
@@ -265,6 +267,25 @@ Once the server is running:
 #### Log Verification
 - `GET /verify-chain` - Verify cryptographic hash chain integrity (admin only)
   - Query params: `team_id`
+
+## Scheduled Tasks
+
+The backend includes automated scheduled tasks using [supercronic](https://github.com/aptible/supercronic):
+
+### Audit Log Anonymization
+- **Schedule**: Daily at 2:00 AM UTC
+- **Purpose**: Anonymize PII (IP addresses, user agents) in audit logs older than 90 days
+- **GDPR Compliance**: Implements data minimization and storage limitation principles
+
+The cron job is automatically started when the backend container runs (see [crontab](crontab) and [start.sh](start.sh)).
+
+### Manual Trigger (Development/Testing)
+You can run the anonymization script directly for testing:
+
+```bash
+# From backend directory
+python -m app.tasks.anonymize_audit_logs
+```
 
 ## Database Migrations
 

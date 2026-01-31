@@ -1,7 +1,8 @@
+from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import CurrentUser, get_db
 from app.models.audit_log import AuditLog
@@ -18,9 +19,15 @@ async def list_audit_logs(
     db: Annotated[Session, Depends(get_db)],
     team_id: int = Query(..., description="Team ID to list audit logs for"),
     action: str | None = Query(
-        None, description="Filter by action prefix (e.g., 'secret')"
+        None, description="Filter by resource type (e.g., 'secret', 'team', 'auth')"
     ),
     sort_order: str = Query("desc", description="Sort order: 'asc' or 'desc'"),
+    from_date: datetime | None = Query(
+        None, description="Filter logs from this date (inclusive)"
+    ),
+    to_date: datetime | None = Query(
+        None, description="Filter logs to this date (inclusive)"
+    ),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
 ) -> dict[str, Any]:
@@ -43,11 +50,22 @@ async def list_audit_logs(
             detail="sort_order must be 'asc' or 'desc'",
         )
 
-    # Build query with filters
-    query = db.query(AuditLog).filter(AuditLog.team_id == team_id)
+    # Build query with filters (include team relationship)
+    query = (
+        db.query(AuditLog)
+        .options(joinedload(AuditLog.team))
+        .filter(AuditLog.team_id == team_id)
+    )
 
     if action:
-        query = query.filter(AuditLog.action.ilike(f"{action}%"))
+        # Filter by resource_type instead of action prefix
+        query = query.filter(AuditLog.resource_type == action)
+
+    if from_date:
+        query = query.filter(AuditLog.created_at >= from_date)
+
+    if to_date:
+        query = query.filter(AuditLog.created_at <= to_date)
 
     # Count total before pagination
     total = query.count()
@@ -61,7 +79,26 @@ async def list_audit_logs(
     # Apply pagination
     logs = query.offset(skip).limit(limit).all()
 
-    return {"data": logs, "total": total}
+    # Add team_name to each log
+    logs_with_team = []
+    for log in logs:
+        log_dict = {
+            "id": log.id,
+            "user_id": log.user_id,
+            "action": log.action,
+            "resource_type": log.resource_type,
+            "resource_id": log.resource_id,
+            "team_id": log.team_id,
+            "team_name": log.team.name if log.team else None,
+            "ip_address": log.ip_address,
+            "user_agent": log.user_agent,
+            "status": log.status,
+            "details": log.details,
+            "created_at": log.created_at,
+        }
+        logs_with_team.append(log_dict)
+
+    return {"data": logs_with_team, "total": total}
 
 
 @router.get("/{secret_id}", response_model=list[AuditLogResponse])

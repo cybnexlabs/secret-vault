@@ -12,6 +12,8 @@ from app.api.deps import CurrentUser, get_db
 from app.config import Settings, get_settings
 from app.core.email import EmailService, get_email_service
 from app.core.security import create_access_token
+from app.models.audit_log import AuditLog
+from app.models.team_member import TeamMember
 from app.models.user import User
 from app.schemas.auth import (
     ForgotPasswordRequest,
@@ -46,6 +48,36 @@ def _cleanup_expired_states() -> None:
     ]
     for state in expired_states:
         del oauth_states[state]
+
+
+def _log_auth_action(
+    db: Session,
+    user_id: int,
+    action: str,
+    request: Request,
+    status: str = "success",
+) -> None:
+    """Create audit log entries for auth actions across all user's teams."""
+    # Get IP and user agent
+    ip_address = request.client.host if request.client else None
+    user_agent = request.headers.get("user-agent")
+
+    # Get all teams the user belongs to
+    team_memberships = db.query(TeamMember).filter(TeamMember.user_id == user_id).all()
+
+    # Create audit log for each team
+    for membership in team_memberships:
+        log = AuditLog(
+            team_id=membership.team_id,
+            action=action,
+            resource_type="auth",
+            resource_id=user_id,
+            user_id=user_id,
+            ip_address=ip_address,
+            user_agent=user_agent,
+            status=status,
+        )
+        db.add(log)
 
 
 @router.get("/github/authorize")
@@ -226,6 +258,10 @@ async def register(
         ip_address=ip_address,
     )
 
+    # Log auth action to all user's teams (if any)
+    _log_auth_action(db, user.id, "register", request, "success")
+    db.commit()
+
     # Set refresh token as httpOnly cookie
     response.set_cookie(
         key="refresh_token",
@@ -268,6 +304,10 @@ async def login(
         password=request_data.password,
         ip_address=ip_address,
     )
+
+    # Log auth action to all user's teams
+    _log_auth_action(db, user.id, "login", request, "success")
+    db.commit()
 
     # Set refresh token as httpOnly cookie
     response.set_cookie(
@@ -401,6 +441,7 @@ async def revoke_token(
 @router.post("/logout")
 async def logout(
     current_user: CurrentUser,
+    request: Request,
     response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -411,6 +452,10 @@ async def logout(
     """
     auth_service = AuthService(db, settings)
     auth_service.revoke_all_user_tokens(user_id=current_user.id)
+
+    # Log auth action to all user's teams
+    _log_auth_action(db, current_user.id, "logout", request, "success")
+    db.commit()
 
     # Clear refresh token cookie
     response.delete_cookie(key="refresh_token", samesite="lax")
