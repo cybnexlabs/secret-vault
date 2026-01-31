@@ -53,6 +53,9 @@ Required environment variables:
 - `MASTER_KEY` - 32-byte hex-encoded encryption key
 - `MAX_LOGIN_ATTEMPTS` - Rate limit for login attempts (default: 5)
 - `LOGIN_ATTEMPT_WINDOW_MINUTES` - Rate limit window (default: 15)
+- `RATE_LIMIT_ENABLED` - Enable global rate limiting (default: true)
+- `RATE_LIMIT_PER_MINUTE` - Requests per minute per IP (default: 100)
+- `RATE_LIMIT_STORAGE_URI` - Storage backend for rate limiting (default: memory://, production: redis://localhost:6379)
 
 ### 4. Setup Database
 
@@ -334,7 +337,8 @@ backend/
 - Secure random token generation
 
 ### Security Features
-- Rate limiting: 5 failed login attempts per 15 minutes
+- **Global Rate Limiting**: 100 requests per minute per IP address (configurable)
+- **Database-based Rate Limiting**: 5 failed login attempts per 15 minutes
 - Email enumeration prevention
 - Single-use password reset tokens (1 hour expiration)
 - All sessions invalidated on password reset
@@ -345,6 +349,97 @@ backend/
 - Ready for SMTP integration in production
 - Password reset emails with secure tokens
 - Welcome emails on registration
+
+## Rate Limiting
+
+SecretVault implements **two layers of rate limiting** to protect against abuse:
+
+### 1. Global Rate Limiting (SlowAPI)
+Applied to **all API endpoints** by default to prevent abuse and DoS attacks.
+
+**Configuration** (via environment variables):
+- `RATE_LIMIT_ENABLED` - Enable/disable global rate limiting (default: `true`)
+- `RATE_LIMIT_PER_MINUTE` - Requests per minute per IP (default: `100`)
+- `RATE_LIMIT_STORAGE_URI` - Storage backend:
+  - Development: `memory://` (in-memory, not shared across workers)
+  - Production: `redis://localhost:6379` (persistent, shared across workers)
+
+**How it works**:
+- Rate limiting is applied **per IP address** (extracted from `X-Forwarded-For` or remote address)
+- Default limit: **100 requests per minute** per IP
+- When limit exceeded: Returns **429 Too Many Requests** status
+- Limits can be overridden per endpoint using decorators
+
+**Example - Custom rate limit for specific endpoint**:
+```python
+from app.main import limiter
+
+@router.get("/expensive-operation")
+@limiter.limit("10/minute")
+async def expensive_operation(request: Request):
+    # This endpoint limited to 10 requests per minute
+    return {"status": "ok"}
+```
+
+### 2. Database-based Rate Limiting
+Applied to **specific authentication endpoints** for enhanced security.
+
+**Protected endpoints**:
+- Login: 5 attempts per user per 15 minutes
+- Login (per IP): 20 attempts per IP per 15 minutes
+- Signup (per IP): 5 attempts per IP per 60 minutes
+- Password reset (per IP): 3 attempts per IP per 15 minutes
+
+**Configuration** (via environment variables):
+- `MAX_LOGIN_ATTEMPTS` - Login attempts per user (default: `5`)
+- `LOGIN_ATTEMPT_WINDOW_MINUTES` - Window for login attempts (default: `15`)
+- `MAX_LOGIN_ATTEMPTS_PER_IP` - Login attempts per IP (default: `20`)
+- `MAX_SIGNUP_ATTEMPTS_PER_IP` - Signup attempts per IP (default: `5`)
+- `SIGNUP_ATTEMPT_WINDOW_MINUTES` - Window for signup attempts (default: `60`)
+- `MAX_PASSWORD_RESET_ATTEMPTS_PER_IP` - Reset attempts per IP (default: `3`)
+- `PASSWORD_RESET_ATTEMPT_WINDOW_MINUTES` - Window for reset attempts (default: `15`)
+
+**How it works**:
+- Tracks login attempts in the database
+- Prevents brute-force attacks on user accounts
+- Prevents credential stuffing via IP-based limits
+- Automatic cleanup of expired attempts
+
+### Production Deployment
+
+For production, configure Redis as the rate limiting storage backend:
+
+**1. Install and start Redis**:
+```bash
+# Using Docker
+docker run -d --name secretvault-redis -p 6379:6379 redis:7-alpine
+
+# Or install directly
+apt-get install redis-server
+```
+
+**2. Update environment variables**:
+```bash
+RATE_LIMIT_STORAGE_URI=redis://localhost:6379
+```
+
+**3. Optional - Configure Redis password**:
+```bash
+RATE_LIMIT_STORAGE_URI=redis://:password@localhost:6379
+```
+
+### Monitoring Rate Limits
+
+Rate limit information is **not included in response headers** by default. To monitor rate limiting:
+
+1. **Check application logs** - Warnings are logged when limits are exceeded
+2. **Monitor 429 responses** - Track frequency of rate limit errors
+3. **Redis monitoring** (production) - Use `redis-cli` to inspect rate limit keys
+
+```bash
+# Example: View all rate limit keys in Redis
+redis-cli KEYS "LIMITER*"
+```
 
 ## Testing Authentication
 

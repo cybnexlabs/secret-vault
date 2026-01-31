@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     stripe_api_key: str = ""
     stripe_webhook_secret: str = ""
 
-    # Rate Limiting
+    # Rate Limiting (Database-based for specific auth endpoints)
     max_login_attempts: int = 5
     login_attempt_window_minutes: int = 15
     max_login_attempts_per_ip: int = 20
@@ -45,6 +45,13 @@ class Settings(BaseSettings):
     signup_attempt_window_minutes: int = 60
     max_password_reset_attempts_per_ip: int = 3
     password_reset_attempt_window_minutes: int = 15
+
+    # Global Rate Limiting (SlowAPI - applies to all endpoints)
+    rate_limit_enabled: bool = True
+    rate_limit_per_minute: int = 100  # Requests per minute per IP
+    rate_limit_storage_uri: str = (
+        "memory://"  # For production, use Redis: redis://localhost:6379
+    )
 
     # Email Configuration
     smtp_host: str = ""

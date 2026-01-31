@@ -1,4 +1,5 @@
 """Username validation and generation utilities."""
+
 import re
 import secrets
 from typing import Literal
