@@ -25,8 +25,7 @@ import { parseApiError } from "@/lib/error-helpers";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { toSecretDetail } from "@/router/routes";
 import { ArrowDown, ArrowUp, Copy, Eye, Key, Plus, Search, Trash2 } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import type { ActionItem, DisplaySecret } from "../table/types";
@@ -152,16 +151,6 @@ export function SecretsListPage() {
       setSortOrder("desc");
     }
   };
-
-  // Virtualizer
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const rowVirtualizer = useVirtualizer({
-    count: secrets.length,
-    getScrollElement: () => scrollContainerRef.current,
-    estimateSize: () => 49,
-    overscan: 10,
-  });
-  const virtualRows = rowVirtualizer.getVirtualItems();
 
   // No team selected
   if (!teamId) {
@@ -320,12 +309,8 @@ export function SecretsListPage() {
           </div>
         ) : (
           <>
-            <div
-              ref={scrollContainerRef}
-              className="overflow-auto"
-              style={{ maxHeight: "calc(100vh - 400px)" }}
-            >
-              <table className="w-full caption-bottom text-sm">
+            <div className="overflow-auto">
+              <Table>
                 <TableHeader className="bg-card sticky top-0 z-10">
                   <TableRow>
                     <TableHead className="min-w-[150px]">Name</TableHead>
@@ -367,27 +352,16 @@ export function SecretsListPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {virtualRows.length > 0 && <tr style={{ height: `${virtualRows[0].start}px` }} />}
-                  {virtualRows.map((virtualRow) => {
-                    const secret = secrets[virtualRow.index];
-                    return (
-                      <SecretRow
-                        key={secret.id}
-                        secret={secret}
-                        actions={getActions(secret)}
-                        onNavigate={() => navigate(toSecretDetail(secret.id))}
-                      />
-                    );
-                  })}
-                  {virtualRows.length > 0 && (
-                    <tr
-                      style={{
-                        height: `${rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1].end}px`,
-                      }}
+                  {secrets.map((secret) => (
+                    <SecretRow
+                      key={secret.id}
+                      secret={secret}
+                      actions={getActions(secret)}
+                      onNavigate={() => navigate(toSecretDetail(secret.id))}
                     />
-                  )}
+                  ))}
                 </TableBody>
-              </table>
+              </Table>
             </div>
 
             {/* Load More */}

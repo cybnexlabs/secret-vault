@@ -51,6 +51,10 @@ apiClient.interceptors.response.use(
 
     // If error is 401 and we haven't retried yet
     if (error.response?.status === 401 && !originalRequest._retry) {
+      // If already logged out, don't attempt refresh
+      if (!authStore.getState().token) {
+        return Promise.reject(error);
+      }
       // If already refreshing, queue this request
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -92,9 +96,12 @@ apiClient.interceptors.response.use(
         processQueue(refreshError);
         isRefreshing = false;
 
-        // Refresh failed, logout user
-        authStore.getState().logout();
-        window.location.href = "/login";
+        // Refresh failed, logout user and redirect
+        try {
+          authStore.getState().logout();
+        } finally {
+          window.location.href = "/login";
+        }
         return Promise.reject(refreshError);
       }
     }

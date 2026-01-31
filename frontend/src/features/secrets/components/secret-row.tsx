@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -23,15 +22,13 @@ function getStatusBadge(status: "active" | "expiring-soon" | "expired") {
   }
 }
 
-export const SecretRow = memo(function SecretRow({
-  secret,
-  actions,
-  onNavigate,
-}: {
+interface SecretRowProps {
   secret: DisplaySecret;
   actions: ActionItem[];
   onNavigate: () => void;
-}) {
+}
+
+export const SecretRow = ({ secret, actions, onNavigate }: SecretRowProps) => {
   return (
     <TableRow className="group hover:bg-muted/50 cursor-pointer" onClick={onNavigate}>
       <TableCell className="min-w-[150px] font-medium">{secret.name}</TableCell>
@@ -80,4 +77,4 @@ export const SecretRow = memo(function SecretRow({
       </TableCell>
     </TableRow>
   );
-});
+};
