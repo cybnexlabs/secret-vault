@@ -18,7 +18,7 @@ export function useSecrets() {
 
 export function useSecretStats(teamId?: number) {
   return useQuery({
-    queryKey: ["secrets", "stats", teamId],
+    queryKey: ["secret-stats", teamId],
     queryFn: () => secretsApi.getStats(teamId!),
     enabled: !!teamId,
   });
@@ -39,6 +39,7 @@ export function useCreateSecret() {
     mutationFn: (data: SecretCreate) => secretsApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["secrets"] });
+      queryClient.invalidateQueries({ queryKey: ["secret-stats"] });
     },
   });
 }
@@ -62,6 +63,7 @@ export function useDeleteSecret() {
     mutationFn: (id: number) => secretsApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["secrets"] });
+      queryClient.invalidateQueries({ queryKey: ["secret-stats"] });
     },
   });
 }

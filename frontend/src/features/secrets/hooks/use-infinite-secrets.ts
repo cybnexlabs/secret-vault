@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { secretsApi } from "../api/secrets-api";
 import type { DisplaySecret } from "../table/types";
 import type { SecretResponse } from "../schemas";
@@ -44,6 +44,7 @@ export function useInfiniteSecrets({
     },
     initialPageParam: 0,
     enabled: !!teamId,
+    placeholderData: keepPreviousData,
     select: (data) => {
       // Flatten pages and transform to DisplaySecret
       const secrets: DisplaySecret[] = data.pages.flatMap((page) =>

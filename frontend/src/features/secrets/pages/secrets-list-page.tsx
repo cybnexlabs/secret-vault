@@ -1,15 +1,7 @@
-import { useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { ErrorAlert } from "@/components/common/error-alert";
+import { TableSkeleton } from "@/components/common/table-skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   Select,
   SelectContent,
@@ -17,33 +9,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Search, Eye, Copy, Trash2, Key, ArrowUp, ArrowDown } from "lucide-react";
-import { toast } from "sonner";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { secretsApi } from "@/features/secrets/api/secrets-api";
 import { CreateSecretModal } from "@/features/secrets/components/create-secret-modal";
+import { SecretRow } from "@/features/secrets/components/secret-row";
+import { useInfiniteSecrets } from "@/features/secrets/hooks/use-infinite-secrets";
 import {
-  useDeleteSecret,
   useCreateSecret,
+  useDeleteSecret,
   useSecretStats,
 } from "@/features/secrets/hooks/use-secrets";
-import { secretsApi } from "@/features/secrets/api/secrets-api";
-import { useInfiniteSecrets } from "@/features/secrets/hooks/use-infinite-secrets";
 import { useTeamStore } from "@/features/teams/stores/team-store";
-import { TableSkeleton } from "@/components/common/table-skeleton";
-import { ErrorAlert } from "@/components/common/error-alert";
 import { useCopy } from "@/hooks/use-copy";
 import { parseApiError } from "@/lib/error-helpers";
 import { useDebounce } from "@/lib/hooks/use-debounce";
-import { formatRelativeTime } from "@/lib/format-helpers";
-import { Badge } from "@/components/ui/badge";
-import type { ActionItem, DisplaySecret } from "../table/types";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { MoreVertical } from "lucide-react";
 import { toSecretDetail } from "@/router/routes";
+import { ArrowDown, ArrowUp, Copy, Eye, Key, Plus, Search, Trash2 } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import type { ActionItem, DisplaySecret } from "../table/types";
 
 export function SecretsListPage() {
   const navigate = useNavigate();
@@ -82,7 +68,6 @@ export function SecretsListPage() {
   const deleteSecretMutation = useDeleteSecret();
   const createSecretMutation = useCreateSecret();
 
-  console.log(secrets);
   // Actions
   const copy = useCopy();
 
@@ -168,16 +153,15 @@ export function SecretsListPage() {
     }
   };
 
-  const getStatusBadge = (status: "active" | "expiring-soon" | "expired") => {
-    switch (status) {
-      case "active":
-        return <Badge className="bg-accent text-accent-foreground">Active</Badge>;
-      case "expiring-soon":
-        return <Badge className="bg-yellow-500 text-white">Expiring Soon</Badge>;
-      case "expired":
-        return <Badge className="bg-destructive text-destructive-foreground">Expired</Badge>;
-    }
-  };
+  // Virtualizer
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const rowVirtualizer = useVirtualizer({
+    count: secrets.length,
+    getScrollElement: () => scrollContainerRef.current,
+    estimateSize: () => 49,
+    overscan: 10,
+  });
+  const virtualRows = rowVirtualizer.getVirtualItems();
 
   // No team selected
   if (!teamId) {
@@ -336,9 +320,13 @@ export function SecretsListPage() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
+            <div
+              ref={scrollContainerRef}
+              className="overflow-auto"
+              style={{ maxHeight: "calc(100vh - 400px)" }}
+            >
+              <table className="w-full caption-bottom text-sm">
+                <TableHeader className="bg-card sticky top-0 z-10">
                   <TableRow>
                     <TableHead className="min-w-[150px]">Name</TableHead>
                     <TableHead className="min-w-[100px]">Type</TableHead>
@@ -379,69 +367,27 @@ export function SecretsListPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {secrets.map((secret) => {
-                    const actions = getActions(secret);
+                  {virtualRows.length > 0 && <tr style={{ height: `${virtualRows[0].start}px` }} />}
+                  {virtualRows.map((virtualRow) => {
+                    const secret = secrets[virtualRow.index];
                     return (
-                      <TableRow
+                      <SecretRow
                         key={secret.id}
-                        className="group hover:bg-muted/50 cursor-pointer"
-                        onClick={() => navigate(toSecretDetail(secret.id))}
-                      >
-                        <TableCell className="min-w-[150px] font-medium">{secret.name}</TableCell>
-                        <TableCell className="min-w-[100px]">
-                          <Badge variant="secondary">{secret.key_type || "Token"}</Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground min-w-[150px] text-sm">
-                          {secret.last_rotated_at
-                            ? formatRelativeTime(secret.last_rotated_at)
-                            : "Never"}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground min-w-[130px] text-sm">
-                          {secret.expires_in_days != null
-                            ? secret.expires_in_days === 0 && secret.status === "expired"
-                              ? "Expired"
-                              : `${secret.expires_in_days} days`
-                            : "No expiry"}
-                        </TableCell>
-                        <TableCell className="min-w-[120px]">
-                          {getStatusBadge(secret.status)}
-                        </TableCell>
-                        <TableCell
-                          onClick={(e) => e.stopPropagation()}
-                          className="bg-card group-hover:bg-muted/50 sticky right-0 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.1)]"
-                        >
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              {actions.map((action, idx) => (
-                                <DropdownMenuItem
-                                  key={idx}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    action.onClick();
-                                  }}
-                                  className={`cursor-pointer ${
-                                    action.variant === "destructive"
-                                      ? "text-destructive focus:text-destructive"
-                                      : ""
-                                  }`}
-                                >
-                                  {action.icon}
-                                  {action.label}
-                                </DropdownMenuItem>
-                              ))}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
+                        secret={secret}
+                        actions={getActions(secret)}
+                        onNavigate={() => navigate(toSecretDetail(secret.id))}
+                      />
                     );
                   })}
+                  {virtualRows.length > 0 && (
+                    <tr
+                      style={{
+                        height: `${rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1].end}px`,
+                      }}
+                    />
+                  )}
                 </TableBody>
-              </Table>
+              </table>
             </div>
 
             {/* Load More */}
