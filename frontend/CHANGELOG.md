@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.3](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.8.2...secretvault-frontend-v0.8.3) (2026-01-31)
+
+
+### Bug Fixes
+
+* **frontend:** problem with expiration and rotation dates for secrets ([6d93ebe](https://github.com/cybnexlabs/secret-vault/commit/6d93ebeb7dfb62711e8f150a766edfe59f160840))
+
+
+### Performance
+
+* **frontend:** add virtual scroll to secret tab le ([31e1a8c](https://github.com/cybnexlabs/secret-vault/commit/31e1a8c8a219d4e7843a95dae3893f9f0d24f728))
+
 ## [0.8.2](https://github.com/cybnexlabs/secret-vault/compare/secretvault-frontend-v0.8.1...secretvault-frontend-v0.8.2) (2026-01-30)
 
 
