@@ -324,7 +324,6 @@ async def login(
 
     return LoginResponse(
         access_token=access_token,
-        refresh_token=refresh_token,
         user={
             "id": user.id,
             "email": user.email,
@@ -368,7 +367,6 @@ async def refresh_token(
 
     return RefreshTokenResponse(
         access_token=new_access_token,
-        refresh_token=new_refresh_token,
     )
 
 

@@ -166,7 +166,7 @@ Based on the planned 20-week MVP timeline from the Executive Summary:
 
 | Area | Description | Severity | Impact |
 |------|-------------|----------|--------|
-| Refresh Token in Response | Refresh token still returned in login response body despite httpOnly cookie | Medium | Security concern |
+| ~~Refresh Token in Response~~ | ~~Refresh token still returned in login response body despite httpOnly cookie~~ | ~~Medium~~ | ✅ **FIXED** |
 | Test Coverage | Backend ~75%, Frontend ~60% coverage | Medium | Regression risk |
 | Error Handling | Inconsistent error response formats | Low | Developer experience |
 | Logging | Basic print statements, no structured logging | Medium | Observability gap |
