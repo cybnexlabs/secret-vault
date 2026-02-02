@@ -7,6 +7,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
+## [0.13.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.12.0...secret-vault-v0.13.0) (2026-02-02)
+
+
+### Features
+
+* **backend:** add global rate limiting with slowapi ([d0bf86d](https://github.com/cybnexlabs/secret-vault/commit/d0bf86dfd589f40012d61e760f2b0ab9bf22e916))
+* **backend:** Implement global rate limiting with SlowAPI ([4a95384](https://github.com/cybnexlabs/secret-vault/commit/4a9538446fe9e4e1a83d4dcb8d760be6f2d5aa90))
+
+
+### Bug Fixes
+
+* **backend:** address code review feedback for rate limiting tests ([8329d37](https://github.com/cybnexlabs/secret-vault/commit/8329d37e4b3220f095d264e97d92b9196acf11df))
+* **backend:** reset rate limiter between tests ([c757b5a](https://github.com/cybnexlabs/secret-vault/commit/c757b5a3299bead04a1103061f523f1c5ef340b7))
+
+
+### Documentation
+
+* **backend:** add comprehensive slowapi security and compliance review ([179cad9](https://github.com/cybnexlabs/secret-vault/commit/179cad9e68f69e3a6cda03fefcec86277470492b))
+* **backend:** add rate limiting env vars to .env files ([63dd568](https://github.com/cybnexlabs/secret-vault/commit/63dd56894ccd83637b0fabe758424bc2b2d9451a))
+* **decisions:** move slowapi security review to docs/decisions ([59e2047](https://github.com/cybnexlabs/secret-vault/commit/59e2047b6ed07feff232738fe8323445f0f74d53))
+* **decisions:** remove duplicate slowapi review from backend/docs ([310a2aa](https://github.com/cybnexlabs/secret-vault/commit/310a2aad79f0aa8112c859047d99e37b80b1e34c))
+
 ## [0.12.0](https://github.com/cybnexlabs/secret-vault/compare/secret-vault-v0.11.0...secret-vault-v0.12.0) (2026-01-31)
 
 
