@@ -3,6 +3,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.util import get_remote_address
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.v1.router import api_router
@@ -50,6 +54,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Shutdown
 
 
+# Initialize rate limiter
+limiter = Limiter(
+    key_func=get_remote_address,
+    storage_uri=settings.rate_limit_storage_uri,
+    enabled=settings.rate_limit_enabled,
+    default_limits=[f"{settings.rate_limit_per_minute}/minute"],
+)
+
 app = FastAPI(
     title="SecretVault API",
     description="Secure secrets management API",
@@ -59,6 +71,13 @@ app = FastAPI(
     redoc_url="/redoc",
     lifespan=lifespan,
 )
+
+# Add rate limiter to app state
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# SlowAPI middleware for global rate limiting
+app.add_middleware(SlowAPIMiddleware)
 
 # Security headers middleware
 app.add_middleware(SecurityHeadersMiddleware)
@@ -77,6 +96,6 @@ app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/health")
-async def health_check() -> dict[str, str]:
+async def health_check(request: Request) -> dict[str, str]:
     """Health check endpoint."""
     return {"status": "healthy"}

@@ -27,7 +27,15 @@ os.environ.setdefault(
 
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
-from app.main import app  # noqa: E402
+from app.main import app, limiter  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    """Reset rate limiter before each test to prevent test interference."""
+    limiter.reset()
+    yield
+    limiter.reset()
 
 
 @pytest.fixture
