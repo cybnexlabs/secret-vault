@@ -17,7 +17,6 @@ export function useThrottledCallback({ callbackFn, throttleMs }: UseThrottledCal
       lastCallTime.current = now;
       callbackFn();
     } else {
-      // Schedule call for later
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }

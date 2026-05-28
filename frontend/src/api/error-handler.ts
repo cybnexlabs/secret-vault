@@ -13,11 +13,9 @@ export interface ApiError {
  */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
-    // Server responded with error
     if (error.response) {
       const data = error.response.data;
 
-      // Handle FastAPI validation errors (422)
       if (error.response.status === 422 && data?.detail) {
         if (Array.isArray(data.detail)) {
           return data.detail.map((err: { msg: string }) => err.msg).join(", ");
@@ -25,35 +23,28 @@ export function getErrorMessage(error: unknown): string {
         return typeof data.detail === "string" ? data.detail : "Validation error";
       }
 
-      // Handle rate limiting (429)
       if (error.response.status === 429) {
         return data?.detail || "Too many requests. Please try again later.";
       }
 
-      // Handle other errors with detail field
       if (data?.detail) {
         return typeof data.detail === "string" ? data.detail : "An error occurred";
       }
 
-      // Handle errors with message field
       if (data?.message) {
         return data.message;
       }
 
-      // Fallback to status text
       return error.response.statusText || "An error occurred";
     }
 
-    // Network error
     if (error.request) {
       return "Network error. Please check your connection.";
     }
 
-    // Request setup error
     return error.message || "Failed to make request";
   }
 
-  // Unknown error type
   if (error instanceof Error) {
     return error.message;
   }
@@ -86,10 +77,8 @@ export function handleApiError(error: unknown, customMessage?: string): void {
   const apiError = parseApiError(error);
   const message = customMessage || apiError.message;
 
-  // Show error toast
   toast.error(message);
 
-  // Log to console in development
   if (import.meta.env.DEV) {
     console.error("API Error:", apiError);
   }

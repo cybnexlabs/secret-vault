@@ -14,10 +14,8 @@ export function Header({ onMenuClick, isMobile = false }: HeaderProps) {
 
   const handleMenuClick = () => {
     if (isMobile && onMenuClick) {
-      // On mobile, open the Sheet drawer
       onMenuClick();
     } else {
-      // On desktop, toggle collapse state
       toggleSidebar();
     }
   };
@@ -25,7 +23,6 @@ export function Header({ onMenuClick, isMobile = false }: HeaderProps) {
   return (
     <header className="bg-card flex h-16 items-center justify-between border-b px-4 md:px-6">
       <div className="flex items-center gap-4">
-        {/* Show menu button on mobile (< lg) and desktop */}
         <Button variant="ghost" size="icon" onClick={handleMenuClick}>
           <Menu className="h-5 w-5" />
         </Button>

@@ -31,7 +31,6 @@ export function SecretAccessLog({ secretId }: SecretAccessLogProps) {
     try {
       const response = await exportLogs({ format, secretId });
 
-      // Create download link
       const blob = new Blob([JSON.stringify(response.data)], {
         type: format === "csv" ? "text/csv" : "application/json",
       });

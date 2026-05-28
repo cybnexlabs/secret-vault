@@ -2,7 +2,6 @@ import { secretsApi } from "../secrets-api";
 import apiClient from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
 
-// Mock the API client
 jest.mock("@/api/client");
 
 describe("secretsApi", () => {

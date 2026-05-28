@@ -25,7 +25,6 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
       <div className="flex shrink-0 flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
@@ -37,7 +36,6 @@ export function DashboardPage() {
         </Button>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid shrink-0 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -113,7 +111,6 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* Recent Activity */}
       <Card className="flex min-h-[300px] flex-col gap-2">
         <CardHeader className="shrink-0">
           <div className="flex items-center justify-between">
@@ -125,7 +122,6 @@ export function DashboardPage() {
           </div>
         </CardHeader>
         <CardContent className="min-h-0 flex-1 overflow-y-auto">
-          {/* Column headers */}
           <div className="mb-4 grid grid-cols-4 gap-4 pb-2">
             <span className="text-muted-foreground text-xs font-medium">Resource Type</span>
             <span className="text-muted-foreground text-xs font-medium">Action</span>
@@ -199,7 +195,6 @@ export function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Quick Actions */}
       <div className="grid shrink-0 gap-4 md:grid-cols-2">
         <Card
           className="hover:border-primary cursor-pointer transition-colors"

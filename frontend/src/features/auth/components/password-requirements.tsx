@@ -45,7 +45,6 @@ export function PasswordRequirements({ password }: PasswordRequirementsProps) {
     met: req.test(password),
   }));
 
-  // Calculate how many character class requirements are met (excluding length)
   const characterClassesMet = results.slice(1).filter((r) => r.met).length;
   const needsThreeOfFour = characterClassesMet >= 3;
 
@@ -54,9 +53,7 @@ export function PasswordRequirements({ password }: PasswordRequirementsProps) {
       <p className="text-muted-foreground text-sm font-medium">Password must contain:</p>
       <div className="space-y-1.5">
         {results.map((result, index) => {
-          // For length, it's always a hard requirement
           const isRequired = index === 0;
-          // For character classes, we need at least 3 of 4
           const isMet = isRequired ? result.met : result.met && needsThreeOfFour;
           const showAsOptional = !isRequired && !result.met && needsThreeOfFour;
 

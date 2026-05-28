@@ -35,7 +35,6 @@ export function useInfinityScroll({
 
     container.addEventListener("scroll", throttledFn);
 
-    // Auto-fill: if content doesn't fill viewport, load more immediately
     const checkForNoScroll = async () => {
       if (container.scrollHeight <= container.clientHeight && !isFinished) {
         await onInfinityScroll();

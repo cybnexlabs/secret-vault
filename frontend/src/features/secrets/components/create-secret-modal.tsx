@@ -79,7 +79,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
     mode: "onBlur",
   });
 
-  // Update team field when currentTeam changes or modal opens
   useEffect(() => {
     if (open && currentTeam) {
       form.setValue("team", currentTeam.id.toString());
@@ -127,7 +126,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-6">
-            {/* Name */}
             <FormField
               control={form.control}
               name="name"
@@ -142,7 +140,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
               )}
             />
 
-            {/* Value */}
             <FormField
               control={form.control}
               name="value"
@@ -186,7 +183,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
               )}
             />
 
-            {/* Type */}
             <FormField
               control={form.control}
               name="type"
@@ -210,7 +206,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
               )}
             />
 
-            {/* Team */}
             <FormField
               control={form.control}
               name="team"
@@ -242,7 +237,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
               )}
             />
 
-            {/* Expiration */}
             <FormField
               control={form.control}
               name="expiresAt"
@@ -268,7 +262,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
               )}
             />
 
-            {/* Permissions */}
             <div className="space-y-3">
               <FormLabel>Permissions</FormLabel>
               <div className="space-y-2 pl-4">
@@ -317,7 +310,6 @@ export function CreateSecretModal({ open, onOpenChange, onCreateSecret }: Create
               </div>
             </div>
 
-            {/* Actions */}
             <div className="border-border flex justify-end gap-3 border-t pt-4">
               <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>
                 Cancel

@@ -16,47 +16,38 @@ export function GitHubCallbackPage() {
   const hasAttemptedAuth = useRef(false);
 
   useEffect(() => {
-    // Prevent multiple authentication attempts
     if (hasAttemptedAuth.current) {
       return;
     }
     hasAttemptedAuth.current = true;
 
-    // Extract query parameters
     const code = searchParams.get("code");
     const state = searchParams.get("state");
     const error = searchParams.get("error");
 
-    // Handle error cases
     if (error) {
-      // User denied access or GitHub error
       navigate(`${ROUTES.LOGIN}?error=github_auth_denied`);
       return;
     }
 
     if (!code) {
-      // Missing authorization code
       navigate(`${ROUTES.LOGIN}?error=missing_code`);
       return;
     }
 
     if (!state) {
-      // Missing state parameter (CSRF protection)
-      navigate(`${ROUTES.LOGIN}?error=missing_code`);
+      navigate(`${ROUTES.LOGIN}?error=github_auth_failed`);
       return;
     }
 
-    // Call OAuth mutation with code and state
     githubOAuthMutation.mutate(
       { code, state },
       {
         onSuccess: async () => {
-          // Fetch user data and redirect to dashboard
           await fetchUser();
           navigate(ROUTES.DASHBOARD);
         },
         onError: () => {
-          // Authentication failed
           navigate(`${ROUTES.LOGIN}?error=github_auth_failed`);
         },
       }

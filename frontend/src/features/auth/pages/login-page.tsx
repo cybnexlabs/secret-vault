@@ -27,10 +27,8 @@ export function LoginPage() {
   const loginMutation = useLogin();
   const { refetch: fetchUser } = useMe();
 
-  // Get error from URL query params
   const errorParam = searchParams.get("error");
 
-  // Map error codes to user-friendly messages
   const getErrorMessage = (errorCode: string | null) => {
     switch (errorCode) {
       case "github_auth_denied":
@@ -56,7 +54,6 @@ export function LoginPage() {
   });
 
   const handleGithubLogin = () => {
-    // Redirect to backend authorize endpoint, which will redirect to GitHub
     window.location.href = `${getApiBaseUrl()}/auth/github/authorize`;
   };
 

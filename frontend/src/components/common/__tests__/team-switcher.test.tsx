@@ -5,7 +5,6 @@ import { useTeamStore } from "@/features/teams/stores/team-store";
 import { useTeams } from "@/features/teams/hooks/use-teams";
 import { teamsApi } from "@/features/teams/api/teams-api";
 
-// Mock dependencies
 jest.mock("@/features/teams/stores/team-store");
 jest.mock("@/features/teams/hooks/use-teams");
 jest.mock("@/features/teams/api/teams-api");
@@ -59,10 +58,8 @@ describe("TeamSwitcher", () => {
   it("should render collapsed mode correctly", () => {
     render(<TeamSwitcher collapsed={true} />);
 
-    // Text should not be visible in collapsed mode
     expect(screen.queryByText("Team Alpha")).not.toBeInTheDocument();
 
-    // Button should have appropriate classes
     const button = screen.getByRole("button");
     expect(button).toHaveClass("w-10", "px-0");
   });
@@ -74,7 +71,6 @@ describe("TeamSwitcher", () => {
     const button = screen.getByRole("button");
     await user.click(button);
 
-    // All teams should be visible in the dropdown
     await waitFor(() => {
       const alphaElements = screen.getAllByText("Team Alpha");
       expect(alphaElements.length).toBeGreaterThan(0);
@@ -94,7 +90,6 @@ describe("TeamSwitcher", () => {
     const button = screen.getByRole("button");
     await user.click(button);
 
-    // Click on Team Beta
     const teamBetaOption = screen.getAllByText("Team Beta")[0];
     await user.click(teamBetaOption);
 
@@ -163,7 +158,6 @@ describe("TeamSwitcher", () => {
   it("should render correct icon", () => {
     render(<TeamSwitcher />);
 
-    // Check for the ChevronsUpDown icon by role
     const button = screen.getByRole("button");
     const icon = button.querySelector("svg");
 

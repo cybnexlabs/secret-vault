@@ -61,7 +61,6 @@ export function RotateSecretModal({
       onSuccess: () => {
         toast.success("Secret rotated successfully");
         onOpenChange(false);
-        // Reset form
         setNewValue("");
         setConfirmed(false);
       },

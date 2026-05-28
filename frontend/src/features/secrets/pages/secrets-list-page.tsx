@@ -35,7 +35,6 @@ export function SecretsListPage() {
   const currentTeam = useTeamStore((s) => s.currentTeam);
   const teamId = currentTeam?.id;
 
-  // Filter/sort state
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -45,10 +44,8 @@ export function SecretsListPage() {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  // Debounce search
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  // Data fetching
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteSecrets({
       teamId,
@@ -63,11 +60,9 @@ export function SecretsListPage() {
 
   const secrets = data?.secrets || [];
   const total = data?.total || 0;
-  // Mutations
   const deleteSecretMutation = useDeleteSecret();
   const createSecretMutation = useCreateSecret();
 
-  // Actions
   const copy = useCopy();
 
   const handleCopy = useCallback(
@@ -152,7 +147,6 @@ export function SecretsListPage() {
     }
   };
 
-  // No team selected
   if (!teamId) {
     return (
       <div className="space-y-6">
@@ -172,7 +166,6 @@ export function SecretsListPage() {
     );
   }
 
-  // Error state
   if (error) {
     return (
       <div className="space-y-6">
@@ -186,7 +179,6 @@ export function SecretsListPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Filters */}
       <div className="border-border bg-card/50 rounded-lg border-b">
         <div className="flex flex-col justify-between gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
           <div className="flex flex-1 items-center gap-4">
@@ -207,7 +199,6 @@ export function SecretsListPage() {
           </Button>
         </div>
 
-        {/* Filters */}
         <div className="flex flex-col items-stretch gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:px-6">
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="w-full sm:w-[180px]">
@@ -251,7 +242,6 @@ export function SecretsListPage() {
         </div>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="border-border bg-card rounded-lg border p-4">
           <div className="text-muted-foreground mb-1 text-sm">Total Secrets</div>
@@ -277,7 +267,6 @@ export function SecretsListPage() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="border-border bg-card overflow-hidden rounded-lg border">
         {isLoading ? (
           <div className="overflow-x-auto">
@@ -364,7 +353,6 @@ export function SecretsListPage() {
               </Table>
             </div>
 
-            {/* Load More */}
             {hasNextPage && (
               <div className="flex justify-center border-t p-4">
                 <Button onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>

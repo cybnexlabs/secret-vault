@@ -19,7 +19,6 @@ export function DateCell<T extends DisplaySecret>(field: DateField, isExpiresIn?
       return <div className="text-muted-foreground text-sm">{expiresIn}</div>;
     }
 
-    // For "Last Rotated" column
     const date = secret[field];
     if (!date) {
       return <div className="text-muted-foreground text-sm">Never</div>;

@@ -29,12 +29,10 @@ export function ChangePasswordPage() {
   const [searchParams] = useSearchParams();
   const resetPasswordMutation = useResetPassword();
 
-  // Extract reset token from URL params (supports both 'token' and legacy 'otp' params)
   const tokenFromParams = useMemo(() => {
     return searchParams.get("token") || searchParams.get("otp") || "";
   }, [searchParams]);
 
-  // Derive token state - only valid if exactly 6 characters
   const tokenFromUrl = useMemo(() => {
     return tokenFromParams.length === 6 ? tokenFromParams : "";
   }, [tokenFromParams]);
@@ -68,7 +66,6 @@ export function ChangePasswordPage() {
     );
   };
 
-  // If token is present in URL but invalid, show error
   const hasInvalidToken = tokenFromParams.length > 0 && !isValidToken;
 
   if (hasInvalidToken) {

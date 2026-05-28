@@ -47,7 +47,6 @@ export function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6 md:flex-row">
-      {/* Sidebar */}
       <div className="border-border bg-card/30 -mx-4 w-full border-b p-4 sm:-mx-6 md:mx-0 md:w-64 md:border-r md:border-b-0 md:p-0">
         <h3 className="mb-4 hidden px-3 font-semibold md:block">Settings</h3>
         <nav className="flex space-x-1 overflow-x-auto pb-2 md:flex-col md:space-y-1 md:space-x-0 md:overflow-x-visible md:pb-0">
@@ -71,9 +70,7 @@ export function SettingsPage() {
         </nav>
       </div>
 
-      {/* Main Content */}
       <div className="max-w-3xl flex-1 space-y-6">
-        {/* Profile Section */}
         {activeSection === "profile" && (
           <div className="space-y-6">
             <div>
@@ -106,7 +103,6 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Appearance Section */}
         {activeSection === "appearance" && (
           <div className="space-y-6">
             <div>
@@ -174,7 +170,6 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Security Section */}
         {activeSection === "security" && (
           <div className="space-y-6">
             <div>
@@ -185,7 +180,6 @@ export function SettingsPage() {
             <Separator />
 
             <div className="space-y-6">
-              {/* Password Change */}
               <div className="border-border bg-card flex items-center justify-between rounded-lg border p-4">
                 <div>
                   <div className="font-medium">Password</div>
@@ -194,7 +188,6 @@ export function SettingsPage() {
                 <PasswordChangeForm />
               </div>
 
-              {/* 2FA Toggle */}
               <div className="border-border bg-card flex items-center justify-between rounded-lg border p-4">
                 <div>
                   <div className="font-medium">Two-Factor Authentication</div>
@@ -205,7 +198,6 @@ export function SettingsPage() {
                 <Switch checked={twoFactorEnabled} onCheckedChange={setTwoFactorEnabled} />
               </div>
 
-              {/* API Tokens */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -222,7 +214,6 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Notifications Section */}
         {activeSection === "notifications" && (
           <div className="space-y-6">
             <div>
@@ -252,7 +243,6 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Billing Section */}
         {activeSection === "billing" && (
           <div className="space-y-6">
             <div>
@@ -279,7 +269,6 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Integrations Section */}
         {activeSection === "integrations" && (
           <div className="space-y-6">
             <div>
@@ -317,7 +306,6 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Danger Zone */}
         {activeSection === "danger" && (
           <div className="space-y-6">
             <div>

@@ -188,7 +188,6 @@ export function TeamsListPage() {
     );
   }
 
-  // Treat 404 as "no teams" instead of an error
   const is404 =
     error &&
     "response" in error &&
@@ -212,7 +211,6 @@ export function TeamsListPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold">Teams</h1>
@@ -226,7 +224,6 @@ export function TeamsListPage() {
         </Button>
       </div>
 
-      {/* Teams Grid */}
       {teams.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
@@ -249,7 +246,6 @@ export function TeamsListPage() {
         </div>
       )}
 
-      {/* Create Team Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>

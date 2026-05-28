@@ -9,7 +9,6 @@ import { useRegister, useMe } from "@/features/auth/hooks/use-auth";
 import { toast } from "sonner";
 import type { RegisterResponse, SignupFormValues } from "@/features/auth/schemas/auth";
 
-// Mock dependencies
 jest.mock("@/features/auth/hooks/use-auth");
 jest.mock("sonner");
 
@@ -31,7 +30,6 @@ type RegisterMutation = UseMutationResult<
 >;
 type MeQuery = UseQueryResult<AxiosResponse, Error>;
 
-// Helper to create a mock register mutation result
 const createMockRegisterMutation = (
   overrides: Partial<RegisterMutation> = {}
 ): RegisterMutation => {
@@ -60,7 +58,6 @@ const createMockRegisterMutation = (
   } as RegisterMutation;
 };
 
-// Helper to create a mock useMe query result
 const createMockMeQuery = (overrides: Partial<MeQuery> = {}): MeQuery => {
   const baseResult: Partial<MeQuery> = {
     data: undefined,
@@ -78,7 +75,6 @@ const createMockMeQuery = (overrides: Partial<MeQuery> = {}): MeQuery => {
   } as MeQuery;
 };
 
-// Helper to render component with providers
 const renderWithProviders = (component: React.ReactElement) => {
   const queryClient = new QueryClient({
     defaultOptions: {

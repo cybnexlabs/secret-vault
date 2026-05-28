@@ -16,14 +16,14 @@ describe("format-helpers", () => {
     });
 
     it("should format valid ISO date to relative time", () => {
-      const recentDate = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(); // 2 hours ago
-      const result = formatRelativeTime(recentDate);
+      const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+      const result = formatRelativeTime(twoHoursAgo);
       expect(result).toContain("ago");
     });
 
     it("should format dates from several days ago", () => {
-      const oldDate = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(); // 5 days ago
-      const result = formatRelativeTime(oldDate);
+      const fiveDaysAgo = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
+      const result = formatRelativeTime(fiveDaysAgo);
       expect(result).toContain("ago");
     });
   });
@@ -78,7 +78,6 @@ describe("format-helpers", () => {
       if (result) {
         const date = new Date(result);
         const expectedDate = new Date(Date.now() + 30 * 86400000);
-        // Allow 1 second tolerance for test execution time
         expect(Math.abs(date.getTime() - expectedDate.getTime())).toBeLessThan(1000);
       }
     });
@@ -123,11 +122,9 @@ describe("format-helpers", () => {
     });
 
     it("should snap to closest preset for intermediate values", () => {
-      // 45 days should snap to 30 or 60 (closer to 30)
       const expiresAt45 = new Date(Date.now() + 45 * 86400000).toISOString();
       expect(inferExpiryPreset(expiresAt45)).toBe("30");
 
-      // 75 days should snap to 60 or 90 (closer to 60)
       const expiresAt75 = new Date(Date.now() + 75 * 86400000).toISOString();
       expect(inferExpiryPreset(expiresAt75)).toBe("60");
     });
