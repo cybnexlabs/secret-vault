@@ -37,7 +37,6 @@ export function SecretDetailPage() {
     if (isRevealed) {
       const timer = setTimeout(() => {
         setIsRevealed(false);
-        // Clear decrypted secret from cache
         queryClient.removeQueries({ queryKey: ["secret", secretId] });
         toast.info("Secret value hidden automatically");
       }, 10000);
@@ -53,7 +52,6 @@ export function SecretDetailPage() {
       toast.success("Secret revealed - will auto-hide in 10 seconds");
     } else {
       setIsRevealed(false);
-      // Clear decrypted secret from cache immediately
       queryClient.removeQueries({ queryKey: ["secret", secretId] });
     }
   };
@@ -93,7 +91,6 @@ export function SecretDetailPage() {
     }
   };
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -119,7 +116,6 @@ export function SecretDetailPage() {
     );
   }
 
-  // Error state
   if (error || !secret?.data) {
     return (
       <div className="space-y-6">
@@ -137,7 +133,6 @@ export function SecretDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="border-border bg-card/50 rounded-lg border-b pb-4">
         <div className="px-4 py-4 sm:px-6">
           <Button
@@ -190,7 +185,6 @@ export function SecretDetailPage() {
         </div>
       </div>
 
-      {/* Content */}
       <Tabs defaultValue="overview" className="w-full">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -198,9 +192,7 @@ export function SecretDetailPage() {
           <TabsTrigger value="access-log">Access Log</TabsTrigger>
         </TabsList>
 
-        {/* Overview Tab */}
         <TabsContent value="overview" className="mt-6 space-y-6">
-          {/* Secret Value */}
           <div className="border-border bg-card space-y-4 rounded-lg border p-6">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">Secret Value</h3>
@@ -242,7 +234,6 @@ export function SecretDetailPage() {
             </div>
           </div>
 
-          {/* Metadata */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="border-border bg-card rounded-lg border p-6">
               <h3 className="mb-4 font-semibold">Metadata</h3>
@@ -319,18 +310,15 @@ export function SecretDetailPage() {
           </div>
         </TabsContent>
 
-        {/* Version History Tab */}
         <TabsContent value="version-history" className="mt-6">
           <VersionHistory secretId={secretId} />
         </TabsContent>
 
-        {/* Access Log Tab */}
         <TabsContent value="access-log" className="mt-6">
           <SecretAccessLog secretId={secretId} />
         </TabsContent>
       </Tabs>
 
-      {/* Modals */}
       {secret?.data && (
         <>
           <EditSecretModal

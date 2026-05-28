@@ -43,7 +43,6 @@ export function DeleteAccountDialog() {
   });
 
   const onSubmit = async (data: DeleteAccountFormValues) => {
-    // Validate exact confirmation text
     if (data.confirmation !== "DELETE MY ACCOUNT") {
       form.setError("confirmation", {
         type: "manual",
@@ -60,13 +59,11 @@ export function DeleteAccountDialog() {
       toast.success("Account deleted successfully");
       setOpen(false);
       form.reset();
-      // Redirect to landing page after logout
       navigate(ROUTES.HOME);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to delete account";
       toast.error(errorMessage);
 
-      // If error is about owning teams, show it in the form
       if (errorMessage.toLowerCase().includes("own")) {
         form.setError("root", {
           type: "manual",

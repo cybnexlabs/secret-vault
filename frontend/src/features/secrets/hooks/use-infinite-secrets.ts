@@ -46,7 +46,6 @@ export function useInfiniteSecrets({
     enabled: !!teamId,
     placeholderData: keepPreviousData,
     select: (data) => {
-      // Flatten pages and transform to DisplaySecret
       const secrets: DisplaySecret[] = data.pages.flatMap((page) =>
         page.data.map((secret: SecretResponse) => ({
           id: secret.id,

@@ -19,10 +19,8 @@ export function UserMenu() {
   const logoutMutation = useLogout();
 
   const handleLogout = () => {
-    // Clear auth state first
     authStore.getState().logout();
 
-    // Then call logout API and navigate
     logoutMutation.mutate(undefined, {
       onSettled: () => {
         navigate(ROUTES.LOGIN, { replace: true });

@@ -24,7 +24,6 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: (data: UserProfileUpdate) => usersApi.updateProfile(data),
     onSuccess: () => {
-      // Invalidate and refetch user data
       queryClient.invalidateQueries({ queryKey: ["users", "me"] });
       queryClient.invalidateQueries({ queryKey: ["me"] });
     },
@@ -37,7 +36,6 @@ export function useChangePassword() {
   return useMutation({
     mutationFn: (data: PasswordChangeRequest) => usersApi.changePassword(data),
     onSuccess: () => {
-      // After password change, tokens are revoked, so log the user out
       authStore.getState().logout();
       queryClient.clear();
     },
@@ -50,7 +48,6 @@ export function useDeleteAccount() {
   return useMutation({
     mutationFn: (data: AccountDeleteRequest) => usersApi.deleteAccount(data),
     onSuccess: () => {
-      // After account deletion, log the user out
       authStore.getState().logout();
       queryClient.clear();
     },

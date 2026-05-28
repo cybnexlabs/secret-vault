@@ -169,7 +169,6 @@ export function LandingPage() {
 
   return (
     <div className="bg-background min-h-screen">
-      {/* Navigation */}
       <nav className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
@@ -211,7 +210,6 @@ export function LandingPage() {
         </div>
       </nav>
 
-      {/* Hero Section */}
       <section className="grid-background relative overflow-hidden">
         <div className="from-primary/5 pointer-events-none absolute inset-0 bg-gradient-to-b to-transparent" />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
@@ -258,7 +256,6 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Hero Visual */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
@@ -308,7 +305,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Problem Section */}
       <section className="bg-muted/20 py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
@@ -355,7 +351,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Solution Section */}
       <section id="features" className="py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
@@ -398,7 +393,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* How It Works */}
       <section className="bg-muted/20 py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
@@ -438,7 +432,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Social Proof */}
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
@@ -495,7 +488,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Pricing */}
       <section id="pricing" className="bg-muted/20 py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
@@ -558,7 +550,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Final CTA */}
       <section className="relative overflow-hidden py-16 sm:py-24">
         <div className="from-primary/10 via-accent/5 absolute inset-0 bg-gradient-to-br to-transparent" />
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
@@ -582,7 +573,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="border-border bg-muted/20 border-t">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="mb-8 grid grid-cols-2 gap-8 md:grid-cols-4">

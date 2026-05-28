@@ -9,7 +9,7 @@ const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true, // Enable sending cookies with requests
+  withCredentials: true,
 });
 
 let isRefreshing = false;
@@ -29,7 +29,6 @@ const processQueue = (error: unknown = null) => {
   failedQueue = [];
 };
 
-// Request interceptor to add JWT token
 apiClient.interceptors.request.use(
   (config) => {
     const token = authStore.getState().token;
@@ -43,19 +42,15 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Response interceptor to handle token expiration with refresh
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-    // If error is 401 and we haven't retried yet
     if (error.response?.status === 401 && !originalRequest._retry) {
-      // If already logged out, don't attempt refresh
       if (!authStore.getState().token) {
         return Promise.reject(error);
       }
-      // If already refreshing, queue this request
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -72,31 +67,26 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Attempt to refresh the token (refresh token will be sent automatically via cookie)
         const response = await axios.post(
           `${getApiBaseUrl()}/auth/refresh`,
           {},
-          { withCredentials: true } // Include cookies in refresh request
+          { withCredentials: true }
         );
 
         const { access_token } = response.data;
 
-        // Update access token in store (refresh token is in httpOnly cookie)
         authStore.getState().setToken(access_token);
 
-        // Update authorization header for original request
         originalRequest.headers.Authorization = `Bearer ${access_token}`;
 
         processQueue();
         isRefreshing = false;
 
-        // Retry the original request
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
         isRefreshing = false;
 
-        // Refresh failed, logout user and redirect
         try {
           authStore.getState().logout();
         } finally {

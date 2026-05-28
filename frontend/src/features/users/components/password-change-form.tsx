@@ -53,7 +53,6 @@ export function PasswordChangeForm() {
       toast.success("Password changed successfully. Please log in again.");
       setOpen(false);
       form.reset();
-      // Redirect to login page after logout
       navigate(ROUTES.LOGIN);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to change password";

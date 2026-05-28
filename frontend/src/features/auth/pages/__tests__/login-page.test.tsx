@@ -9,7 +9,6 @@ import { useLogin, useMe } from "@/features/auth/hooks/use-auth";
 import { toast } from "sonner";
 import type { LoginRequest, LoginResponse } from "@/features/auth/schemas/auth";
 
-// Mock dependencies
 jest.mock("@/features/auth/hooks/use-auth");
 jest.mock("sonner");
 
@@ -26,7 +25,6 @@ const mockToast = toast as jest.Mocked<typeof toast>;
 type LoginMutation = UseMutationResult<AxiosResponse<LoginResponse>, Error, LoginRequest, unknown>;
 type MeQuery = UseQueryResult<AxiosResponse, Error>;
 
-// Helper to create a mock login mutation result
 const createMockLoginMutation = (overrides: Partial<LoginMutation> = {}): LoginMutation => {
   const baseResult: Partial<LoginMutation> = {
     mutate: jest.fn(),
@@ -53,7 +51,6 @@ const createMockLoginMutation = (overrides: Partial<LoginMutation> = {}): LoginM
   } as LoginMutation;
 };
 
-// Helper to create a mock useMe query result
 const createMockMeQuery = (overrides: Partial<MeQuery> = {}): MeQuery => {
   const baseResult: Partial<MeQuery> = {
     data: undefined,
@@ -71,7 +68,6 @@ const createMockMeQuery = (overrides: Partial<MeQuery> = {}): MeQuery => {
   } as MeQuery;
 };
 
-// Helper to render component with providers
 const renderWithProviders = (component: React.ReactElement) => {
   const queryClient = new QueryClient({
     defaultOptions: {

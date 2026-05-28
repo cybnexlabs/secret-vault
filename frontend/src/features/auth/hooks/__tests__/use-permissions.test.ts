@@ -5,7 +5,6 @@ import { useAuthStore } from "@/features/auth/stores/auth-store";
 import type { TeamWithMembers } from "@/features/teams/schemas";
 import type { UserResponse } from "@/features/auth/schemas";
 
-// Mock dependencies
 jest.mock("@/features/teams/stores/team-store");
 jest.mock("@/features/auth/stores/auth-store");
 
@@ -232,7 +231,6 @@ describe("usePermissions", () => {
 
       expect(result.current.currentRole).toBe("developer");
 
-      // Change to admin team
       const adminTeam = {
         ...mockTeam,
         owner_id: 1,
@@ -253,7 +251,6 @@ describe("usePermissions", () => {
 
       expect(result.current.currentRole).toBe("developer");
 
-      // Change to owner user
       const ownerUser = { ...mockUser, id: 2 };
       (useAuthStore as unknown as jest.Mock).mockReturnValue(ownerUser);
 

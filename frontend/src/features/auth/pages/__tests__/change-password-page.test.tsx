@@ -9,7 +9,6 @@ import { useResetPassword } from "@/features/auth/hooks/use-auth";
 import { toast } from "sonner";
 import type { ResetPasswordRequest } from "@/features/auth/schemas";
 
-// Mock dependencies
 jest.mock("@/features/auth/hooks/use-auth");
 jest.mock("sonner");
 
@@ -24,7 +23,6 @@ const mockToast = toast as jest.Mocked<typeof toast>;
 
 type ResetPasswordMutation = UseMutationResult<AxiosResponse, Error, ResetPasswordRequest, unknown>;
 
-// Helper to create a mock mutation result
 const createMockMutation = (
   overrides: Partial<ResetPasswordMutation> = {}
 ): ResetPasswordMutation => {
@@ -53,7 +51,6 @@ const createMockMutation = (
   } as ResetPasswordMutation;
 };
 
-// Helper to render component with providers
 const renderWithProviders = (component: React.ReactElement, initialRoute = "/change-password") => {
   const queryClient = new QueryClient({
     defaultOptions: {

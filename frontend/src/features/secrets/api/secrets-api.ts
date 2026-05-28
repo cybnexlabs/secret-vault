@@ -41,14 +41,12 @@ export const secretsApi = {
       params: { ...(length && { length }), ...(charset && { charset }) },
     }),
 
-  // Version management
   getVersions: (id: number, limit?: number) =>
     apiClient.get(API_ENDPOINTS.SECRET_VERSIONS(id), { params: { limit } }),
 
   rollback: (id: number, version: number, reason?: string) =>
     apiClient.post(API_ENDPOINTS.SECRET_ROLLBACK(id), { version, reason }),
 
-  // Secret logs
   getLogs: (params: {
     team_id: number;
     secret_id?: number;

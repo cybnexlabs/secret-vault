@@ -3,7 +3,6 @@ import { userEvent } from "@testing-library/user-event";
 import { ThemeToggle } from "../theme-toggle";
 import { useUIStore } from "@/features/ui/stores/ui-store";
 
-// Mock the UI store
 jest.mock("@/features/ui/stores/ui-store");
 
 describe("ThemeToggle", () => {
@@ -19,7 +18,6 @@ describe("ThemeToggle", () => {
       setTheme: mockSetTheme,
     }));
 
-    // Mock document.documentElement
     Object.defineProperty(window, "matchMedia", {
       writable: true,
       value: jest.fn().mockImplementation((query) => ({

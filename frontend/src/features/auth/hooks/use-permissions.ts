@@ -30,36 +30,28 @@ export function getPermissions(
   currentTeam: TeamWithMembers | null,
   user: UserResponse | null
 ): Permissions {
-  // Determine user's role in current team
   const currentRole: TeamRole | null = (() => {
     if (!currentTeam || !user) return null;
 
-    // Check if user is team owner (implicit admin)
     if (currentTeam.owner_id === user.id) return "admin";
 
-    // Find user's membership role
     const membership = currentTeam.members.find((m) => m.user_id === user.id);
     return (membership?.role as TeamRole) || null;
   })();
 
-  // Permission calculations based on role
   const isAdmin = currentRole === "admin";
   const isDeveloper = currentRole === "developer";
   const isViewer = currentRole === "viewer";
 
   return {
     currentRole,
-    // Secrets permissions
     canCreateSecrets: isAdmin || isDeveloper,
     canUpdateSecrets: isAdmin || isDeveloper,
     canDeleteSecrets: isAdmin,
     canRotateSecrets: isAdmin || isDeveloper,
-    // Audit logs
     canViewAuditLogs: isAdmin,
-    // Team management
     canManageTeam: isAdmin,
     canManageMembers: isAdmin,
-    // Role checks
     isAdmin,
     isDeveloper,
     isViewer,

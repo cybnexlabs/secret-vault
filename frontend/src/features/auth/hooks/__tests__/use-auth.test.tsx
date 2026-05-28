@@ -13,7 +13,6 @@ import {
 import { authApi } from "../../api/auth-api";
 import { authStore } from "../../stores/auth-store";
 
-// Mock dependencies
 jest.mock("../../api/auth-api");
 jest.mock("../../stores/auth-store");
 
@@ -33,7 +32,6 @@ describe("Auth Hooks", () => {
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
 
-    // Mock authStore
     (authStore.getState as jest.Mock).mockReturnValue({
       setToken: jest.fn(),
       setUser: jest.fn(),

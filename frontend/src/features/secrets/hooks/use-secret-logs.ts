@@ -65,6 +65,6 @@ export function useVerifyHashChain() {
   return useQuery({
     queryKey: ["secret-logs", teamId, "verify-chain"],
     queryFn: () => secretsApi.verifyHashChain(teamId!),
-    enabled: false, // Only run when explicitly refetched
+    enabled: false,
   });
 }

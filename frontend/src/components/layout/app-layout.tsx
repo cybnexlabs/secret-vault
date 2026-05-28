@@ -10,15 +10,12 @@ export function AppLayout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const isMobile = useIsMobile();
 
-  // Fetch user data on mount (if authenticated)
   useMe();
 
   return (
     <div className="flex h-screen overflow-hidden">
-      {/* Desktop Sidebar — only render on non-mobile */}
       {!isMobile && <Sidebar />}
 
-      {/* Mobile Sidebar */}
       {isMobile && (
         <Sheet open={isMobileSidebarOpen} onOpenChange={setIsMobileSidebarOpen}>
           <SheetContent

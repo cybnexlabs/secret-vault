@@ -2,19 +2,16 @@ import axios from "axios";
 
 export function parseApiError(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    // Check for response error message
     if (error.response?.data?.detail) {
       return typeof error.response.data.detail === "string"
         ? error.response.data.detail
         : "An error occurred";
     }
 
-    // Check for response message
     if (error.response?.data?.message) {
       return error.response.data.message;
     }
 
-    // Handle specific status codes
     if (error.response?.status === 401) {
       return "Unauthorized. Please log in again.";
     }
@@ -39,7 +36,6 @@ export function parseApiError(error: unknown): string {
       return "Server error. Please try again later.";
     }
 
-    // Network error
     if (error.message === "Network Error") {
       return "Network error. Please check your connection.";
     }

@@ -9,7 +9,6 @@ import { useForgotPassword } from "@/features/auth/hooks/use-auth";
 import { toast } from "sonner";
 import type { ForgotPasswordRequest } from "@/features/auth/schemas";
 
-// Mock dependencies
 jest.mock("@/features/auth/hooks/use-auth");
 jest.mock("sonner");
 jest.mock("react-router-dom", () => ({
@@ -27,7 +26,6 @@ type ForgotPasswordMutation = UseMutationResult<
   unknown
 >;
 
-// Helper to create a mock mutation result
 const createMockMutation = (
   overrides: Partial<ForgotPasswordMutation> = {}
 ): ForgotPasswordMutation => {
@@ -56,7 +54,6 @@ const createMockMutation = (
   } as ForgotPasswordMutation;
 };
 
-// Helper to render component with providers
 const renderWithProviders = (component: React.ReactElement) => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -96,11 +93,9 @@ describe("ForgotPasswordPage", () => {
     const emailInput = screen.getByLabelText(/email/i);
     const submitButton = screen.getByRole("button", { name: /send reset link/i });
 
-    // Type invalid email and blur (trigger validation)
     await user.type(emailInput, "invalid-email");
     await user.click(submitButton);
 
-    // Wait for validation error to appear
     await waitFor(() => {
       expect(screen.getByText(/invalid email/i)).toBeInTheDocument();
     });
@@ -114,10 +109,8 @@ describe("ForgotPasswordPage", () => {
 
     const submitButton = screen.getByRole("button", { name: /send reset link/i });
 
-    // Click submit without entering email
     await user.click(submitButton);
 
-    // Wait for validation error to appear
     await waitFor(() => {
       expect(screen.getByText(/invalid email/i)).toBeInTheDocument();
     });
@@ -138,11 +131,9 @@ describe("ForgotPasswordPage", () => {
     const emailInput = screen.getByLabelText(/email/i);
     const submitButton = screen.getByRole("button", { name: /send reset link/i });
 
-    // Fill in valid email
     await user.type(emailInput, "test@example.com");
     await user.click(submitButton);
 
-    // Wait for form submission
     await waitFor(() => {
       expect(mutateMock).toHaveBeenCalledWith({ email: "test@example.com" }, expect.any(Object));
     });
@@ -166,7 +157,6 @@ describe("ForgotPasswordPage", () => {
     await user.type(emailInput, "test@example.com");
     await user.click(submitButton);
 
-    // Wait for success message
     await waitFor(() => {
       expect(screen.getByText(/check your email for reset instructions/i)).toBeInTheDocument();
       expect(screen.getByText(/test@example.com/i)).toBeInTheDocument();

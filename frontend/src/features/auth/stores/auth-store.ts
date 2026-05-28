@@ -32,5 +32,4 @@ export const useAuthStore = create<AuthState>()(
   )
 );
 
-// Alias for non-React usage (e.g., axios interceptors)
 export const authStore = useAuthStore;

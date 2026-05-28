@@ -1,6 +1,5 @@
 import { parseApiError } from "../error-helpers";
 
-// Mock axios module
 jest.mock("axios", () => ({
   __esModule: true,
   default: {
@@ -13,7 +12,6 @@ jest.mock("axios", () => ({
   },
 }));
 
-// Create a mock AxiosError class for testing
 interface MockAxiosResponse {
   data: Record<string, unknown>;
   status: number;

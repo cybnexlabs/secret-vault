@@ -53,7 +53,6 @@ function getSafeDetails(log: AuditLogResponse): Record<string, unknown> {
   const safe: Record<string, unknown> = {};
   if (log.resource_id) safe.resource_id = log.resource_id;
   if (log.team_id) safe.team_id = log.team_id;
-  // Include backend details but strip PII fields
   if (log.details) {
     const details = log.details as Record<string, unknown>;
     for (const [key, value] of Object.entries(details)) {
@@ -88,7 +87,6 @@ export function AuditLogsPage() {
     limit: pageSize,
   });
 
-  // Transform logs for display
   const displayLogs = useMemo(() => {
     if (!data?.data) return [];
     return data.data.map((log: AuditLogResponse) => ({
@@ -106,7 +104,6 @@ export function AuditLogsPage() {
     }));
   }, [data]);
 
-  // No client-side filtering - all filtering is server-side
   const filteredLogs = displayLogs;
 
   const handleExport = () => {
@@ -154,7 +151,6 @@ export function AuditLogsPage() {
     );
   };
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -190,7 +186,6 @@ export function AuditLogsPage() {
     );
   }
 
-  // Treat 404 as "no logs" instead of an error
   const is404 =
     error &&
     "response" in error &&
@@ -214,7 +209,6 @@ export function AuditLogsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold">Audit Logs</h1>
@@ -228,7 +222,6 @@ export function AuditLogsPage() {
         </Button>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <Popover>
           <PopoverTrigger asChild>
@@ -296,7 +289,6 @@ export function AuditLogsPage() {
         )}
       </div>
 
-      {/* Logs Table */}
       <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
@@ -358,7 +350,6 @@ export function AuditLogsPage() {
         </div>
       )}
 
-      {/* Pagination */}
       <div className="flex items-center justify-between">
         <p className="text-muted-foreground text-sm">
           Page {page + 1} of {Math.ceil((data?.total || 0) / pageSize)} — showing{" "}
@@ -386,7 +377,6 @@ export function AuditLogsPage() {
         </div>
       </div>
 
-      {/* Details Modal */}
       <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>

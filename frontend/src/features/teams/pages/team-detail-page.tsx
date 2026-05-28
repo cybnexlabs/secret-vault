@@ -73,7 +73,6 @@ export function TeamDetailPage() {
   const [teamName, setTeamName] = useState("");
   const [isEditingName, setIsEditingName] = useState(false);
 
-  // Use team name from API or local state
   const displayTeamName = teamName || team?.name || "";
 
   const handleInviteMember = () => {
@@ -156,7 +155,6 @@ export function TeamDetailPage() {
     );
   };
 
-  // Loading state
   if (teamLoading || membersLoading) {
     return (
       <div className="space-y-6">
@@ -173,7 +171,6 @@ export function TeamDetailPage() {
     );
   }
 
-  // Error state
   if (teamError || membersError) {
     return (
       <div className="space-y-6">
@@ -202,7 +199,6 @@ export function TeamDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
         <Button variant="ghost" size="sm" onClick={() => navigate(ROUTES.TEAMS)} className="mb-4">
           <ChevronLeft className="mr-2 h-4 w-4" />
@@ -224,7 +220,6 @@ export function TeamDetailPage() {
         </div>
       </div>
 
-      {/* Team Settings */}
       <div className="border-border bg-card space-y-6 rounded-lg border p-6">
         <div>
           <h3 className="mb-4 font-semibold">Team Settings</h3>
@@ -253,7 +248,6 @@ export function TeamDetailPage() {
         </div>
       </div>
 
-      {/* Billing Card */}
       <div className="border-border bg-card space-y-4 rounded-lg border p-6">
         <div className="flex items-start justify-between">
           <div>
@@ -290,7 +284,6 @@ export function TeamDetailPage() {
         </div>
       </div>
 
-      {/* Members Table */}
       <div className="space-y-4">
         <div>
           <h3 className="font-semibold">Team Members</h3>
@@ -383,7 +376,6 @@ export function TeamDetailPage() {
         </div>
       </div>
 
-      {/* Danger Zone */}
       <div className="border-destructive/50 bg-destructive/5 space-y-4 rounded-lg border p-6">
         <div className="flex items-start gap-3">
           <AlertTriangle className="text-destructive mt-0.5 h-5 w-5" />
@@ -399,7 +391,6 @@ export function TeamDetailPage() {
         </Button>
       </div>
 
-      {/* Invite Modal */}
       <Dialog open={isInviteModalOpen} onOpenChange={setIsInviteModalOpen}>
         <DialogContent>
           <DialogHeader>
@@ -472,7 +463,6 @@ export function TeamDetailPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Modal */}
       <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
         <DialogContent>
           <DialogHeader>

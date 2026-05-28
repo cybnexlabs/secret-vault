@@ -2,11 +2,9 @@ import { z } from "zod";
 import { passwordSchema, PASSWORD_MIN_LENGTH } from "@/features/shared/schemas/password";
 import { optionalUsernameSchema } from "@/features/shared/schemas/username";
 
-// Validation regex patterns
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_REGEX = /^https?:\/\/.+/;
 
-// User detail response from backend
 export const UserDetailResponseSchema = z.object({
   id: z.number(),
   email: z.string().refine((val) => EMAIL_REGEX.test(val), "Invalid email"),
@@ -25,7 +23,6 @@ export const UserDetailResponseSchema = z.object({
 
 export type UserDetailResponse = z.infer<typeof UserDetailResponseSchema>;
 
-// Profile update schema
 export const UserProfileUpdateSchema = z.object({
   username: z.string().nullable().optional(),
   github_username: z.string().nullable().optional(),
@@ -38,7 +35,6 @@ export const UserProfileUpdateSchema = z.object({
 
 export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 
-// Profile form schema (for form validation)
 export const ProfileFormSchema = z.object({
   username: optionalUsernameSchema,
   github_username: z.string().optional(),
@@ -51,7 +47,6 @@ export const ProfileFormSchema = z.object({
 
 export type ProfileFormValues = z.infer<typeof ProfileFormSchema>;
 
-// Password change schemas
 export const PasswordChangeRequestSchema = z.object({
   current_password: z.string().min(1, "Current password is required"),
   new_password: passwordSchema,
@@ -72,7 +67,6 @@ export const PasswordChangeFormSchema = z
 
 export type PasswordChangeFormValues = z.infer<typeof PasswordChangeFormSchema>;
 
-// Account deletion schemas
 export const AccountDeleteRequestSchema = z.object({
   password: z.string().min(1, "Password is required"),
   confirmation: z.literal("DELETE MY ACCOUNT"),
