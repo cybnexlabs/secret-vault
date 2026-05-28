@@ -36,7 +36,7 @@ export function GitHubCallbackPage() {
     }
 
     if (!state) {
-      navigate(`${ROUTES.LOGIN}?error=missing_state`);
+      navigate(`${ROUTES.LOGIN}?error=github_auth_failed`);
       return;
     }
 
