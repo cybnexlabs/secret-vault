@@ -91,10 +91,11 @@ class TestLoginEndpoint:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert "access_token" in data
-        assert "refresh_token" in data
         assert data["token_type"] == "bearer"
+        # refresh_token should NOT be in response body (security best practice)
+        assert "refresh_token" not in data
 
-        # Verify refresh token is also set as cookie
+        # Verify refresh token is set as httpOnly cookie only
         assert "refresh_token" in response.cookies
 
     def test_login_wrong_password(self, client, db_session):
@@ -173,9 +174,13 @@ class TestRefreshTokenEndpoint:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert "access_token" in data
-        assert "refresh_token" in data
-        # New tokens should be different
-        assert data["refresh_token"] != refresh_token
+        # refresh_token should NOT be in response body (security best practice)
+        assert "refresh_token" not in data
+
+        # New refresh token should be set as httpOnly cookie
+        new_refresh_token = response.cookies.get("refresh_token")
+        assert new_refresh_token is not None
+        assert new_refresh_token != refresh_token
 
     def test_refresh_invalid_token(self, client):
         """Test refresh with invalid token."""
